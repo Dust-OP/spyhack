@@ -1,23 +1,23 @@
 import "server-only";
 import { jwtVerify, SignJWT, type JWTPayload } from "jose";
 import { cookies } from "next/headers";
-import { authSettings, SESSION_COOKIE } from "./config";
+import { SESSION_COOKIE, sessionSecret } from "./config";
 
 export type User = { id: string; name: string; email: string; picture?: string };
 type Use = "session" | "login";
 
 /** Signs a cookie. `use` stops a login cookie from being accepted as a session. */
 export async function seal(use: Use, payload: JWTPayload, seconds: number) {
-  const settings = authSettings();
-  if (!settings) throw new Error("Sign-in is not set up.");
-  return new SignJWT(payload).setProtectedHeader({ alg: "HS256" }).setAudience(use).setIssuedAt().setExpirationTime(`${seconds}s`).sign(settings.secret);
+  const secret = sessionSecret();
+  if (!secret) throw new Error("Sign-in is not set up.");
+  return new SignJWT(payload).setProtectedHeader({ alg: "HS256" }).setAudience(use).setIssuedAt().setExpirationTime(`${seconds}s`).sign(secret);
 }
 
 export async function unseal<T>(use: Use, token: string | undefined): Promise<(T & JWTPayload) | null> {
-  const settings = authSettings();
-  if (!settings || !token) return null;
+  const secret = sessionSecret();
+  if (!secret || !token) return null;
   try {
-    return (await jwtVerify<T>(token, settings.secret, { algorithms: ["HS256"], audience: use })).payload;
+    return (await jwtVerify<T>(token, secret, { algorithms: ["HS256"], audience: use })).payload;
   } catch {
     return null;
   }
