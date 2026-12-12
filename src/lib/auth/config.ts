@@ -1,5 +1,6 @@
 import "server-only";
 
+// Cookies and browser storage keep the old project name: renaming them would sign people out and lose saved reports.
 export const SESSION_COOKIE = "spyhack_session";
 /** Ties a sign-in to the browser that started it. */
 export const FLOW_COOKIE = "spyhack_login";
