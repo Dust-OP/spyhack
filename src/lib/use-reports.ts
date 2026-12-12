@@ -66,6 +66,7 @@ export function removeReports(ids: string[]) {
   write(JSON.stringify(left) === JSON.stringify(sampleReports) ? null : left);
 }
 const update = (id: string, change: Partial<Report>) => write(read().map((r) => (r.id === id ? { ...r, ...change } : r)));
+export const resetReports = (earlier?: Report[]) => write(earlier ?? null);
 const reset = () => write(null);
 
 export function useReports() {

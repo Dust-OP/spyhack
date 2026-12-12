@@ -11,7 +11,7 @@ export const HANDLING_COLOUR: Record<Incident["handling"], string> = {
 };
 const SEVERITY_COLOUR = { 1: "text-muted", 2: "text-foreground", 3: "text-warning", 4: "text-critical" };
 
-type Props = { incident: Incident; /** Confidence before someone changed the log to fool it. */ before?: Incident["confidence"]; excuse: boolean; noLogins: boolean; onExcuse: () => void; onNoLogins: () => void };
+type Props = { incident: Incident; /** Confidence before someone changed the log to fool it. */ before?: Incident["confidence"]; excuse: boolean; noLogins: boolean; /** Only the made-up case has a fake approval to add. */ onExcuse?: () => void; onNoLogins: () => void };
 
 export function WhatHappened({ incident, before, excuse, noLogins, onExcuse, onNoLogins }: Props) {
   return (
@@ -84,9 +84,9 @@ export function WhatHappened({ incident, before, excuse, noLogins, onExcuse, onN
       <Panel title="Try to fool it">
         <p className="text-sm text-muted">Change the security log the way an attacker might, and see what happens to the most urgent incident.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button aria-pressed={excuse} className={`${button} ${excuse ? "border-warning text-warning" : ""}`} onClick={onExcuse}>
+          {onExcuse && <button aria-pressed={excuse} className={`${button} ${excuse ? "border-warning text-warning" : ""}`} onClick={onExcuse}>
             {excuse ? "Remove the fake approval" : "Add a fake approval to the log"}
-          </button>
+          </button>}
           <button aria-pressed={noLogins} className={`${button} ${noLogins ? "border-warning text-warning" : ""}`} onClick={onNoLogins}>
             {noLogins ? "Bring back the login logs" : "Remove all login logs"}
           </button>

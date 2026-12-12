@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CREDIBILITY, RELIABILITY, type Credibility, type Reliability, type Report } from "@/lib/case";
+import { CREDIBILITY, RELIABILITY, type Credibility, sampleReports, type Reliability, type Report } from "@/lib/case";
 import { linkCopies } from "@/lib/origin";
 import { removeReports, useReports } from "@/lib/use-reports";
 import { button, field, link, Panel } from "./ui";
@@ -16,7 +16,7 @@ export function ReportEditor({ about }: { about?: Report[] }) {
   return (
     <Panel
       title={about ? `Reports that mention this incident (${about.length} of ${reports.length})` : `Reports (${reports.length})`}
-      side={edited && <button className={button} onClick={reset}>Restore sample</button>}
+      side={edited && reports.some((r) => sampleReports.some((s) => s.id === r.id && s.title === r.title)) && <button className={button} onClick={reset}>Restore sample</button>}
     >
       {shown.length === 0 && <p className="text-muted">{about ? "None yet. Add one at the top of the page." : "No reports yet. Add one above."}</p>}
       <ul className="divide-y divide-border">

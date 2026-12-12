@@ -146,3 +146,13 @@ export const FAKE_EXCUSE = `${stamp(11, at(2, 45))} log note host=FILE-01 user=s
 
 /** Line numbers (from 1) that belong to the attack. Used only to score the detector. */
 export const sampleAttackLines = new Set(sampleLines.flatMap((l, i) => (l.attack ? [i + 1] : [])));
+
+const sampleLogLines = new Set(sampleLines.map((l) => l.line.trim()));
+/** Splits what is on screen into the made-up case and what a person added. */
+export function splitCase(log: string, reports: Report[]) {
+  const lines = log.split("\n").map((l) => l.trim()).filter(Boolean);
+  const samples = reports.filter((r) => sampleReports.some((s) => s.id === r.id && s.title === r.title));
+  const sampleLines = lines.filter((l) => sampleLogLines.has(l));
+  return { samples, sampleLines, hasSample: samples.length + sampleLines.length > 0, hasOwn: reports.length > samples.length || lines.length > sampleLines.length };
+}
+export const caseName = (log: string, reports: Report[]) => (splitCase(log, reports).hasSample ? CASE_NAME : "Your case");

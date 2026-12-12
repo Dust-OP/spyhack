@@ -18,6 +18,7 @@ Keep two things apart, so the design can change without breaking anything:
 - [x] AI findings: paste an answer from any AI, and the app checks every quote
 - [x] Reporting: show which statements name a source, and a one-page version for managers (learned from `maxgfr/ultrasearch` and `cti-expert`)
 - [x] Verification: name the disinformation method, using the DISARM list
+- [x] Collection: real Linux login logs and Windows events, and disguised addresses in threat reports
 - [x] One box for all evidence, and three tabs instead of six steps
 
 ## Next: no AI key needed

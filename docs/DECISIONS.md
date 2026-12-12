@@ -74,6 +74,7 @@ The app has no AI model built in, so on its own it matches words and does not un
 - **Different words for the same thing:** it does not know that "a blast" is an explosion. It answers "Says nothing about it" instead of guessing.
 - **Rewritten copies:** it links copied reports by their wording, so it misses a story told again in new words.
 - **Evidence counted twice:** if a report only describes the same logs, the comparison cannot tell, so it counts both.
+- **Failed attempts only:** if a log shows password guessing that never worked, "An outsider broke in" can still rank first. The answer above it says that nothing serious was found.
 - **Who did what:** it checks that the claim's words are in the sentence, not who did what to whom.
 
 Our first version also gave wrong answers on three made-up stories. These are now fixed and covered by tests:

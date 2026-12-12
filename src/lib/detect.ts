@@ -1,5 +1,6 @@
 import type { Report } from "./case.ts";
 import { findEntities, sentences, toneOf } from "./entities.ts";
+import { readSyslog, readWindows, windowsRow } from "./log-formats.ts";
 import { fixesFor, sigmaMatches, technique, weaknessesOn, type Fix, type RuleSource, type Technique, type Weakness } from "./open-data.ts";
 import { checkClaim, type Corrections, type Verdict } from "./verify.ts";
 
@@ -17,8 +18,13 @@ export type LogEvent = {
 export function parseLog(text: string): { events: LogEvent[]; rejected: number[] } {
   const events: LogEvent[] = [];
   const rejected: number[] = [];
+  const windows: Parameters<typeof readWindows>[0] = [];
   text.split("\n").forEach((raw, i) => {
     if (!raw.trim()) return;
+    const row = windowsRow(raw);
+    if (row) return void windows.push({ row, line: i + 1 });
+    const syslog = readSyslog(raw, i + 1);
+    if (syslog) return void events.push(...syslog);
     const match = raw.trim().match(/^(\S+)\s+(\w+)\s+(\w+)\s*(.*)$/);
     const time = match ? Date.parse(match[1]) : NaN;
     if (!match || Number.isNaN(time)) return void rejected.push(i + 1);
@@ -26,6 +32,7 @@ export function parseLog(text: string): { events: LogEvent[]; rejected: number[]
     for (const f of match[4].matchAll(/(\w+)=(?:"([^"]*)"|(\S+))/g)) fields[f[1]] = f[2] ?? f[3];
     events.push({ line: i + 1, raw: raw.trim(), time, kind: match[2], action: match[3], fields });
   });
+  if (windows.length) for (const e of readWindows(windows)) events.push(e);
   return { events: events.sort((a, b) => a.time - b.time || a.line - b.line), rejected };
 }
 

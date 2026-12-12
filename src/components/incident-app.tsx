@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { FAKE_EXCUSE, sampleAttackLines, sampleLog } from "@/lib/case";
-import { analyse, reportsAbout, scoreDetection } from "@/lib/detect";
+import { FAKE_EXCUSE, sampleAttackLines, sampleLog, splitCase } from "@/lib/case";
+import { analyse, parseLog, reportsAbout, scoreDetection } from "@/lib/detect";
 import { compareExplanations, type Changes } from "@/lib/explain";
 import type { Finding } from "@/lib/findings";
 import { linkCopies } from "@/lib/origin";
@@ -38,16 +38,17 @@ export function IncidentApp() {
   const [findings, setFindings] = useState<Record<string, Finding[]>>({});
   const [ratings, setRatings] = useState<Record<string, Changes>>({});
 
+  const { hasSample } = splitCase(log, reports);
   const tampered = [
-    ...log.split("\n").filter((l) => !noLogins || !/^\S+\s+auth\s/.test(l.trim())),
-    ...(excuse ? [FAKE_EXCUSE] : []),
+    ...log.split("\n").filter((l) => !noLogins || !parseLog(l).events.some((e) => e.kind === "auth")),
+    ...(excuse && hasSample ? [FAKE_EXCUSE] : []),
   ].join("\n");
   const { events, rejected, incidents } = analyse(tampered, reports, checkReports, corrections);
   const incident = incidents.find((i) => keyOf(i) === selectedKey) ?? incidents[0];
   const score = tampered === sampleLog ? scoreDetection(incidents, sampleAttackLines) : null;
 
   const logBox = (
-    <Panel title="Security log" side={log !== sampleLog && <button className={button} onClick={() => setLog(sampleLog)}>Restore sample</button>}>
+    <Panel title="Security log" side={hasSample && log !== sampleLog && <button className={button} onClick={() => setLog(sampleLog)}>Restore sample</button>}>
       <details>
         <summary className="cursor-pointer text-sm text-muted hover:text-foreground">See or edit the {count(events.length, "line")}</summary>
         <textarea aria-label="Security log" spellCheck={false} rows={10} wrap="off" className={`${field} mt-3 w-full font-mono text-xs`} value={log} onChange={(e) => setLog(e.target.value)} />
@@ -65,7 +66,7 @@ export function IncidentApp() {
     return (
       <div className="space-y-5">
         <AddEvidence />
-        <Panel title="No incidents"><p className="text-muted">The rules found nothing suspicious in this log.</p></Panel>
+        <Panel title="No incidents"><p className="text-muted">{events.length ? "The rules found nothing suspicious in this log." : "Add log lines or a log file above to find incidents."}</p></Panel>
         {logBox}
       </div>
     );
@@ -130,7 +131,7 @@ export function IncidentApp() {
           {TABS[0].shows(step) && (
             <AnswerTab
               key={key} incident={incident} question={plan.question ?? defaultQuestion(incident)} onQuestion={(question) => setPlan({ question })}
-              answer={answerFor(incident, needs)} needs={needs} compared={compared} checkReports={checkReports} decided={decided}
+              answer={answerFor(incident, needs, !!compared.best)} needs={needs} compared={compared} checkReports={checkReports} decided={decided}
               onDecide={(action, decision) => {
                 const next = { ...decisions };
                 if (decision) next[`${key}|${action}`] = decision;
@@ -143,7 +144,7 @@ export function IncidentApp() {
           {isEvidence(step) && (
             <>
               <Fold title="What happened" result={`${count(incident.alerts.length, "alert")} on ${incident.hosts.join(", ")}. Priority ${incident.score} of 100, ${incident.confidence.toLowerCase()} confidence.`} {...fold(EVIDENCE.happened)}>
-                <WhatHappened incident={incident} before={before} excuse={excuse} noLogins={noLogins} onExcuse={() => { setExcuse(!excuse); setSelectedKey(""); }} onNoLogins={() => { setNoLogins(!noLogins); setSelectedKey(""); }} />
+                <WhatHappened incident={incident} before={before} excuse={excuse} noLogins={noLogins} onExcuse={!hasSample ? undefined : () => { setExcuse(!excuse); setSelectedKey(""); }} onNoLogins={() => { setNoLogins(!noLogins); setSelectedKey(""); }} />
                 {logBox}
               </Fold>
               <Fold title="What reports say" result={`${count(related.length, "report")} mention${related.length === 1 ? "s" : ""} this incident.${copies ? ` ${copies} ${copies === 1 ? "is a copy" : "are copies"}.` : ""}`} {...fold(EVIDENCE.reports)}>

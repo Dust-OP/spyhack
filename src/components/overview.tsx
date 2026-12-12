@@ -103,7 +103,7 @@ export function Overview() {
               ))}
             </TableBody>
           </Table>
-          {!incidents.length && <p className="pt-4 text-muted">The rules found nothing suspicious in this log.</p>}
+          {!incidents.length && <p className="pt-4 text-muted">{events.length ? "The rules found nothing suspicious in this log." : "Add log lines or a log file above to find incidents."}</p>}
         </CardContent>
       </Card>
     </div>

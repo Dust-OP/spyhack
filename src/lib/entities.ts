@@ -1,3 +1,4 @@
+import { extractDomains } from "ioc-extractor";
 import type { Report } from "./case.ts";
 import { peopleAndPlaces } from "./names.ts";
 
@@ -14,13 +15,19 @@ const PATTERNS: [EntityType, RegExp][] = [
     "organisation",
     /\b(?:[A-Z][a-z]+ )+(?:Logistics|Freight|Haulage|Bank|Group|Ltd|Limited|University|Hospital|Council|Systems|Energy|Police|Trust)\b/g,
   ],
-  ["domain", /\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|uk|example|test)\b/g],
+  // These two endings are kept for examples, so no real list of domains has them.
+  ["domain", /\b(?:[a-z0-9-]+\.)+(?:example|test)\b/g],
 ];
+
+/** ioc-extractor knows every real ending. Leave out file names and sentences with no space after the stop. */
+const FILE_LIKE = /\.(?:zip|md|sh|py|rs|pl|ps|mov|so)$/i;
+const domains = (text: string) => extractDomains(text, { strict: true, sort: false }).filter((d) => !FILE_LIKE.test(d) && !/\.[A-Z][a-z]+$/.test(d));
 
 export function findEntities(text: string): Entity[] {
   const found = new Map<string, Entity>();
   for (const [type, pattern] of PATTERNS)
     for (const match of text.matchAll(pattern)) found.set(match[0], { name: match[0], type });
+  for (const name of domains(text)) found.set(name, { name, type: "domain" });
   return [...found.values()];
 }
 

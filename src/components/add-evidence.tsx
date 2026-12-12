@@ -4,8 +4,9 @@ import { useState } from "react";
 import { reportsAbout, type Incident } from "@/lib/detect";
 import type { Draft } from "@/lib/import";
 import { INTAKE_FILES, sort, sortFile, withSuggestedGrade, type Intake } from "@/lib/intake";
-import { addLogLines, removeLogLines } from "@/lib/use-case";
-import { addReports, removeReports } from "@/lib/use-reports";
+import { sampleLog, splitCase } from "@/lib/case";
+import { addLogLines, removeLogLines, setLog, useCase } from "@/lib/use-case";
+import { addReports, removeReports, resetReports, useReports } from "@/lib/use-reports";
 import { button, field, primary } from "./ui";
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -24,6 +25,8 @@ type Done = { message: string; problems: string[]; undo?: () => void };
 
 /** One box for every kind of evidence. It is added straight away, and one button takes it back. */
 export function AddEvidence({ incident }: { incident?: Incident }) {
+  const { log } = useCase();
+  const { reports, edited } = useReports();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
@@ -67,6 +70,21 @@ export function AddEvidence({ incident }: { incident?: Incident }) {
   }
   const files = (list: FileList | null) => { if (list?.length && !busy) void run(Promise.all([...list].map(sortFile))); };
 
+  // The sample can be set aside, so people can use the app on a case of their own.
+  const { samples, sampleLines, hasSample, hasOwn } = splitCase(log, reports);
+  function switchCase() {
+    if (hasSample) {
+      const before = reports;
+      removeReports(samples.map((r) => r.id));
+      removeLogLines(sampleLines);
+      setDone({ message: "The made-up case is cleared. Add your own evidence above.", problems: [], undo: () => { resetReports(edited ? before : undefined); setLog(log); setDone({ message: "The made-up case is back.", problems: [] }); } });
+    } else if (!hasOwn || window.confirm("This removes the evidence you added. Go back to the made-up case?")) {
+      resetReports();
+      setLog(sampleLog);
+      setDone({ message: "The made-up case is back.", problems: [] });
+    }
+  }
+
   return (
     <section
       aria-label="Add evidence"
@@ -93,7 +111,10 @@ export function AddEvidence({ incident }: { incident?: Incident }) {
         {done && <p className="mt-2">{done.message} {done.undo && <button className="cursor-pointer underline underline-offset-2 hover:text-accent" onClick={done.undo}>Undo</button>}</p>}
         {done?.problems.map((p) => <p key={p} className="mt-1 text-warning">{p}</p>)}
       </div>
-      <p className="mt-2 text-xs text-muted">Or drop files here: PDF, email, text, CSV, JSON or log. Put --- between separate reports. Files stay in your browser, and links are opened by our server.</p>
+      <div className="mt-2 flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs text-muted">
+        <p>Or drop files here: PDF, email, text, CSV, JSON or log. Put --- between separate reports. Files stay in your browser, and links are opened by our server.</p>
+        <button className="cursor-pointer underline underline-offset-2 hover:text-accent" disabled={busy} onClick={switchCase}>{hasSample ? "Use your own case instead" : "Go back to the made-up case"}</button>
+      </div>
     </section>
   );
 }

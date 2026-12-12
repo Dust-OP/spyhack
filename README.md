@@ -8,7 +8,9 @@ See [docs/DECISIONS.md](docs/DECISIONS.md) for what we agreed and what is still 
 
 ## What it does
 
-**Add evidence in one box.** Paste a web link, a report or log lines, or drop in files (PDF, email, text, CSV, JSON or log). The app works out what each one is and updates every incident. One button takes it back.
+**Add evidence in one box.** Paste a web link, a report or log lines, or drop in files (PDF, email, text, CSV, JSON or log). The app works out what each one is and updates every incident. One button takes it back. Select "Use your own case instead" to clear the made-up one.
+
+It reads Linux login logs (sshd) and Windows events saved as JSON, as well as our own log format. Disguised addresses in threat reports, such as `203[.]0[.]113[.]9`, are read as plain ones.
 
 **Then open an incident.** It has three tabs:
 
@@ -40,6 +42,7 @@ Its results come from the same code as the app. The AI's answers are saved in `s
 - Detection, claim checking and report drafting use written rules, not an AI model. AI findings are optional, and can never lower a priority. The code is in `src/lib`.
 - Windows commands and cleared logs are checked against real Sigma rules. Our own rules cover logins, file changes and data transfers.
 - If a log line does not say which folder a program ran from, we assume the usual Windows folder.
+- Linux logs leave out the year and time zone. We use the latest year that is not in the future, and treat times as UTC.
 - The scoring weights and thresholds are our own choices.
 - Northgate Logistics and all its data are made up. Addresses come from ranges reserved for documentation.
 - Edits to reports stay in your browser, and files are read there too. A web link is opened by our server.
@@ -85,6 +88,8 @@ Small copies are kept in `src/data`, so the demo works offline. To refresh them,
 | [request-filtering-agent](https://github.com/azu/request-filtering-agent) | Stops a pasted link from reaching private networks | MIT |
 | [chrono](https://github.com/wanasit/chrono) | Understands dates such as "last night at 9" | MIT |
 | [compromise](https://github.com/spencermountain/compromise) | Finds people and places | MIT |
+| [ioc-extractor](https://github.com/ninoseki/ioc-extractor) | Reads disguised addresses and finds web domains | MIT |
+| [log-parser](https://github.com/gmowses/log-parser) | Patterns that recognise common log formats. Adapted in `src/lib/log-formats.ts`. | MIT |
 | [kar-citelock](https://github.com/sjgant80-hub/kar-citelock) | Checks that an AI's quote is really in the source. Copied into `src/lib/vendor`. | MIT |
 
 The check that every statement in a report names a source follows the rule used in [ultrasearch](https://github.com/maxgfr/ultrasearch) (MIT).
