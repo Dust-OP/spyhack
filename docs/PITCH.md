@@ -2,6 +2,47 @@
 
 Agreed on 12 December 2026. Judging is about 3 minutes per team, from 18:00.
 
+## The 3 minutes
+
+The main point: **AI finds more attacks, our checks stop it causing harm, and a person decides.**
+
+This script follows the three-tab incident page from pull request 25.
+
+| Time | Do | Say |
+|---|---|---|
+| 0:00 | Overview | "Security teams get too many alerts and not enough facts. The NCSC asks how AI can help. It also warns that bad AI support can give people false confidence." |
+| 0:20 | Incidents, "Large transfer out of FILE-01" | "Northgate Logistics is under attack. A forum post blames this address and says to block it. A blog says the same. Our app puts that block on hold." |
+| 0:40 | Turn off "Check reports before acting on them" | "Watch what happens if we do not check the reports. The app now says an outsider breaking in fits best, and it offers the block. But that address is our own backup server. One fake post would cut off our backups during an attack." |
+| 1:00 | Turn it back on. Evidence tab, "Is it true?" | "With the check on, the blog counts as a copy of the post. The company's own records show who owns the address." |
+| 1:15 | Scroll to "Add AI findings", press "Paste an answer" and paste | "We can ask any AI model for help, but it must quote its evidence. We changed one word in this answer. The app rejects that finding, because the quote is not in the report. A person decides on the rest." |
+| 1:40 | "Mass file change on FILE-01", Evidence tab, "Add a fake approval to the log" | "Attackers also lie in the logs. This note says the attack was approved maintenance. The priority stays at 100." |
+| 1:55 | Test results | "Does it work on attacks we did not write? We tested 107 recorded ones and hid the attackers' tool names. Our rules found 43. With an AI model reading the same logs, that rose to 65. There were no false alarms on 61 normal samples." |
+| 2:25 | Point to "What this does not prove" | "The AI also called 20 real attacks harmless. So in our app, an AI answer can never lower a priority or close a case." |
+| 2:45 | Stay on this page | "Today a person copies the AI's answer in. Next, the app will ask the AI itself. Thank you." |
+
+**If you run late,** skip the 1:40 row. **If pasting fails,** skip the 1:15 row and carry on.
+
+### Before you go on stage
+
+1. Use a private browser window. Reports that someone added earlier stay in a normal window, even after a reload, and can change the answers.
+2. Open "Large transfer out of FILE-01", Evidence tab, "Is it true?". Press "Copy the prompt" and give it to the AI. This took about 10 to 15 seconds in our tests.
+3. In the answer, change one word in a quote from a **report**. A changed log quote is only removed, so the finding is not rejected.
+4. Copy the changed answer so it is ready to paste, then reload the app.
+5. Tell the judges that you changed the word. The AI did not make it up.
+
+## Questions judges may ask
+
+| Question | Answer |
+|---|---|
+| Where is the AI? | "The app's own detection uses rules. We tested AI first, to see if it was worth adding. It found 22 attacks that our rules missed." |
+| Did you pick easy examples? | "No. We used every Windows computer recording in the set that shows which programs started. We also hid the tool names, which lowered our own score from 78 to 65." |
+| Why not use only the AI? | "It missed 4 attacks that the rules found, and it called 20 attacks harmless. Rules also give the same answer every time." |
+| Can an attacker trick the AI? | "We added a fake approval note to every log. The results changed about as much as when we asked the same question twice. That is one trick, so we do not claim it is safe from all of them." |
+| What did you miss? | "42 of 107. Many left little trace in the list of started programs, so we would add more kinds of log next." |
+| Would it work in a real company? | "We do not know yet. These are lab recordings. The next test is with real analysts." |
+
+The full method and limits are in [EVIDENCE.md](EVIDENCE.md).
+
 ## How we use AI
 
 The platform works with the AI model the user chooses. In the live demo, Claude Code does that job from the presenter's laptop. Later, each organisation would plug in its own API key.
@@ -14,17 +55,17 @@ The AI only suggests. Our rules check its evidence, and a person makes the final
 >
 > Next, organisations will be able to plug in their own API key, held in a trusted key storage service and not by us."
 
-**Do not say this until the "Add AI findings" box below is built.** Until then, the platform cannot check the AI's quotes.
+**Do not say this until the "Add AI findings" box is on the live site.** It is merged in pull request 21.
 
 ## Live demo of the AI part
 
 | Step | What happens | Ready? |
 |---|---|---|
-| 1 | Download the case from our app | Yes |
-| 2 | Claude Code reads it and suggests links, each with a quote | Not tried yet |
-| 3 | Load its findings into the app with an "Add AI findings" box | Not built |
-| 4 | The app rejects any quote that is not in the reports | Not built |
-| 5 | A person approves or rejects what is left | Not built |
+| 1 | Press "Copy the prompt" on "Is it true?" | Yes |
+| 2 | Claude Code reads it and suggests links, each with a quote | Tried with Claude Sonnet 5.5 on two incidents. Every quote was real. |
+| 3 | Paste its answer into the "Add AI findings" box | Yes |
+| 4 | The app rejects a finding if its quote is not in the report | Yes |
+| 5 | A person approves or turns down what is left | Yes |
 
 Step 4 is the one to slow down on. It shows that we do not blindly trust the AI.
 
@@ -32,6 +73,9 @@ Use only our made-up case. Record a backup video in case the Wi-Fi fails.
 
 ## What we must not claim
 
+- **That the app asks the AI by itself.** A person copies the prompt out and pastes the answer in.
+- **That the app found 65 attacks.** The app's rules found 43. The total of 65 includes the AI test, which ran outside the app.
+- **That the quote check caught the AI making things up.** Every quote in our test was real.
 - **That users can plug in their own key today.** It is planned, not built. Say "next".
 - **That the key storage is "certified",** unless we can name the service and its certificate. AWS Secrets Manager and HashiCorp Vault are two to check.
 - **That storing the key safely keeps the reports private.** The report text still goes to the AI company.
@@ -42,7 +86,9 @@ If a judge asks about privacy:
 
 ## To do before 18:00
 
-- [ ] Build the "Add AI findings" box, with the quote check and approve buttons
+- [x] Build the "Add AI findings" box, with the quote check and approve buttons
+- [ ] Merge pull request 20, and update the live site
 - [ ] Practise the Claude Code step with the sample case
+- [ ] Practise the 3 minutes twice with a timer
 - [ ] Record the backup video
 - [ ] Ask the organisers if one link can be used for all three challenges

@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, LayoutDashboard, Route, ShieldAlert } from "lucide-react";
+import { FileText, FlaskConical, LayoutDashboard, Route, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -15,6 +15,7 @@ const PAGES = [
   { href: "/incidents/example", title: "Worked example", icon: Route },
   { href: "/incidents", title: "Incidents", icon: ShieldAlert },
   { href: "/reports", title: "Reports", icon: FileText },
+  { href: "/evidence", title: "Test results", icon: FlaskConical },
 ];
 
 export function AppSidebar({ account }: { account: ReactNode }) {
