@@ -5,6 +5,13 @@ import { sampleLog } from "./case";
 import type { Incident } from "./detect";
 import type { Corrections } from "./verify";
 
+/**
+ * Where a step number leads on the incident page. 0 and 5 open the Answer tab, 6 opens the
+ * Report tab. The rest open the Evidence tab at one part of it.
+ */
+export const EVIDENCE = { happened: 1, reports: 2, claims: 3, explanation: 4, allClosed: 7 } as const;
+export const isEvidence = (step: number) => (Object.values(EVIDENCE) as number[]).includes(step);
+
 /** What the overview and the incident page share. Kept in memory, so a reload starts again from the sample. */
 type CaseState = { log: string; selectedKey: string; step: number; checkReports: boolean; corrections: Corrections };
 
@@ -22,9 +29,17 @@ function subscribe(listener: () => void) {
 }
 
 export const setLog = (log: string) => set({ log });
+/** These read the latest log, so they are safe to call after waiting for a page to load. */
+export function addLogLines(lines: string[]): string[] {
+  const have = new Set(state.log.split("\n").map((l) => l.trim()));
+  const fresh = [...new Set(lines)].filter((l) => !have.has(l));
+  if (fresh.length) set({ log: [state.log.trimEnd(), ...fresh].filter(Boolean).join("\n") });
+  return fresh;
+}
+export const removeLogLines = (lines: string[]) => set({ log: state.log.split("\n").filter((l) => !lines.includes(l.trim())).join("\n") });
 export const setSelectedKey = (selectedKey: string) => set({ selectedKey });
 export const setStep = (step: number) => set({ step });
-/** Opens an incident at its first step. */
+/** Opens an incident at its answer. */
 export const openIncident = (selectedKey: string) => set({ selectedKey, step: 0 });
 export const setCheckReports = (checkReports: boolean) => set({ checkReports });
 export const setCorrections = (corrections: Corrections) => set({ corrections });

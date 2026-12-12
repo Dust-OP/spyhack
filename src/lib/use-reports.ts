@@ -53,23 +53,23 @@ function subscribe(listener: () => void) {
   };
 }
 
+// Each change starts from the latest list, so a page that finishes loading late cannot undo an edit.
+export function addReports(drafts: Draft[]): string[] {
+  const now = read();
+  const last = Math.max(0, ...now.map((r) => Number(r.id.slice(1)) || 0));
+  const added = drafts.map((d, i) => ({ ...d, id: `S${last + 1 + i}` }));
+  write([...now, ...added]);
+  return added.map((r) => r.id);
+}
+export function removeReports(ids: string[]) {
+  const left = read().filter((r) => !ids.includes(r.id)).map((r) => (r.repeats && ids.includes(r.repeats) ? { ...r, repeats: undefined } : r));
+  write(JSON.stringify(left) === JSON.stringify(sampleReports) ? null : left);
+}
+const update = (id: string, change: Partial<Report>) => write(read().map((r) => (r.id === id ? { ...r, ...change } : r)));
+export const resetReports = (earlier?: Report[]) => write(earlier ?? null);
+const reset = () => write(null);
+
 export function useReports() {
   const reports = useSyncExternalStore(subscribe, read, () => sampleReports);
-  return {
-    reports,
-    edited: reports !== sampleReports,
-    update: (id: string, change: Partial<Report>) =>
-      write(reports.map((r) => (r.id === id ? { ...r, ...change } : r))),
-    add: () => {
-      const next = Math.max(0, ...reports.map((r) => Number(r.id.slice(1)) || 0)) + 1;
-      write([...reports, { id: `S${next}`, title: "New report", text: "", reliability: "F", credibility: 6 }]);
-    },
-    addMany: (drafts: Draft[]) => {
-      const last = Math.max(0, ...reports.map((r) => Number(r.id.slice(1)) || 0));
-      write([...reports, ...drafts.map((d, i) => ({ ...d, id: `S${last + 1 + i}` }))]);
-    },
-    remove: (id: string) =>
-      write(reports.filter((r) => r.id !== id).map((r) => (r.repeats === id ? { ...r, repeats: undefined } : r))),
-    reset: () => write(null),
-  };
+  return { reports, edited: reports !== sampleReports, update, reset };
 }

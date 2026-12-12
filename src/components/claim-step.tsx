@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { methodsFor } from "@/lib/disarm";
 import { useReports } from "@/lib/use-reports";
-import { checkClaim, type Corrections, type Stance } from "@/lib/verify";
+import { checkClaim, type Corrections, type Evidence, type Stance } from "@/lib/verify";
 import { button, field, link, Panel, VerdictTag } from "./ui";
 
 const STANCE: Record<Stance, string> = {
@@ -14,29 +14,74 @@ const STANCE: Record<Stance, string> = {
 };
 const ORDER: Stance[] = ["contradicts", "supports", "unclear", "unrelated"];
 
-type Props = { claims: string[]; corrections: Corrections; onCorrect: (claim: string, reportId: string, stance: Stance) => void };
+type Props = { claims: string[]; own: string[]; corrections: Corrections; onCorrect: (claim: string, reportId: string, stance: Stance) => void; onAdd: (claim: string) => void; onRemove: (claim: string) => void };
 
-export function ClaimStep({ claims, corrections, onCorrect }: Props) {
+export function ClaimStep({ claims, own, corrections, onCorrect, onAdd, onRemove }: Props) {
   const { reports } = useReports();
-  const [claim, setClaim] = useState(claims[0] ?? "");
+  const [chosen, setChosen] = useState("");
+  const [typed, setTyped] = useState("");
+  const claim = claims.includes(chosen) ? chosen : (claims[0] ?? "");
   const overrides = corrections[claim] ?? {};
   const check = checkClaim(claim, reports, overrides);
   const evidence = [...check.evidence].sort((a, b) => ORDER.indexOf(a.stance) - ORDER.indexOf(b.stance));
+  const spoke = evidence.filter((e) => e.stance !== "unrelated" || overrides[e.report.id]);
+  const silent = evidence.filter((e) => !spoke.includes(e));
   const methods = methodsFor(check);
   const total = check.support + check.against;
 
+  const row = (e: Evidence) => (
+    <li key={e.report.id} className="grid gap-3 py-3 first:pt-0 last:pb-0">
+      <div>
+        <p className="text-sm">
+          <span className="font-mono text-accent">{e.report.id}</span> {e.report.title}{" "}
+          <span className="font-mono text-muted">{e.report.reliability}{e.report.credibility}</span>
+        </p>
+        {e.quote && <p className="mt-1 text-sm text-muted">“{e.quote}”</p>}
+        {e.report.repeats && (
+          <p className="mt-1 text-sm text-warning">
+            {e.report.shared ? `Copies ${e.report.repeats}: ${Math.round(e.report.shared * 100)}% of the wording matches` : `Repeats ${e.report.repeats}`}
+            {e.counted ? "" : ", so it adds no weight"}.
+          </p>
+        )}
+      </div>
+      <label className="text-sm text-muted">
+        {overrides[e.report.id] ? "Your reading: " : "How it reads: "}
+        <select
+          aria-label={`How ${e.report.id} reads`}
+          className={`${field} text-foreground`}
+          value={e.stance}
+          onChange={(ev) => onCorrect(claim, e.report.id, ev.target.value as Stance)}
+        >
+          {ORDER.map((s) => <option key={s} value={s}>{STANCE[s]}</option>)}
+        </select>
+      </label>
+    </li>
+  );
+
   return (
     <div className="space-y-5">
-      <Panel title="Claim to check">
-        <input aria-label="Claim" className={`${field} w-full text-base`} placeholder="Type a claim to check" value={claim} onChange={(e) => setClaim(e.target.value)} />
-        <div className="mt-3 flex flex-wrap gap-2">
-          {claims.map((c) => (
-            <button key={c} className={`${button} ${c === claim ? "border-accent" : ""}`} onClick={() => setClaim(c)}>{c}</button>
-          ))}
-        </div>
+      <Panel title="What people claim">
+        {claims.length > 0 ? (
+          <ul className="space-y-2">
+            {claims.map((c) => (
+              <li key={c} className="flex items-center gap-2">
+                <button aria-pressed={c === claim} className={`${button} flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 text-left`} onClick={() => setChosen(c)}>
+                  {c} <VerdictTag verdict={checkClaim(c, reports, corrections[c]).verdict} />
+                </button>
+                {own.includes(c) && <button className="cursor-pointer px-1 text-sm text-muted hover:text-critical" aria-label={`Remove “${c}”`} onClick={() => onRemove(c)}>Remove</button>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">No report makes a claim about the addresses in this incident.</p>
+        )}
+        <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); const c = typed.trim(); if (c) { onAdd(c); setChosen(c); setTyped(""); } }}>
+          <input aria-label="Statement to check" className={`${field} min-w-0 flex-1`} placeholder="Check something else, such as: Customer data was stolen" value={typed} onChange={(e) => setTyped(e.target.value)} />
+          <button className={button}>Check it</button>
+        </form>
       </Panel>
 
-      {claim.trim() && (
+      {claim && (
         <>
           <Panel title="Result" side={<VerdictTag verdict={check.verdict} />}>
             {total > 0 ? (
@@ -75,34 +120,15 @@ export function ClaimStep({ claims, corrections, onCorrect }: Props) {
 
           <Panel title="Evidence">
             <ul className="divide-y divide-border">
-              {evidence.map((e) => (
-                <li key={e.report.id} className="grid gap-3 py-3 first:pt-0 last:pb-0 sm:grid-cols-[1fr_200px]">
-                  <div>
-                    <p className="text-sm">
-                      <span className="font-mono text-accent">{e.report.id}</span> {e.report.title}{" "}
-                      <span className="font-mono text-muted">{e.report.reliability}{e.report.credibility}</span>
-                    </p>
-                    {e.quote && <p className="mt-1 text-sm text-muted">“{e.quote}”</p>}
-                    {e.report.repeats && (
-                      <p className="mt-1 text-sm text-warning">
-                        {e.report.shared ? `Copies ${e.report.repeats}: ${Math.round(e.report.shared * 100)}% of the wording matches` : `Repeats ${e.report.repeats}`}
-                        {e.counted ? "" : ", so it adds no weight"}.
-                      </p>
-                    )}
-                  </div>
-                  <label className="text-xs text-muted">
-                    {overrides[e.report.id] ? "Your reading" : "Suggested reading"}
-                    <select
-                      className={`${field} mt-1 w-full text-foreground`}
-                      value={e.stance}
-                      onChange={(ev) => onCorrect(claim, e.report.id, ev.target.value as Stance)}
-                    >
-                      {ORDER.map((s) => <option key={s} value={s}>{STANCE[s]}</option>)}
-                    </select>
-                  </label>
-                </li>
-              ))}
+              {spoke.map(row)}
             </ul>
+            {spoke.length === 0 && <p className="text-muted">No report mentions it.</p>}
+            {silent.length > 0 && (
+              <details className="mt-3 border-t border-border pt-3 text-sm">
+                <summary className="cursor-pointer text-muted hover:text-foreground">{silent.length} {spoke.length ? "other " : ""}report{silent.length === 1 ? " says" : "s say"} nothing about it</summary>
+                <ul className="mt-3 divide-y divide-border">{silent.map(row)}</ul>
+              </details>
+            )}
           </Panel>
         </>
       )}

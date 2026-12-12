@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { buildBrief } from "@/lib/brief";
-import { CASE_NAME } from "@/lib/case";
+import { caseName } from "@/lib/case";
 import { ENTITY_TYPES } from "@/lib/entities";
 import { readIntel, type Incident } from "@/lib/detect";
 import { compareExplanations, type Changes } from "@/lib/explain";
@@ -10,6 +10,7 @@ import type { Finding } from "@/lib/findings";
 import { answerFor, defaultQuestion, planFor } from "@/lib/plan";
 import { buildReport } from "@/lib/report";
 import { toStix } from "@/lib/stix";
+import { useCase } from "@/lib/use-case";
 import { useReports } from "@/lib/use-reports";
 import type { Corrections } from "@/lib/verify";
 import { button, Panel, primary } from "./ui";
@@ -27,6 +28,8 @@ type Props = { checkReports: boolean; corrections: Corrections; incident: Incide
 
 export function CaseReport({ checkReports, corrections, incident, question, extra, changes, findings, decided }: Props) {
   const { reports } = useReports();
+  const name = caseName(useCase().log, reports);
+  const file = name.toLowerCase().replace(/\W+/g, "-");
   const [skipWeak, setSkipWeak] = useState(false);
   const [short, setShort] = useState(false);
   const [copied, setCopied] = useState("");
@@ -34,10 +37,11 @@ export function CaseReport({ checkReports, corrections, incident, question, extr
   // Read the claims again from the sources this report uses, so it never cites one it leaves out.
   const intel = readIntel(used, corrections).filter((m) => incident.ips.includes(m.ip));
   const needs = planFor({ ...incident, intel }, used, extra, corrections);
-  const plan = { question: question ?? defaultQuestion(incident), answer: answerFor(incident, needs), needs, compared: compareExplanations({ ...incident, intel }, used, checkReports, changes), findings: findings?.filter((f) => f.kind === "log" || used.some((r) => r.id === f.report)) };
-  const { markdown: full, entities, links, checks, citations } = buildReport(CASE_NAME, used, ENTITY_TYPES, checkReports, corrections, plan);
+  const compared = compareExplanations({ ...incident, intel }, used, checkReports, changes);
+  const plan = { question: question ?? defaultQuestion(incident), answer: answerFor(incident, needs, !!compared.best), needs, compared, findings: findings?.filter((f) => f.kind === "log" || used.some((r) => r.id === f.report)) };
+  const { markdown: full, entities, links, checks, citations } = buildReport(name, used, ENTITY_TYPES, checkReports, corrections, plan);
 
-  const markdown = short ? buildBrief(CASE_NAME, { ...incident, intel }, plan, decided) : full;
+  const markdown = short ? buildBrief(name, { ...incident, intel }, plan, decided) : full;
 
   async function copy(id: string, text: string) {
     try {
@@ -50,17 +54,14 @@ export function CaseReport({ checkReports, corrections, incident, question, extr
 
   return (
     <Panel
-      title="Draft report on the whole case"
+      title="Draft report"
       side={
         <div className="flex flex-wrap gap-2">
           <button className={button} onClick={() => copy("report", markdown)}>{copied === "report" ? "Copied" : "Copy"}</button>
-          <button className={button} onClick={() => download("northgate-case.json", "application/json", JSON.stringify({ case: CASE_NAME, sources: used, entities, links, claims: checks.map((c) => ({ claim: c.claim, verdict: c.verdict })) }, null, 2))}>Download data</button>
-          <button className={button} onClick={() => download("northgate-case.stix.json", "application/stix+json", JSON.stringify(toStix({ name: CASE_NAME, reports: used, entities, links, checks: checkReports ? checks : [], incident, now: new Date() }), null, 2))}>Download STIX</button>
-          <button className={primary} onClick={() => download(short ? "northgate-summary.md" : "northgate-report.md", "text/markdown", markdown)}>Download report</button>
+          <button className={primary} onClick={() => download(`${file}-${short ? "summary" : "report"}.md`, "text/markdown", markdown)}>Download report</button>
         </div>
       }
     >
-      <p className="mb-3 text-sm text-muted">STIX is the standard format for sharing threat information between tools. Only addresses that passed the check are marked as hostile in it.</p>
       <div className="mb-3 flex flex-wrap gap-2">
         <button className={`${button} ${short ? "" : "border-accent"}`} aria-pressed={!short} onClick={() => setShort(false)}>Full report</button>
         <button className={`${button} ${short ? "border-accent" : ""}`} aria-pressed={short} onClick={() => setShort(true)}>One page for managers</button>
@@ -81,6 +82,14 @@ export function CaseReport({ checkReports, corrections, incident, question, extr
       {copied === "failed" && <p className="mb-2 text-sm text-warning">The browser blocked copying. Use a download instead.</p>}
       <pre className="max-h-[420px] overflow-auto font-mono text-xs leading-relaxed whitespace-pre-wrap">{markdown}</pre>
       <details className="mt-4 border-t border-border pt-3 text-sm">
+        <summary className="cursor-pointer text-muted hover:text-foreground">Share with other tools</summary>
+        <p className="mt-2 text-muted">STIX is the standard format for sharing threat information. Only addresses that passed the check are marked as hostile in it.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button className={button} onClick={() => download(`${file}.json`, "application/json", JSON.stringify({ case: name, sources: used, entities, links, claims: checks.map((c) => ({ claim: c.claim, verdict: c.verdict })) }, null, 2))}>Download data</button>
+          <button className={button} onClick={() => download(`${file}.stix.json`, "application/stix+json", JSON.stringify(toStix({ name, reports: used, entities, links, checks: checkReports ? checks : [], incident, now: new Date() }), null, 2))}>Download STIX</button>
+        </div>
+      </details>
+      <details className="mt-3 border-t border-border pt-3 text-sm">
         <summary className="cursor-pointer text-muted hover:text-foreground">Copy sources into Newrali</summary>
         <p className="mt-2 text-muted">In Newrali, choose Add source, then paste each one. There is no automatic link yet.</p>
         <ul className="mt-3 divide-y divide-border">

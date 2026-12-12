@@ -86,11 +86,11 @@ export function planFor(incident: Incident, reports: Report[], extra: string[] =
 }
 
 /** The short answer at the top of the report. It never says more than the plan supports. */
-export function answerFor(incident: Incident, needs: Need[]): string {
+export function answerFor(incident: Incident, needs: Need[], settled = true): string {
   const harmless = needs.find((n) => n.id === "harmless");
   const open = needs.filter((n) => n.status !== "Answered").length;
   const verdict = incident.alerts.some((a) => a.severity >= 3)
     ? harmless?.status === "Conflicting" ? "It looks like an attack, but a trusted report may explain it." : "Yes, the evidence points to a real attack."
     : harmless?.status === "Answered" ? "Probably not. It looks like normal company activity." : "Nothing serious so far, but this is not confirmed.";
-  return `${verdict} Confidence: ${incident.confidence.toLowerCase()}. ${open ? `${open} of ${needs.length} questions are still open.` : "Every question has an answer."}`;
+  return `${verdict} Confidence: ${incident.confidence.toLowerCase()}. ${open ? `${open} of ${needs.length} questions are still open.` : settled ? "Every question has an answer." : "Every question has an answer, but more than one explanation still fits."}`;
 }

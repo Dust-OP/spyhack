@@ -63,6 +63,10 @@ This already works with our sample data:
 
 Use existing open-source code, libraries and public services first, and write our own only for what is missing. Agreed on 12 December 2026. Pin exact versions, and avoid versions released in the last two weeks.
 
+## Ask people to type as little as possible
+
+The app works things out first, and a person corrects it only when needed. Evidence goes in through one box. Forms stay closed until someone asks to change something.
+
 ## Known problems
 
 The app has no AI model built in, so on its own it matches words and does not understand meaning.
@@ -70,6 +74,7 @@ The app has no AI model built in, so on its own it matches words and does not un
 - **Different words for the same thing:** it does not know that "a blast" is an explosion. It answers "Says nothing about it" instead of guessing.
 - **Rewritten copies:** it links copied reports by their wording, so it misses a story told again in new words.
 - **Evidence counted twice:** if a report only describes the same logs, the comparison cannot tell, so it counts both.
+- **Failed attempts only:** if a log shows password guessing that never worked, "An outsider broke in" can still rank first. The answer above it says that nothing serious was found.
 - **Who did what:** it checks that the claim's words are in the sentence, not who did what to whom.
 
 Our first version also gave wrong answers on three made-up stories. These are now fixed and covered by tests:
@@ -82,10 +87,7 @@ Our first version also gave wrong answers on three made-up stories. These are no
 
 ## Proposed next steps, not agreed yet
 
-In this order:
-
-1. **Let the app call an AI model itself.** Today a person copies the prompt and pastes the answer. The AI says whether each report supports or denies a claim, and must quote the sentence. The app rejects a quote that is not in the report. Our own rules still decide the verdict.
-2. **Name the disinformation method,** using the open DISARM list. For example, copied posts are "Use Copypasta" (T0084.001).
+**Let the app call an AI model itself.** Today a person copies the prompt and pastes the answer. The AI says whether each report supports or denies a claim, and must quote the sentence. The app rejects a quote that is not in the report. Our own rules still decide the verdict.
 
 ## Still to settle
 

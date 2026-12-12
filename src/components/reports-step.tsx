@@ -16,14 +16,17 @@ export function ReportsStep({ related }: { related: Report[] }) {
   const { entities, links } = extractGraph(related, types);
 
   return (
-    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1fr_380px]">
+    <div className="space-y-4">
       <Panel title="Links found in reports about this incident">
         {related.length === 0 ? (
           <p className="text-muted">No report mentions the addresses, accounts or hosts in this incident.</p>
         ) : (
           <>
             <p className="mb-3 text-sm text-muted">From {related.map((r) => `${r.id} ${r.title}`).join(", ")}.</p>
-            <fieldset className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
+            {entities.length ? <IntelGraph entities={entities} links={links} /> : <p className="text-muted">Nothing to show. Turn on more types.</p>}
+            <details className="mt-3 text-sm">
+            <summary className="cursor-pointer text-muted hover:text-foreground">Choose what the graph shows</summary>
+            <fieldset className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
               <legend className="sr-only">Show in the graph</legend>
               {ENTITY_TYPES.map((t) => (
                 <label key={t} className="flex items-center gap-2">
@@ -32,11 +35,11 @@ export function ReportsStep({ related }: { related: Report[] }) {
                 </label>
               ))}
             </fieldset>
-            {entities.length ? <IntelGraph entities={entities} links={links} /> : <p className="text-muted">Nothing to show. Turn on more types.</p>}
+            </details>
           </>
         )}
       </Panel>
-      <ReportEditor />
+      <ReportEditor about={related} />
     </div>
   );
 }

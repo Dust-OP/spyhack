@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Incidents" };
 export default function Incidents() {
   return (
     <>
-      <PageTitle title="Incident review">Choose an incident, see what we still need to find out, then check the evidence before deciding how to respond.</PageTitle>
+      <PageTitle title="Incident review">Choose an incident to see the answer and what to do. The evidence behind it is one tab away.</PageTitle>
       <IncidentApp />
     </>
   );

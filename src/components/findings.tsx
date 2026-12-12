@@ -15,16 +15,23 @@ export function Findings({ incident, reports, events, claims, approved, onApprov
   const [answer, setAnswer] = useState("");
   const [turnedDown, setTurnedDown] = useState<string[]>([]);
   const [copied, setCopied] = useState("");
+  const [pasting, setPasting] = useState(false);
   const prompt = promptFor(incident, reports, claims);
   const { checked, problem } = answer.trim() ? checkFindings(answer, reports, events) : { checked: [], problem: undefined };
   const real = checked.filter((c) => !c.rejected).length;
 
   async function copy() {
+    setPasting(true);
     try { await navigator.clipboard.writeText(prompt); setCopied("Copied"); } catch { setCopied("Open the prompt below and copy it by hand"); }
   }
 
   return (
-    <Panel title="Add AI findings" side={<button className={button} onClick={copy}>{copied || "Copy the prompt"}</button>}>
+    <Panel title="Add AI findings" side={
+      <div className="flex flex-wrap gap-2">
+        {!pasting && <button className={button} onClick={() => setPasting(true)}>Paste an answer</button>}
+        <button className={button} onClick={copy}>{copied || "Copy the prompt"}</button>
+      </div>
+    }>
       <p className="text-sm text-muted">
         Give the prompt to any AI you trust with this case, then paste its answer here. We check that every quote is real. Then you decide.
       </p>
@@ -32,7 +39,7 @@ export function Findings({ incident, reports, events, claims, approved, onApprov
         <summary className="cursor-pointer text-muted hover:text-foreground">See the prompt</summary>
         <pre className="mt-2 max-h-56 overflow-auto rounded bg-background p-3 font-mono text-xs whitespace-pre-wrap">{prompt}</pre>
       </details>
-      <textarea aria-label="The AI's answer" rows={4} className={`${field} mt-3 w-full font-mono text-xs`} placeholder="Paste the AI's answer" value={answer} onChange={(e) => { setAnswer(e.target.value); setTurnedDown([]); }} />
+      {pasting && <textarea aria-label="The AI's answer" rows={4} className={`${field} mt-3 w-full font-mono text-xs`} placeholder="Paste the AI's answer" value={answer} onChange={(e) => { setAnswer(e.target.value); setTurnedDown([]); }} />}
       {problem && <p className="mt-2 text-sm text-warning">{problem}</p>}
       {checked.length > 0 && (
         <>

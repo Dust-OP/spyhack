@@ -42,7 +42,9 @@ export function ExplainStep({ compared, changes, onChange }: Props) {
       </Panel>
 
       <Panel title="The evidence" side={Object.keys(changes).length > 0 && <button className={button} onClick={() => onChange({})}>Undo my changes</button>}>
-        <p className="text-sm text-muted">These ratings come from fixed rules. Select one to change it.</p>
+        <details>
+        <summary className="cursor-pointer text-sm text-muted hover:text-foreground">See how each of the {clues.length} pieces was rated, or change a rating</summary>
+        <p className="mt-3 text-sm text-muted">These ratings come from fixed rules. Select one to change it.</p>
         <ul className="mt-2 divide-y divide-border">
           {clues.map((c) => (
             <li key={c.id} className="py-4 last:pb-0">
@@ -63,6 +65,7 @@ export function ExplainStep({ compared, changes, onChange }: Props) {
             </li>
           ))}
         </ul>
+        </details>
       </Panel>
     </>
   );
