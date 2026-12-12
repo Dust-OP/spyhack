@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { methodsFor } from "@/lib/disarm";
 import { useReports } from "@/lib/use-reports";
 import { checkClaim, type Corrections, type Stance } from "@/lib/verify";
-import { button, field, Panel, VerdictTag } from "./ui";
+import { button, field, link, Panel, VerdictTag } from "./ui";
 
 const STANCE: Record<Stance, string> = {
   supports: "Supports",
@@ -21,6 +22,7 @@ export function ClaimStep({ claims, corrections, onCorrect }: Props) {
   const overrides = corrections[claim] ?? {};
   const check = checkClaim(claim, reports, overrides);
   const evidence = [...check.evidence].sort((a, b) => ORDER.indexOf(a.stance) - ORDER.indexOf(b.stance));
+  const methods = methodsFor(check);
   const total = check.support + check.against;
 
   return (
@@ -56,6 +58,20 @@ export function ClaimStep({ claims, corrections, onCorrect }: Props) {
               Independent sources counted: {check.independent}. Each counts by its grade, and repeated reports count once.
             </p>
           </Panel>
+
+          {methods.length > 0 && (
+            <Panel title="How this claim spread">
+              <ul className="space-y-3 text-sm">
+                {methods.map((m) => (
+                  <li key={m.id}>
+                    <a className={link} href={m.url} target="_blank" rel="noreferrer">{m.name}</a> <span className="font-mono text-xs text-muted">{m.id}</span>
+                    <p className="mt-0.5 text-muted">{m.why}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 border-t border-border pt-3 text-sm text-muted">Method names come from DISARM, an open list of disinformation methods. They describe what the reports do, not who did it or why.</p>
+            </Panel>
+          )}
 
           <Panel title="Evidence">
             <ul className="divide-y divide-border">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buildBrief } from "@/lib/brief";
 import { CASE_NAME } from "@/lib/case";
 import { ENTITY_TYPES } from "@/lib/entities";
 import { readIntel, type Incident } from "@/lib/detect";
@@ -22,18 +23,21 @@ function download(name: string, type: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-type Props = { checkReports: boolean; corrections: Corrections; incident: Incident; question?: string; extra: string[]; changes?: Changes; findings?: Finding[] };
+type Props = { checkReports: boolean; corrections: Corrections; incident: Incident; question?: string; extra: string[]; changes?: Changes; findings?: Finding[]; decided?: Record<string, "approved" | "rejected"> };
 
-export function CaseReport({ checkReports, corrections, incident, question, extra, changes, findings }: Props) {
+export function CaseReport({ checkReports, corrections, incident, question, extra, changes, findings, decided }: Props) {
   const { reports } = useReports();
   const [skipWeak, setSkipWeak] = useState(false);
+  const [short, setShort] = useState(false);
   const [copied, setCopied] = useState("");
   const used = skipWeak ? reports.filter((r) => "ABC".includes(r.reliability)) : reports;
   // Read the claims again from the sources this report uses, so it never cites one it leaves out.
   const intel = readIntel(used, corrections).filter((m) => incident.ips.includes(m.ip));
   const needs = planFor({ ...incident, intel }, used, extra, corrections);
   const plan = { question: question ?? defaultQuestion(incident), answer: answerFor(incident, needs), needs, compared: compareExplanations({ ...incident, intel }, used, checkReports, changes), findings: findings?.filter((f) => f.kind === "log" || used.some((r) => r.id === f.report)) };
-  const { markdown, entities, links, checks } = buildReport(CASE_NAME, used, ENTITY_TYPES, checkReports, corrections, plan);
+  const { markdown: full, entities, links, checks, citations } = buildReport(CASE_NAME, used, ENTITY_TYPES, checkReports, corrections, plan);
+
+  const markdown = short ? buildBrief(CASE_NAME, { ...incident, intel }, plan, decided) : full;
 
   async function copy(id: string, text: string) {
     try {
@@ -52,11 +56,24 @@ export function CaseReport({ checkReports, corrections, incident, question, extr
           <button className={button} onClick={() => copy("report", markdown)}>{copied === "report" ? "Copied" : "Copy"}</button>
           <button className={button} onClick={() => download("northgate-case.json", "application/json", JSON.stringify({ case: CASE_NAME, sources: used, entities, links, claims: checks.map((c) => ({ claim: c.claim, verdict: c.verdict })) }, null, 2))}>Download data</button>
           <button className={button} onClick={() => download("northgate-case.stix.json", "application/stix+json", JSON.stringify(toStix({ name: CASE_NAME, reports: used, entities, links, checks: checkReports ? checks : [], incident, now: new Date() }), null, 2))}>Download STIX</button>
-          <button className={primary} onClick={() => download("northgate-report.md", "text/markdown", markdown)}>Download report</button>
+          <button className={primary} onClick={() => download(short ? "northgate-summary.md" : "northgate-report.md", "text/markdown", markdown)}>Download report</button>
         </div>
       }
     >
       <p className="mb-3 text-sm text-muted">STIX is the standard format for sharing threat information between tools. Only addresses that passed the check are marked as hostile in it.</p>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <button className={`${button} ${short ? "" : "border-accent"}`} aria-pressed={!short} onClick={() => setShort(false)}>Full report</button>
+        <button className={`${button} ${short ? "border-accent" : ""}`} aria-pressed={short} onClick={() => setShort(true)}>One page for managers</button>
+      </div>
+      {!short && (
+        <div className="mb-3 text-sm">
+          <p className={citations.unsourced.length || citations.missing.length ? "text-warning" : "text-accent"}>
+            {citations.sourced} of {citations.total} statements name a source. {citations.workedOut} {citations.workedOut === 1 ? "is" : "are"} marked as worked out by the app. {citations.unsourced.length} {citations.unsourced.length === 1 ? "has" : "have"} neither.
+          </p>
+          {citations.missing.length > 0 && <p className="mt-1 text-warning">These sources are named but not in the list: {citations.missing.join(", ")}.</p>}
+          {citations.unsourced.length > 0 && <ul className="mt-1 list-disc pl-5 text-muted">{citations.unsourced.map((u) => <li key={u}>{u}</li>)}</ul>}
+        </div>
+      )}
       <label className="mb-3 flex items-center gap-2 text-sm">
         <input type="checkbox" className="accent-accent" checked={skipWeak} onChange={() => setSkipWeak(!skipWeak)} />
         Leave out sources graded D to F
