@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/vsls",
+  "gitignore": "exclude",
+  "excludeFiles": [
+    ".git",
+    ".claude",
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "credentials*.json",
+    "secrets*"
+  ]
+}
