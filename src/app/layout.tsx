@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
-import { projects } from "@/lib/projects";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "SpyHack 2026", template: "%s | SpyHack 2026" },
-  description: "Intelligence analysis, information verification and cyber defence tools.",
+  title: "SpyHack 2026",
+  description: "Find the security incidents that matter, check what reports say about them and choose a safe response.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -21,11 +20,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="font-medium">
               SpyHack 2026
             </Link>
-            {projects.map((p) => (
-              <Link key={p.slug} href={`/${p.slug}`} className="text-muted hover:text-foreground">
-                {p.name}
-              </Link>
-            ))}
           </nav>
         </header>
         {children}

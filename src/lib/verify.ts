@@ -13,6 +13,9 @@ export type Evidence = {
   counted: boolean;
 };
 
+/** A person's corrected readings, by claim and then report id. */
+export type Corrections = Record<string, Record<string, Stance>>;
+
 export type Check = {
   claim: string;
   verdict: Verdict;

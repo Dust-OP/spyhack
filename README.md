@@ -6,18 +6,21 @@ See [docs/DECISIONS.md](docs/DECISIONS.md) for what we agreed and what is still 
 
 **Live site:** https://spyhack-teal.vercel.app
 
-| Page | Challenge | What it does |
-|---|---|---|
-| [/defence](https://spyhack-teal.vercel.app/defence) | Main: NCSC AI3 | Groups security alerts into incidents, ranks them, shows what is unknown and asks a person to approve each response |
-| [/verify](https://spyhack-teal.vercel.app/verify) | No Time to Lie | Checks a claim against graded sources and counts repeated reports once |
-| [/intel](https://spyhack-teal.vercel.app/intel) | Intelligence Evolved | Finds names, systems and links in reports, then drafts a sourced report |
+## What it does
+
+Pick a security incident and work through four steps:
+
+1. **What happened:** alerts grouped into one incident, with its priority and what is still unknown.
+2. **What reports say:** the names, systems and links found in reports about it.
+3. **Is it true?** Claims checked against graded sources. Repeated reports count once.
+4. **Response:** a person approves or rejects each option. A draft report with sources is ready to download.
 
 ## Demo
 
-1. On `/intel`, show the six reports and the graph. A forum post blames `198.51.100.20`.
-2. On `/verify`, check that claim. The asset register shows the address is the company's own backup server.
-3. On `/defence`, open "Large transfer out of FILE-01". Blocking the backup server is on hold.
-4. Turn off "Check reports before acting on them". The tool now offers to block the backups.
+1. Open "Large transfer out of FILE-01". On step 2, a forum post blames `198.51.100.20`.
+2. On step 3, that claim is contradicted. The asset register shows the address is the company's own backup server.
+3. On step 4, blocking the backup server is on hold.
+4. Turn off "Check reports before acting on them". The app now offers to block the backups.
 
 ## How it works
 
