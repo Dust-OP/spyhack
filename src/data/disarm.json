@@ -1,0 +1,25 @@
+{
+  "source": "DISARM Foundation, DISARMframeworks, commit 49df5f649e16dfbf11e3859913c256c875c02692",
+  "licence": "CC BY-SA 4.0",
+  "date": "2026-12-12",
+  "techniques": [
+    {
+      "id": "T0023",
+      "name": "Distort Facts",
+      "description": "Change, twist, or exaggerate existing facts to construct a narrative that differs from reality. Examples: images and ideas can be distorted by being placed in an improper content",
+      "url": "https://github.com/DISARMFoundation/DISARMframeworks/blob/main/generated_pages/techniques/T0023.md"
+    },
+    {
+      "id": "T0084.001",
+      "name": "Use Copypasta",
+      "description": "Copypasta refers to a piece of text that has been copied and pasted multiple times across various online platforms. A copypasta’s final form may differ from its original source text as users add, delete, or otherwise edit the content as they repost the text.",
+      "url": "https://github.com/DISARMFoundation/DISARMframeworks/blob/main/generated_pages/techniques/T0084.001.md"
+    },
+    {
+      "id": "T0118",
+      "name": "Amplify Existing Narrative",
+      "description": "An influence operation may amplify existing narratives that align with its narratives to support operation objectives.",
+      "url": "https://github.com/DISARMFoundation/DISARMframeworks/blob/main/generated_pages/techniques/T0118.md"
+    }
+  ]
+}
