@@ -34,6 +34,13 @@ Pick a security incident and work through six steps:
 - Northgate Logistics and all its data are made up. Addresses come from ranges reserved for documentation.
 - Edits to reports stay in your browser.
 
+## Pages
+
+- **Log in:** Google, email, or straight into the demo without an account. See [docs/LOGIN.md](docs/LOGIN.md).
+- **Overview:** what needs a person, what is on hold, and every incident by priority.
+- **Incidents:** the step-by-step review of one incident.
+- **Reports:** everything we have been told, with a grade for each source.
+
 ## Run it
 
 ```bash
@@ -62,3 +69,5 @@ The incident grouping and ranking, the claim check, the link between a failed cl
 ## Other third-party work
 
 Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system. The way we read denials follows the NegEx method, as used by [negspacy](https://github.com/jenojp/negspacy). The missing-log and fake-approval checks were inspired by [autonomous-soc-agent](https://github.com/whrjsdnr/autonomous-soc-agent) and [AiSOC](https://github.com/beenuar/AiSOC); the code is ours. The plan step takes the idea of ranking what is missing from [worldgraph](https://github.com/Forkei/worldgraph). Comparing explanations uses Analysis of Competing Hypotheses, a method by Richards Heuer, and its scoring follows [ach-workbench](https://github.com/danielneustadter/ach-workbench) (MIT).
+
+The sidebar, cards, table and login layout are adapted from [next-shadcn-admin-dashboard](https://github.com/arhamkhnz/next-shadcn-admin-dashboard) by Mohammed Arham Khan, which uses shadcn/ui. Both are MIT licensed. The licence is in `src/components/ui-kit/LICENSE`.
