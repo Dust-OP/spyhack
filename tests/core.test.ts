@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
+import https from "node:https";
 import { test } from "node:test";
 import { FAKE_EXCUSE, sampleAttackLines, sampleClaims, sampleLog, sampleReports } from "../src/lib/case.ts";
 import { analyse, reportsAbout, scoreDetection } from "../src/lib/detect.ts";
 import { readText } from "../src/lib/stance.ts";
 import { readDate, readReports } from "../src/lib/import.ts";
+import { checkFindings } from "../src/lib/findings.ts";
+import { peopleAndPlaces } from "../src/lib/names.ts";
+import { readEmail } from "../src/lib/read-file.ts";
+import { LinkError, readLink } from "../src/lib/read-link.ts";
+import { momentsIn } from "../src/lib/times.ts";
 import { linkCopies } from "../src/lib/origin.ts";
+import { compareExplanations } from "../src/lib/explain.ts";
 import { answerFor, planFor } from "../src/lib/plan.ts";
 import { checkClaim } from "../src/lib/verify.ts";
 import { buildReport } from "../src/lib/report.ts";
@@ -188,4 +195,84 @@ test("real Windows events go through the same rules, and a start logged twice co
   ]);
   assert.deepEqual(events.map((e) => `${e.kind} ${e.action} ${e.fields.host} ${e.fields.user}`).sort(), ["auth login_fail FILE-01 svc_admin", "proc start FILE-01 svc_admin"]);
   assert.equal(analyse(events, []).alerts[0].title, "Recovery copies deleted on FILE-01");
+});
+
+test("an unchecked rumour turns a routine backup into a break-in, and checking it stops that", () => {
+  const backup = (check: boolean) => {
+    const incident = analyse(sampleLog, sampleReports, check).incidents.find((i) => i.title.startsWith("Large transfer"))!;
+    return compareExplanations(incident, sampleReports, check);
+  };
+  assert.equal(backup(false).best?.id, "outsider");
+  assert.equal(backup(true).ranked[0].id, "normal");
+  assert.equal(backup(true).best, undefined); // Not refuted is not the same as proved.
+  assert.equal(backup(true).ranked.at(-1)!.against, 1); // S6 counts once, not twice.
+});
+
+test("the break-in explanation survives a fake approval and rests on less without login logs", () => {
+  const compare = (log: string) => compareExplanations(analyse(log, sampleReports).incidents[0], sampleReports);
+  const full = compare(sampleLog);
+  assert.deepEqual([full.best?.id, full.dependsOn.length], ["outsider", 0]);
+  const fake = compare(`${sampleLog}\n${FAKE_EXCUSE}`);
+  assert.deepEqual(fake.ranked.map((e) => e.against), full.ranked.map((e) => e.against));
+  assert.equal(fake.clues.find((c) => c.id.startsWith("excuse"))?.useful, false);
+  const blind = compare(sampleLog.split("\n").filter((l) => !/ auth /.test(l)).join("\n"));
+  assert.deepEqual(blind.dependsOn.map((c) => c.id), ["claim-203.0.113.45"]);
+});
+
+test("a person can change a rating, and the result follows", () => {
+  const incident = analyse(sampleLog, sampleReports).incidents[0];
+  const changes = Object.fromEntries(compareExplanations(incident, sampleReports).clues.map((c) => [c.id, { outsider: "against" as const, insider: "fits" as const }]));
+  assert.equal(compareExplanations(incident, sampleReports, true, changes).best?.id, "insider");
+});
+
+test("the link reader refuses private addresses, however they are written", async () => {
+  for (const url of ["http://127.0.0.1/", "http://localhost/", "http://2130706433/", "http://[::ffff:10.0.0.1]/", "http://169.254.169.254/latest/", "http://10.0.0.1/"])
+    await assert.rejects(readLink(url), /private address/, url);
+  for (const url of ["file:///etc/passwd", "http://user:pw@example.com/", "http://example.com:22/", "nonsense"]) await assert.rejects(readLink(url), LinkError, url);
+});
+
+test("the link reader also refuses a public page that redirects to a private address", async (t) => {
+  t.mock.method(https, "get", (_url: URL, _options: object, done: (r: object) => void) => {
+    done({ statusCode: 302, headers: { location: "http://169.254.169.254/latest/" }, destroy() {} });
+    return { on() {} };
+  });
+  await assert.rejects(readLink("https://example.com/"), /private address/);
+});
+
+test("an email becomes one ungraded report with its sender and time", async () => {
+  const { drafts, problem } = await readEmail("From: Press Office <press@example.org>\r\nSubject: Update\r\nDate: Fri, 11 Dec 2026 11:30:00 +0200\r\nContent-Type: text/plain\r\n\r\nNo customer data was stolen.\r\n");
+  assert.deepEqual(drafts, [{ title: "Email from Press Office: Update", text: "No customer data was stolen.", reliability: "F", credibility: 6, published: "2026-12-11T09:30", url: undefined }]);
+  assert.equal(problem, undefined);
+});
+
+test("times are worked out from the day the report was published, or not at all", () => {
+  const when = (text: string, published?: string) => momentsIn([{ ...sampleReports[0], text, published }]).map((m) => m.when);
+  assert.deepEqual(when("The fire started last night at 9.", "2026-12-11T10:00"), ["2026-12-10 21:00"]);
+  assert.deepEqual(when("The fire started last night at 9."), []);
+  assert.deepEqual(when("At 02:14 the server restarted."), ["02:14"]);
+  assert.deepEqual([when("Block it now."), when("Block it now.", "2026-12-11T10:00")], [[], []]);
+  assert.deepEqual(when("It was used in attacks this month.", "2026-12-11T10:00"), []);
+});
+
+test("people and places are found, but part of a company name is not a place", () => {
+  assert.deepEqual(peopleAndPlaces("Sarah Khan met Dr James Patel in Salford."), [{ name: "Sarah Khan", type: "person" }, { name: "James Patel", type: "person" }, { name: "Salford", type: "place" }]);
+  assert.deepEqual(peopleAndPlaces("It attacked Harrow Freight.", ["Harrow Freight"]), []);
+});
+
+test("an AI finding needs a real quote, and never lowers a priority", () => {
+  const { events, incidents } = analyse(sampleLog, sampleReports);
+  const { line } = incidents[0].events.find((e) => e.kind === "proc")!;
+  const answer = (claims: object[], log?: object) => `Here you go:\n\`\`\`json\n${JSON.stringify({ claims, log })}\n\`\`\``;
+  const claim = { claim: "The attack came from 198.51.100.20", report: "S4", stance: "supports", quote: "came from 198.51.100.20", reason: "It says so." };
+  const check = (a: string) => checkFindings(a, sampleReports, events).checked;
+  assert.equal(check(answer([claim]))[0].rejected, undefined);
+  assert.match(check(answer([{ ...claim, quote: "came from 198.51.100.2" }]))[0].rejected ?? "", /not in S4/); // Cuts an address short.
+  assert.match(check(answer([{ ...claim, report: "S99" }]))[0].rejected ?? "", /no report called S99/);
+  assert.match(check(answer([{ ...claim, quote: "It" }]))[0].rejected ?? "", /not in S4/); // Too short to prove anything.
+  assert.match(check(answer([{ ...claim, stance: "contradicts" }]))[0].warning ?? "", /other way/);
+  const log = (verdict: string, quote: string) => check(answer([], { verdict, reason: "x", evidence: [{ line, quote }] }))[0];
+  assert.equal(log("attack", "vssadmin delete shadows").rejected, undefined);
+  assert.match(log("attack", "mimikatz.exe sekurlsa").rejected ?? "", /None of its quotes/);
+  assert.match(log("harmless", "vssadmin delete shadows").warning ?? "", /never lowers/);
+  assert.match(checkFindings("Sorry, I cannot help.", sampleReports, events).problem ?? "", /not valid JSON/);
 });

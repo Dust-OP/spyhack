@@ -35,6 +35,8 @@ export function toStix({ name, reports, entities, links, checks, incident, now }
     if (e.type === "account") refs.set(e.name, add("user-account", { account_login: e.name }, true));
     if (e.type === "host") refs.set(e.name, add("infrastructure", { name: e.name }));
     if (e.type === "organisation") refs.set(e.name, add("identity", { name: e.name, identity_class: "organization" }));
+    // Places are left out: STIX needs a country, region or position, and we only have a name.
+    if (e.type === "person") refs.set(e.name, add("identity", { name: e.name, identity_class: "individual" }));
     if (e.type === "vulnerability")
       refs.set(e.name, add("vulnerability", { name: e.name, external_references: [{ source_name: "cve", external_id: e.name }] }));
   }

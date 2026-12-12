@@ -19,7 +19,7 @@ The main point: **AI finds more attacks, our checks stop it causing harm, and a 
 
 ### With the "Add AI findings" box
 
-Use this version only if pull request 21 is merged and on the live site. Keep 0:00 to 1:30 the same, then:
+Use this version once the box is on the live site. Pull request 21, which adds it, is merged. Keep 0:00 to 1:30 the same, then:
 
 | Time | Show | Say |
 |---|---|---|
@@ -59,17 +59,17 @@ The AI only suggests. Our rules check its evidence, and a person makes the final
 >
 > Next, organisations will be able to plug in their own API key, held in a trusted key storage service and not by us."
 
-**Do not say this until the "Add AI findings" box is on the live site.** It is built in pull request 21.
+**Do not say this until the "Add AI findings" box is on the live site.** It is merged in pull request 21.
 
 ## Live demo of the AI part
 
 | Step | What happens | Ready? |
 |---|---|---|
-| 1 | Press "Copy the prompt" on "Is it true?" | Built in pull request 21 |
+| 1 | Press "Copy the prompt" on "Is it true?" | Yes |
 | 2 | Claude Code reads it and suggests links, each with a quote | Tried with Claude Sonnet 5.5 on two incidents. Every quote was real. |
-| 3 | Paste its answer into the "Add AI findings" box | Built in pull request 21 |
-| 4 | The app rejects a finding if its quote is not in the report | Built in pull request 21 |
-| 5 | A person approves or turns down what is left | Built in pull request 21 |
+| 3 | Paste its answer into the "Add AI findings" box | Yes |
+| 4 | The app rejects a finding if its quote is not in the report | Yes |
+| 5 | A person approves or turns down what is left | Yes |
 
 Step 4 is the one to slow down on. It shows that we do not blindly trust the AI.
 
@@ -91,7 +91,7 @@ If a judge asks about privacy:
 ## To do before 18:00
 
 - [x] Build the "Add AI findings" box, with the quote check and approve buttons
-- [ ] Merge pull requests 20 and 21, and update the live site
+- [ ] Merge pull request 20, and update the live site
 - [ ] Practise the Claude Code step with the sample case
 - [ ] Practise the 3 minutes twice with a timer
 - [ ] Record the backup video

@@ -3,12 +3,16 @@
 import { useState } from "react";
 import { FAKE_EXCUSE, sampleAttackLines, sampleLog } from "@/lib/case";
 import { analyse, reportsAbout, scoreDetection, SEVERITY, type Incident } from "@/lib/detect";
+import { compareExplanations, type Changes } from "@/lib/explain";
+import type { Finding } from "@/lib/findings";
 import { DATA_DATES } from "@/lib/open-data";
 import { answerFor, defaultQuestion, planFor } from "@/lib/plan";
 import { incidentKey as keyOf, openIncident, setCheckReports, setCorrections, setLog, setSelectedKey, setStep, useCase } from "@/lib/use-case";
 import { useReports } from "@/lib/use-reports";
 import { CaseReport } from "./case-report";
 import { ClaimStep } from "./claim-step";
+import { ExplainStep } from "./explain-step";
+import { Findings } from "./findings";
 import { PlanStep } from "./plan-step";
 import { ReportsStep } from "./reports-step";
 import { button, field, link, Panel, primary, VerdictTag } from "./ui";
@@ -21,7 +25,7 @@ const HANDLING_COLOUR: Record<Incident["handling"], string> = {
   "Keep on record": "text-muted",
 };
 type Decision = "approved" | "rejected";
-const STEPS = ["Plan", "What happened", "What reports say", "Is it true?", "Response"];
+const STEPS = ["Plan", "What happened", "What reports say", "Is it true?", "Best explanation", "Response"];
 
 export function IncidentApp() {
   const { reports } = useReports();
@@ -31,17 +35,21 @@ export function IncidentApp() {
   const [plans, setPlans] = useState<Record<string, { question?: string; extra: string[] }>>({});
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
 
+  const [findings, setFindings] = useState<Record<string, Finding[]>>({});
+  const [ratings, setRatings] = useState<Record<string, Changes>>({});
+
   const tampered = [
     ...log.split("\n").filter((l) => !noLogins || !/^\S+\s+auth\s/.test(l.trim())),
     ...(excuse ? [FAKE_EXCUSE] : []),
   ].join("\n");
-  const { rejected, incidents } = analyse(tampered, reports, checkReports, corrections);
+  const { events, rejected, incidents } = analyse(tampered, reports, checkReports, corrections);
   const incident = incidents.find((i) => keyOf(i) === selectedKey) ?? incidents[0];
   const before = tampered === log ? undefined : analyse(log, reports, checkReports, corrections).incidents[0];
   const planKey = incident ? incident.title : "";
   const plan = plans[planKey] ?? { extra: [] };
   const setPlan = (change: Partial<typeof plan>) => setPlans({ ...plans, [planKey]: { ...plan, ...change } });
   const needs = incident ? planFor(incident, reports, plan.extra, corrections) : [];
+  const compared = incident ? compareExplanations(incident, reports, checkReports, ratings[keyOf(incident)]) : null;
   const score = tampered === sampleLog ? scoreDetection(incidents, sampleAttackLines) : null;
 
   return (
@@ -82,7 +90,7 @@ export function IncidentApp() {
           <div className="min-w-0 space-y-5">
             <h2 id="active-case" tabIndex={-1} className="case-title"><span>{incident.id}</span>{incident.title}</h2>
             <nav className="stages" aria-label="Steps for this incident">
-              <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:grid-cols-6">
                 {STEPS.map((name, n) => (
                   <li key={name}>
                     <button
@@ -191,15 +199,36 @@ export function IncidentApp() {
 
             {step === 2 && <ReportsStep key={keyOf(incident)} related={reportsAbout(incident, reports)} />}
             {step === 3 && (
+              <>
               <ClaimStep
                 key={keyOf(incident)}
                 claims={[...incident.intel.map((m) => m.claim), ...plan.extra]}
                 corrections={corrections}
                 onCorrect={(claim, id, stance) => setCorrections({ ...corrections, [claim]: { ...corrections[claim], [id]: stance } })}
               />
+              <Findings
+                key={`ai-${keyOf(incident)}`}
+                incident={incident}
+                reports={reportsAbout(incident, reports)}
+                events={events}
+                claims={[...incident.intel.map((m) => m.claim), ...plan.extra]}
+                approved={findings[keyOf(incident)] ?? []}
+                onApprove={(f) => {
+                  setFindings({ ...findings, [keyOf(incident)]: [...(findings[keyOf(incident)] ?? []), f] });
+                  if (f.kind !== "claim") return;
+                  // The AI only says how a report reads. Our own rules still decide the verdict.
+                  setCorrections({ ...corrections, [f.claim]: { ...corrections[f.claim], [f.report]: f.stance } });
+                  if (!incident.intel.some((m) => m.claim === f.claim)) setPlan({ extra: [...new Set([...plan.extra, f.claim])] });
+                }}
+              />
+              </>
             )}
 
-            {step === 4 && (
+            {step === 4 && compared && (
+              <ExplainStep compared={compared} onChange={(changes) => setRatings({ ...ratings, [keyOf(incident)]: changes })} changes={ratings[keyOf(incident)] ?? {}} />
+            )}
+
+            {step === 5 && (
               <>
                 {incident.intel.length > 0 && (
                   <Panel title="What reports say">
@@ -215,6 +244,9 @@ export function IncidentApp() {
                   </Panel>
                 )}
                 <Panel title="Response options">
+                  {incident.actions.some((a) => !a.held) && compared?.ranked.find((e) => e.id === "normal")?.open && (
+                    <p className="mb-4 rounded border border-warning p-3 text-sm text-warning">“Normal or approved company work” is not ruled out. {compared.ranked.find((e) => e.id === "normal")?.test}</p>
+                  )}
                   {incident.actions.length === 0 && <p className="text-sm text-muted">No action suggested.</p>}
                   <ul className="space-y-4">
                     {incident.actions.map((a) => {
@@ -280,7 +312,7 @@ export function IncidentApp() {
                     </ul>
                   </Panel>
                 )}
-                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} question={plan.question} extra={plan.extra} />
+                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} question={plan.question} extra={plan.extra} changes={ratings[keyOf(incident)]} findings={findings[keyOf(incident)]} />
               </>
             )}
 

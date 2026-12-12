@@ -2,26 +2,27 @@
 
 One platform for three challenges. It turns reports into intelligence, checks whether claims are true, and uses both to decide how to respond to a cyber attack.
 
-See [docs/DECISIONS.md](docs/DECISIONS.md) for what we agreed and what is still open.
+See [docs/DECISIONS.md](docs/DECISIONS.md) for what we agreed and what is still open, and [docs/ROADMAP.md](docs/ROADMAP.md) for what we build next.
 
 **Live site:** https://spyhack-teal.vercel.app
 
 ## What it does
 
-Pick a security incident and work through five steps:
+Pick a security incident and work through six steps:
 
 1. **Plan:** the question to answer, which parts are still open, and what to find out next.
 2. **What happened:** alerts grouped into one incident, with its priority and what is still unknown.
-3. **What reports say:** the names, systems and links found in reports about it. Paste many reports at once, or drop in txt, md, csv or json files.
-4. **Is it true?** Claims checked against graded sources. Repeated reports count once.
-5. **Response:** a person approves or rejects each option. It also shows known weaknesses on the affected systems and long-term fixes. The case can be downloaded as a report or as STIX.
+3. **What reports say:** the names, systems and links found in reports about it. Add many reports at once: paste them, give a web link, or drop in PDF, email, txt, md, csv or json files.
+4. **Is it true?** Claims checked against graded sources. Repeated reports count once. You can also paste findings from any AI model. The app rejects any quote that is not in the report or log, and a person approves the rest.
+5. **Best explanation:** rival explanations compared by the evidence against each one. You can change any rating.
+6. **Response:** a person approves or rejects each option. It also shows known weaknesses on the affected systems and long-term fixes. The case can be downloaded as a report or as STIX.
 
 ## Demo
 
 1. Open "Large transfer out of FILE-01". On step 3, a forum post blames `198.51.100.20`.
 2. On step 4, that claim is contradicted. The asset register shows the address is the company's own backup server.
-3. On step 5, blocking the backup server is on hold.
-4. Turn off "Check reports before acting on them". The app now offers to block the backups.
+3. On step 5, normal company work has the most support. On step 6, blocking the backup server is on hold.
+4. Turn off "Check reports before acting on them". Step 5 now says an outsider broke in, and step 6 offers to block the backups. One false report changed the conclusion.
 5. Turn the check back on. Open the most urgent incident, go to step 2 and find "Try to fool it". Add a fake approval to the log: the priority stays at 100. Remove the login logs: confidence drops and the app says what it can no longer tell. Go back to step 1: "How did they get in?" is open again.
 
 ## Does it work?
@@ -30,12 +31,12 @@ On 107 recorded attacks that our team did not make, with tool names hidden, our 
 
 ## How it works
 
-- Detection, claim checking and report drafting use written rules, not an AI model. The code is in `src/lib`.
+- Detection, claim checking and report drafting use written rules, not an AI model. AI findings are optional, and can never lower a priority. The code is in `src/lib`.
 - Windows commands and cleared logs are checked against real Sigma rules. Our own rules cover logins, file changes and data transfers.
 - If a log line does not say which folder a program ran from, we assume the usual Windows folder.
 - The scoring weights and thresholds are our own choices.
 - Northgate Logistics and all its data are made up. Addresses come from ranges reserved for documentation.
-- Edits to reports stay in your browser.
+- Edits to reports stay in your browser, and files are read there too. A web link is opened by our server.
 
 ## Pages
 
@@ -65,12 +66,25 @@ Small copies are kept in `src/data`, so the demo works offline. To refresh them,
 
 © The MITRE Corporation. ATT&CK data is reproduced and distributed with the permission of The MITRE Corporation.
 
+## Open-source code we use
+
+| Project | What it does here | Licence |
+|---|---|---|
+| [unpdf](https://github.com/unjs/unpdf) | Reads PDF files | MIT |
+| [postal-mime](https://github.com/postalsys/postal-mime) | Reads emails | MIT-0 |
+| [Papa Parse](https://github.com/mholt/PapaParse) | Reads CSV files | MIT |
+| [article-extractor](https://github.com/extractus/article-extractor) | Finds the article in a web page | MIT |
+| [request-filtering-agent](https://github.com/azu/request-filtering-agent) | Stops a pasted link from reaching private networks | MIT |
+| [chrono](https://github.com/wanasit/chrono) | Understands dates such as "last night at 9" | MIT |
+| [compromise](https://github.com/spencermountain/compromise) | Finds people and places | MIT |
+| [kar-citelock](https://github.com/sjgant80-hub/kar-citelock) | Checks that an AI's quote is really in the source. Copied into `src/lib/vendor`. | MIT |
+
 ## What is ours
 
 The incident grouping and ranking, the claim check, the link between a failed claim and a held response, the Sigma rule engine in `src/lib/sigma.ts`, the STIX export and the interface.
 
 ## Other third-party work
 
-Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system. The way we read denials follows the NegEx method, as used by [negspacy](https://github.com/jenojp/negspacy). The missing-log and fake-approval checks were inspired by [autonomous-soc-agent](https://github.com/whrjsdnr/autonomous-soc-agent) and [AiSOC](https://github.com/beenuar/AiSOC); the code is ours. The plan step takes the idea of ranking what is missing from [worldgraph](https://github.com/Forkei/worldgraph).
+Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system. The way we read denials follows the NegEx method, as used by [negspacy](https://github.com/jenojp/negspacy). The missing-log and fake-approval checks were inspired by [autonomous-soc-agent](https://github.com/whrjsdnr/autonomous-soc-agent) and [AiSOC](https://github.com/beenuar/AiSOC); the code is ours. The plan step takes the idea of ranking what is missing from [worldgraph](https://github.com/Forkei/worldgraph). Comparing explanations uses Analysis of Competing Hypotheses, a method by Richards Heuer, and its scoring follows [ach-workbench](https://github.com/danielneustadter/ach-workbench) (MIT).
 
 The sidebar, cards, table and login layout are adapted from [next-shadcn-admin-dashboard](https://github.com/arhamkhnz/next-shadcn-admin-dashboard) by Mohammed Arham Khan, which uses shadcn/ui. Both are MIT licensed. The licence is in `src/components/ui-kit/LICENSE`.

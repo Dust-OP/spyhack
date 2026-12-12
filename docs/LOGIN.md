@@ -4,9 +4,16 @@ People can sign in with Google or with an email address and password. They can a
 
 Our own Logto server does the sign-in. It checks passwords, sends the emails and talks to Google, so this app never sees a password.
 
-## Turn it on
+## Status
 
-Until the settings below exist, the login page says sign-in is not set up and only the demo button works.
+Switched on for the live site on 12 December 2026. SpyHack is registered on the Logto server that Cila uses, so both share one list of accounts. SpyHack's sign-in pages have their own name and colours.
+
+- Emails with sign-up and password codes are sent through Resend. They still say "Cila", because all apps on the server share the same email text.
+- If the server's address changes, for example to `auth.c1la.com`, update `OIDC_ISSUER` in Vercel and deploy again, or sign-in will stop working.
+
+## How to set it up again
+
+Without the settings below, the login page says sign-in is not set up and only the demo button works.
 
 1. In the Logto console, create a **Traditional web** application called SpyHack.
 2. Add these redirect URIs:
