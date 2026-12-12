@@ -312,7 +312,7 @@ export function IncidentApp() {
                     </ul>
                   </Panel>
                 )}
-                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} question={plan.question} extra={plan.extra} changes={ratings[keyOf(incident)]} findings={findings[keyOf(incident)]} />
+                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} question={plan.question} extra={plan.extra} changes={ratings[keyOf(incident)]} findings={findings[keyOf(incident)]} decided={Object.fromEntries(incident.actions.flatMap((a) => { const d = a.held ? undefined : decisions[`${keyOf(incident)}|${a.id}`]; return d ? [[a.id, d]] : []; }))} />
               </>
             )}
 

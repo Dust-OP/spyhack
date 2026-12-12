@@ -142,7 +142,7 @@ test("bad log lines are reported, not dropped silently", () => {
 
 test("the report cites its sources", () => {
   const { markdown } = buildReport("Case", sampleReports, ENTITY_TYPES);
-  assert.match(markdown, /Contradicted:\*\* The attack came from 198\.51\.100\.20\. For: S4, S5\. Against: S6\./);
+  assert.match(markdown, /Contradicted:\*\* The attack came from 198\.51\.100\.20\. For: \[S4, S5\]\. Against: \[S6\]\./);
 });
 
 test("Sigma conditions, wildcards and filters work", () => {
