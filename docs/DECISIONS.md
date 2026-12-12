@@ -81,7 +81,7 @@ In this order:
 
 ## Still to settle
 
-- **Whether to add the AI model.** It may cost a little, and report text would go to an outside provider.
+- **How to add AI inside the app.** For the live demo, Claude Code does the AI part from a laptop. Letting users plug in their own API key comes later. See [PITCH.md](PITCH.md).
 - **Judging criteria and what to submit.** We do not have these. If you do, please add them here.
 - **Whether one project can enter all three challenges.** The event site says teams can take on challenges from both event tracks, but not whether one project can enter several.
 
