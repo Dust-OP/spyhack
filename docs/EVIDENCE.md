@@ -1,6 +1,6 @@
 # How we tested it
 
-Tested on 12 December 2026. The results are also on the Evidence page of the app.
+Tested on 12 December 2026. The results are also on the Test results page of the app.
 
 ## Result
 

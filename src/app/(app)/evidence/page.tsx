@@ -4,7 +4,7 @@ import { ShareBar } from "@/components/share-bar";
 import { link, Panel } from "@/components/ui";
 import evidence from "@/data/evidence.json";
 
-export const metadata: Metadata = { title: "Evidence" };
+export const metadata: Metadata = { title: "Test results" };
 
 const n = (value: number) => value.toLocaleString("en-GB");
 const { hard, clean, repeat, note } = evidence.arms;
@@ -18,7 +18,7 @@ const RUNS = [
 export default function Evidence() {
   return (
     <>
-      <PageTitle title="Evidence">How we tested the app on attacks our team did not make, and what it still misses.</PageTitle>
+      <PageTitle title="Test results">How we tested the app on attacks our team did not make, and what it still misses.</PageTitle>
       <div className="space-y-5">
         <Panel title={`${hard.attacks} recorded attacks, with the attackers' tool names hidden`}>
           <p className="mb-4 max-w-3xl">Our rules found {hard.rules}. With an AI model reading the same logs, the total rose to <strong>{hard.both}</strong>. Neither raised a false alarm on {hard.normal} samples of normal activity.</p>

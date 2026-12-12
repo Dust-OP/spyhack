@@ -15,7 +15,7 @@ const PAGES = [
   { href: "/incidents/example", title: "Worked example", icon: Route },
   { href: "/incidents", title: "Incidents", icon: ShieldAlert },
   { href: "/reports", title: "Reports", icon: FileText },
-  { href: "/evidence", title: "Evidence", icon: FlaskConical },
+  { href: "/evidence", title: "Test results", icon: FlaskConical },
 ];
 
 export function AppSidebar({ account }: { account: ReactNode }) {

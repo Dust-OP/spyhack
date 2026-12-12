@@ -6,33 +6,29 @@ Agreed on 12 December 2026. Judging is about 3 minutes per team, from 18:00.
 
 The main point: **AI finds more attacks, our checks stop it causing harm, and a person decides.**
 
-| Time | Show | Say |
+This script follows the three-tab incident page from pull request 25.
+
+| Time | Do | Say |
 |---|---|---|
-| 0:00 | Overview page | "A security team gets too many alerts and not enough facts. The NCSC asks how AI can help. It also warns that bad AI support can give people false confidence. A quick wrong decision can do as much damage as the attacker." |
-| 0:25 | "Large transfer out of FILE-01", then "What reports say" | "Northgate Logistics is under attack. A forum post says this address is the attacker and tells us to block it. A blog says the same." |
-| 0:45 | "Is it true?" | "Our platform sees that the blog only repeats the post, so that is one weak source. The company's own records show that the address is its backup server." |
-| 1:05 | "Response". Turn off "Check reports before acting on them", then turn it back on. | "Without the check, we would be offered a button that cuts off our own backups in the middle of an attack. With the check, that action is on hold." |
-| 1:30 | The most urgent incident, "What happened", "Try to fool it" | "Attackers also lie in the logs. We add a fake approval, and the priority stays the same. We remove the login logs, and the app says what it can no longer tell." |
-| 1:55 | Evidence page | "Does it work on attacks we did not write? We tested 107 recorded ones and hid the attackers' tool names. Our rules found 43. With an AI model reading the same logs, that rose to 65. There were no false alarms on 61 normal samples." |
-| 2:25 | "What this does not prove" | "The AI also called 20 real attacks harmless. So it can raise an alarm, but it can never close a case. It must quote the log, our code checks the quote, and a person decides." |
-| 2:45 | Stay on this page | "The AI test ran outside the app. Building it in is our next step. Thank you." |
+| 0:00 | Overview | "Security teams get too many alerts and not enough facts. The NCSC asks how AI can help. It also warns that bad AI support can give people false confidence." |
+| 0:20 | Incidents, "Large transfer out of FILE-01" | "Northgate Logistics is under attack. A forum post blames this address and says to block it. A blog says the same. Our app puts that block on hold." |
+| 0:40 | Turn off "Check reports before acting on them" | "Watch what happens if we do not check the reports. The app now says an outsider breaking in fits best, and it offers the block. But that address is our own backup server. One fake post would cut off our backups during an attack." |
+| 1:00 | Turn it back on. Evidence tab, "Is it true?" | "With the check on, the blog counts as a copy of the post. The company's own records show who owns the address." |
+| 1:15 | Scroll to "Add AI findings", press "Paste an answer" and paste | "We can ask any AI model for help, but it must quote its evidence. We changed one word in this answer. The app rejects that finding, because the quote is not in the report. A person decides on the rest." |
+| 1:40 | "Mass file change on FILE-01", Evidence tab, "Add a fake approval to the log" | "Attackers also lie in the logs. This note says the attack was approved maintenance. The priority stays at 100." |
+| 1:55 | Test results | "Does it work on attacks we did not write? We tested 107 recorded ones and hid the attackers' tool names. Our rules found 43. With an AI model reading the same logs, that rose to 65. There were no false alarms on 61 normal samples." |
+| 2:25 | Point to "What this does not prove" | "The AI also called 20 real attacks harmless. So in our app, an AI answer can never lower a priority or close a case." |
+| 2:45 | Stay on this page | "Today a person copies the AI's answer in. Next, the app will ask the AI itself. Thank you." |
 
-### With the "Add AI findings" box
+**If you run late,** skip the 1:40 row. **If pasting fails,** skip the 1:15 row and carry on.
 
-Use this version once the box is on the live site. Pull request 21, which adds it, is merged. Keep 0:00 to 1:30 the same, then:
+### Before you go on stage
 
-| Time | Show | Say |
-|---|---|---|
-| 1:30 | Still on "Large transfer out of FILE-01". Go back to "Is it true?" and paste the AI's answer, with one word already changed in a report quote. | "We can ask any AI model for help. It must quote its evidence. We changed one word in this answer, and the app rejects that finding because the quote is not in the report. A person decides on the rest." |
-| 2:00 | The most urgent incident, "What happened", "Try to fool it" | "Attackers also lie in the logs. We add a fake approval, and the priority stays the same." |
-| 2:10 | Evidence page | "We tested this idea on 107 recorded attacks and hid the attackers' tool names. Our rules found 43. With an AI model reading the same logs, that rose to 65. There were no false alarms on 61 normal samples." |
-| 2:35 | "What this does not prove" | "The AI also called 20 real attacks harmless. So in our app, an AI answer can never lower a priority or close a case." |
-| 2:50 | Stay on this page | "Today a person copies the AI's answer in. Next, the app will ask the AI itself. Thank you." |
-
-**Before you go on stage**
-1. On "Is it true?", press "Copy the prompt" and give it to the AI. It took about 10 seconds in our test.
-2. In the answer, change one word in a quote from a **report**. A changed log quote is only removed, so the finding is not rejected.
-3. Keep the changed answer ready to paste. Tell the judges that you changed the word. The AI did not make it up.
+1. Reload the app, so the check is on and nothing is already approved.
+2. Open "Large transfer out of FILE-01", Evidence tab, "Is it true?". Press "Copy the prompt" and give it to the AI. This took about 10 to 15 seconds in our tests.
+3. In the answer, change one word in a quote from a **report**. A changed log quote is only removed, so the finding is not rejected.
+4. Copy the changed answer so it is ready to paste, then reload the app.
+5. Tell the judges that you changed the word. The AI did not make it up.
 
 ## Questions judges may ask
 
