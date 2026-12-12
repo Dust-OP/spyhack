@@ -63,6 +63,10 @@ This already works with our sample data:
 
 Use existing open-source code, libraries and public services first, and write our own only for what is missing. Agreed on 12 December 2026. Pin exact versions, and avoid versions released in the last two weeks.
 
+## Ask people to type as little as possible
+
+The app works things out first, and a person corrects it only when needed. Evidence goes in through one box. Forms stay closed until someone asks to change something.
+
 ## Known problems
 
 The app has no AI model built in, so on its own it matches words and does not understand meaning.
@@ -82,10 +86,7 @@ Our first version also gave wrong answers on three made-up stories. These are no
 
 ## Proposed next steps, not agreed yet
 
-In this order:
-
-1. **Let the app call an AI model itself.** Today a person copies the prompt and pastes the answer. The AI says whether each report supports or denies a claim, and must quote the sentence. The app rejects a quote that is not in the report. Our own rules still decide the verdict.
-2. **Name the disinformation method,** using the open DISARM list. For example, copied posts are "Use Copypasta" (T0084.001).
+**Let the app call an AI model itself.** Today a person copies the prompt and pastes the answer. The AI says whether each report supports or denies a claim, and must quote the sentence. The app rejects a quote that is not in the report. Our own rules still decide the verdict.
 
 ## Still to settle
 

@@ -45,7 +45,7 @@ export function IntelGraph({ entities, links }: { entities: (Entity & { reports:
 
   return (
     <>
-      <div className="h-[460px] rounded border border-border bg-background">
+      <div className="h-[340px] rounded border border-border bg-background">
         <ReactFlow key={nodes.map((n) => n.id).join()} style={{ background: "var(--background)" }} defaultNodes={nodes} edges={edges} fitView forceColorMode="dark" minZoom={0.2} nodesConnectable={false}>
           <Background />
           <Controls showInteractive={false} />

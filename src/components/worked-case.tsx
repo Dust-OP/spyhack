@@ -202,7 +202,7 @@ export function WorkedCase() {
           </ul>
         </Stage>
 
-        <Stage at={6} question="What do we tell the people in charge?" by={["App", "Person"]} goesIn="The questions from stage 1 and everything found since" comesOut={`${needs.length - open.length} questions answered, ${open.length} still open`} open={step(attack, 5, "Open the full report in the app")}>
+        <Stage at={6} question="What do we tell the people in charge?" by={["App", "Person"]} goesIn="The questions from stage 1 and everything found since" comesOut={`${needs.length - open.length} questions answered, ${open.length} still open`} open={step(attack, 6, "Open the full report in the app")}>
           <p className="mb-3 text-base">{c.answer}</p>
           <ul className="divide-y divide-border">
             {needs.map((x) => (

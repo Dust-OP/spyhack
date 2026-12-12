@@ -8,14 +8,19 @@ See [docs/DECISIONS.md](docs/DECISIONS.md) for what we agreed and what is still 
 
 ## What it does
 
-Pick a security incident and work through six steps:
+**Add evidence in one box.** Paste a web link, a report or log lines, or drop in files (PDF, email, text, CSV, JSON or log). The app works out what each one is and updates every incident. One button takes it back.
 
-1. **Plan:** the question to answer, which parts are still open, and what to find out next.
-2. **What happened:** alerts grouped into one incident, with its priority and what is still unknown.
-3. **What reports say:** the names, systems and links found in reports about it. Add many reports at once: paste them, give a web link, or drop in PDF, email, txt, md, csv or json files.
-4. **Is it true?** Claims checked against graded sources. Repeated reports count once. You can also paste findings from any AI model. The app rejects any quote that is not in the report or log, and a person approves the rest.
-5. **Best explanation:** rival explanations compared by the evidence against each one. You can change any rating.
-6. **Response:** a person approves or rejects each option. It also shows known weaknesses on the affected systems and long-term fixes. The case can be downloaded as a report or as STIX.
+**Then open an incident.** It has three tabs:
+
+1. **Answer:** what the evidence points to, which responses a person can approve or reject, and what to find out next. It also shows known weaknesses and long-term fixes.
+2. **Evidence,** in four parts that each show their result in one line:
+   - **What happened:** alerts grouped into one incident, with its priority and what is still unknown.
+   - **What reports say:** the names, systems and links found in reports about it.
+   - **Is it true?** Claims checked against graded sources. Repeated reports count once. You can also paste findings from any AI model. The app rejects any quote that is not in the report or log, and a person approves the rest.
+   - **Best explanation:** rival explanations compared by the evidence against each one.
+3. **Report:** the full report or one page for managers, with a count of statements that name a source. It can also be downloaded as STIX.
+
+Everything the app works out can be changed by a person: select "Change" on a report, or open the ratings.
 
 ## See one case from start to finish
 
@@ -25,11 +30,10 @@ Its results come from the same code as the app. The AI's answers are saved in `s
 
 ## Demo
 
-1. Open "Large transfer out of FILE-01". On step 3, a forum post blames `198.51.100.20`.
-2. On step 4, that claim is contradicted. The asset register shows the address is the company's own backup server.
-3. On step 5, normal company work has the most support. On step 6, blocking the backup server is on hold.
-4. Turn off "Check reports before acting on them". Step 5 now says an outsider broke in, and step 6 offers to block the backups. One false report changed the conclusion.
-5. Turn the check back on. Open the most urgent incident, go to step 2 and find "Try to fool it". Add a fake approval to the log: the priority stays at 100. Remove the login logs: confidence drops and the app says what it can no longer tell. Go back to step 1: "How did they get in?" is open again.
+1. Open "Large transfer out of FILE-01". On **Answer**, blocking the backup server is on hold.
+2. On **Evidence**, open "Is it true?". A forum post blames `198.51.100.20`, and that claim is contradicted. The asset register shows the address is the company's own backup server.
+3. Back on **Answer**, turn off "Check reports before acting on them". The app now says an outsider broke in, and offers to block the backups. One false report changed the conclusion.
+4. Turn the check back on. Open the most urgent incident, then **Evidence**, "What happened", and find "Try to fool it". Add a fake approval to the log: the priority stays at 100. Remove the login logs: confidence drops and the app says what it can no longer tell. On **Answer**, "How did they get in?" is open again.
 
 ## How it works
 
@@ -45,7 +49,7 @@ Its results come from the same code as the app. The AI's answers are saved in `s
 - **Log in:** an emailed code, Google once its key is added, or straight into the demo without an account. See [docs/LOGIN.md](docs/LOGIN.md).
 - **Overview:** what needs a person, what is on hold, and every incident by priority.
 - **Worked example:** one finished case, from the first question to the response.
-- **Incidents:** the step-by-step review of one incident.
+- **Incidents:** the answer, the evidence and the report for one incident.
 - **Reports:** everything we have been told, with a grade for each source.
 
 ## Run it
@@ -65,6 +69,7 @@ Small copies are kept in `src/data`, so the demo works offline. To refresh them,
 | [Sigma](https://github.com/SigmaHQ/sigma) | 551 high and critical Windows detection rules, with their authors | [Detection Rule License 1.1](https://github.com/SigmaHQ/Detection-Rule-License) |
 | [MITRE ATT&CK](https://attack.mitre.org) | Technique names and recommended fixes | [Terms of use](https://attack.mitre.org/resources/legal-and-branding/terms-of-use/) |
 | [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Weaknesses known to be used in attacks | Public domain (CC0) |
+| [DISARM](https://github.com/DISARMFoundation/DISARMframeworks) | Names of three disinformation methods | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [EPSS](https://www.first.org/epss/) | Chance that a weakness will be attacked in the next 30 days | Free to use, credit FIRST |
 
 © The MITRE Corporation. ATT&CK data is reproduced and distributed with the permission of The MITRE Corporation.
@@ -82,12 +87,14 @@ Small copies are kept in `src/data`, so the demo works offline. To refresh them,
 | [compromise](https://github.com/spencermountain/compromise) | Finds people and places | MIT |
 | [kar-citelock](https://github.com/sjgant80-hub/kar-citelock) | Checks that an AI's quote is really in the source. Copied into `src/lib/vendor`. | MIT |
 
+The check that every statement in a report names a source follows the rule used in [ultrasearch](https://github.com/maxgfr/ultrasearch) (MIT).
+
 ## What is ours
 
 The incident grouping and ranking, the claim check, the link between a failed claim and a held response, the Sigma rule engine in `src/lib/sigma.ts`, the STIX export and the interface.
 
 ## Other third-party work
 
-Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system. The way we read denials follows the NegEx method, as used by [negspacy](https://github.com/jenojp/negspacy). The missing-log and fake-approval checks were inspired by [autonomous-soc-agent](https://github.com/whrjsdnr/autonomous-soc-agent) and [AiSOC](https://github.com/beenuar/AiSOC); the code is ours. The plan step takes the idea of ranking what is missing from [worldgraph](https://github.com/Forkei/worldgraph). Comparing explanations uses Analysis of Competing Hypotheses, a method by Richards Heuer, and its scoring follows [ach-workbench](https://github.com/danielneustadter/ach-workbench) (MIT).
+Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system. The way we read denials follows the NegEx method, as used by [negspacy](https://github.com/jenojp/negspacy). The missing-log and fake-approval checks were inspired by [autonomous-soc-agent](https://github.com/whrjsdnr/autonomous-soc-agent) and [AiSOC](https://github.com/beenuar/AiSOC); the code is ours. The list of open questions takes the idea of ranking what is missing from [worldgraph](https://github.com/Forkei/worldgraph). Comparing explanations uses Analysis of Competing Hypotheses, a method by Richards Heuer, and its scoring follows [ach-workbench](https://github.com/danielneustadter/ach-workbench) (MIT).
 
 The sidebar, cards, table and login layout are adapted from [next-shadcn-admin-dashboard](https://github.com/arhamkhnz/next-shadcn-admin-dashboard) by Mohammed Arham Khan, which uses shadcn/ui. Both are MIT licensed. The licence is in `src/components/ui-kit/LICENSE`.

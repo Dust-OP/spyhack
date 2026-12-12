@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { analyse, type Incident } from "@/lib/detect";
 import { incidentKey, openIncident, useCase } from "@/lib/use-case";
 import { useReports } from "@/lib/use-reports";
+import { AddEvidence } from "./add-evidence";
 import { AlertChart } from "./alert-chart";
 
 const HANDLING: Record<Incident["handling"], string> = {
@@ -35,6 +36,7 @@ export function Overview() {
 
   return (
     <div className="space-y-4">
+      <AddEvidence />
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {figures.map((f) => (
           <Card key={f.label} size="sm">

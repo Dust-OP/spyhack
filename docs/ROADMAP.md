@@ -16,23 +16,24 @@ Keep two things apart, so the design can change without breaking anything:
 - [x] Collection: web links, PDFs and emails
 - [x] Processing: people, places and dates
 - [x] AI findings: paste an answer from any AI, and the app checks every quote
+- [x] Reporting: show which statements name a source, and a one-page version for managers (learned from `maxgfr/ultrasearch` and `cti-expert`)
+- [x] Verification: name the disinformation method, using the DISARM list
+- [x] One box for all evidence, and three tabs instead of six steps
 
 ## Next: no AI key needed
 
 | # | What | Stage | Learn from |
 |---|---|---|---|
-| 1 | Show how many sentences in the report have a source, and add a one-page version for managers | 6 | `maxgfr/ultrasearch`, `cti-expert` |
-| 2 | Name the disinformation method, using the DISARM list | 4 | `luisassardo/disarm-tagger` |
-| 3 | Show the sentence behind each link in the graph | 5 | `robert-mcdermott/ai-knowledge-graph` |
-| 4 | Plans for other kinds of case, such as a public rumour | 1 | `Forkei/worldgraph` |
-| 5 | Show how to undo each response | 7 | `atc-project/atc-react` |
+| 1 | Show the sentence behind each link in the graph | 5 | `robert-mcdermott/ai-knowledge-graph` |
+| 2 | Plans for other kinds of case, such as a public rumour | 1 | `Forkei/worldgraph` |
+| 3 | Show how to undo each response | 7 | `atc-project/atc-react` |
 
 ## Next: needs an AI key
 
 | # | What | Stage | Learn from |
 |---|---|---|---|
-| 6 | Run the AI findings step inside the app, instead of copy and paste | 4 | `albacolomer/Crosscheck`, `sjgant80-hub/kar-citelock` |
-| 7 | AI explains an incident in plain words, with checked quotes | 7 | `Vigil-SOC/vigil`, `yurimo-del/soc-alert-triage` |
-| 8 | Test the AI on attack, harmless and "cannot tell" cases | 7 | `Vigil-SOC/vigil` |
+| 4 | Run the AI findings step inside the app, instead of copy and paste | 4 | `albacolomer/Crosscheck`, `sjgant80-hub/kar-citelock` |
+| 5 | AI explains an incident in plain words, with checked quotes | 7 | `Vigil-SOC/vigil`, `yurimo-del/soc-alert-triage` |
+| 6 | Test the AI on attack, harmless and "cannot tell" cases | 7 | `Vigil-SOC/vigil` |
 
-The main track asks how AI can help, so 6 and 7 move to the top as soon as there is a key.
+The main track asks how AI can help, so 4 and 5 move to the top as soon as there is a key.
