@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <header className="border-b border-border bg-panel">
-          <nav className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-6 py-3 text-sm">
+          <nav className="mx-auto flex max-w-[1400px] flex-wrap gap-x-6 gap-y-2 px-6 py-3 text-sm">
             <Link href="/" className="font-medium">
               SpyHack 2026
             </Link>

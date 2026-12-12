@@ -1,0 +1,246 @@
+import type { Report } from "./case.ts";
+import { findEntities, sentences, toneOf } from "./entities.ts";
+import { checkClaim, type Verdict } from "./verify.ts";
+
+export type LogEvent = {
+  line: number;
+  raw: string;
+  time: number;
+  kind: string;
+  action: string;
+  fields: Record<string, string>;
+};
+
+export function parseLog(text: string): { events: LogEvent[]; rejected: number[] } {
+  const events: LogEvent[] = [];
+  const rejected: number[] = [];
+  text.split("\n").forEach((raw, i) => {
+    if (!raw.trim()) return;
+    const match = raw.trim().match(/^(\S+)\s+(\w+)\s+(\w+)\s*(.*)$/);
+    const time = match ? Date.parse(match[1]) : NaN;
+    if (!match || Number.isNaN(time)) return void rejected.push(i + 1);
+    const fields: Record<string, string> = {};
+    for (const f of match[4].matchAll(/(\w+)=(?:"([^"]*)"|(\S+))/g)) fields[f[1]] = f[2] ?? f[3];
+    events.push({ line: i + 1, raw: raw.trim(), time, kind: match[2], action: match[3], fields });
+  });
+  return { events: events.sort((a, b) => a.time - b.time || a.line - b.line), rejected };
+}
+
+export type Severity = 1 | 2 | 3 | 4;
+export const SEVERITY = { 1: "Low", 2: "Medium", 3: "High", 4: "Critical" } as const;
+
+export type Alert = {
+  id: string;
+  title: string;
+  why: string;
+  /** MITRE ATT&CK technique. */
+  technique: { id: string; name: string };
+  severity: Severity;
+  events: LogEvent[];
+  ips: string[];
+  users: string[];
+  hosts: string[];
+};
+
+const MIN = 60_000;
+const LOG_NAME: Record<string, string> = { auth: "login", proc: "program", net: "network", file: "file", log: "audit" };
+const unique = (values: (string | undefined)[]) => [...new Set(values.filter((v): v is string => !!v))];
+export const isInternal = (ip: string) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+
+const T = {
+  guess: { id: "T1110", name: "Brute Force" },
+  valid: { id: "T1078", name: "Valid Accounts" },
+  recovery: { id: "T1490", name: "Inhibit System Recovery" },
+  clear: { id: "T1070.001", name: "Clear Windows Event Logs" },
+  encrypt: { id: "T1486", name: "Data Encrypted for Impact" },
+  exfil: { id: "T1048", name: "Exfiltration Over Alternative Protocol" },
+  lateral: { id: "T1021", name: "Remote Services" },
+};
+
+function alertsFrom(events: LogEvent[]): Alert[] {
+  const alerts: Alert[] = [];
+  const add = (a: Omit<Alert, "id" | "ips" | "users" | "hosts">) =>
+    alerts.push({
+      ...a,
+      id: `A${alerts.length + 1}`,
+      ips: unique(a.events.flatMap((e) => [e.fields.src, e.fields.dst])),
+      users: unique(a.events.map((e) => e.fields.user)),
+      hosts: unique(a.events.map((e) => e.fields.host)),
+    });
+
+  const logins = events.filter((e) => e.kind === "auth");
+  const pairs = new Map<string, LogEvent[]>();
+  for (const e of logins) {
+    const key = `${e.fields.src}|${e.fields.user}|${e.fields.host}`;
+    pairs.set(key, [...(pairs.get(key) ?? []), e]);
+  }
+  const takenOver = new Map<string, number>();
+  for (const group of pairs.values()) {
+    const fails = group.filter((e) => e.action === "login_fail");
+    if (fails.length < 3) continue;
+    const { src, user, host } = fails[0].fields;
+    const last = fails[fails.length - 1];
+    const minutes = Math.max(1, Math.round((last.time - fails[0].time) / MIN));
+    const success = group.find((e) => e.action === "login_ok" && e.time >= last.time && e.time - last.time <= 30 * MIN);
+    if (fails.length >= 10)
+      add({ title: `Password guessing against ${host}`, why: `${fails.length} failed logins for ${user} from ${src} in ${minutes} min.`, technique: T.guess, severity: 2, events: fails });
+    if (success && fails.length >= 10) {
+      takenOver.set(user, success.time);
+      add({ title: `${user} taken over on ${host}`, why: `${src} logged in as ${user} straight after ${fails.length} failures.`, technique: T.valid, severity: 3, events: [success] });
+    } else if (success)
+      add({ title: `Login after a few failures on ${host}`, why: `${user} failed ${fails.length} times, then logged in. Often a mistyped password.`, technique: T.valid, severity: 1, events: [...fails, success] });
+  }
+
+  for (const e of events) {
+    const { host, user, dst, src } = e.fields;
+    const cmd = e.fields.cmd ?? "";
+    if (e.kind === "proc" && /vssadmin\s+delete\s+shadows|wbadmin\s+delete/i.test(cmd))
+      add({ title: `Recovery copies deleted on ${host}`, why: `${user} ran "${cmd}", which removes the copies used to restore files.`, technique: T.recovery, severity: 3, events: [e] });
+    if (e.kind === "log" && e.action === "cleared")
+      add({ title: `Logs cleared on ${host}`, why: `${user} cleared the event log, which can hide earlier activity.`, technique: T.clear, severity: 3, events: [e] });
+    if (e.kind === "file" && e.action === "rename" && Number(e.fields.count) >= 500)
+      add({ title: `Mass file change on ${host}`, why: `${user} renamed ${e.fields.count} files to ${e.fields.ext}.`, technique: T.encrypt, severity: 4, events: [e] });
+    if (e.kind === "net" && Number(e.fields.mb) >= 1000 && dst && !isInternal(dst))
+      add({ title: `Large transfer out of ${host}`, why: `${Number(e.fields.mb).toLocaleString("en-GB")} MB went to ${dst}.`, technique: T.exfil, severity: 2, events: [e] });
+    const since = user ? takenOver.get(user) : undefined;
+    if (e.kind === "auth" && e.action === "login_ok" && since && e.time > since && e.time - since <= 360 * MIN && src && isInternal(src))
+      add({ title: `${user} moved to ${host}`, why: `The account taken over earlier logged in to ${host} from inside the network.`, technique: T.lateral, severity: 3, events: [e] });
+  }
+  return alerts;
+}
+
+export type IntelMatch = { ip: string; claim: string; verdict: Verdict; reports: string[]; against: string[] };
+
+/** Every address a report calls hostile, with the result of checking that claim. */
+export function readIntel(reports: Report[]): IntelMatch[] {
+  const named = new Set(
+    reports.flatMap((r) =>
+      sentences(r.text)
+        .filter((s) => toneOf(s) === "hostile")
+        .flatMap((s) => findEntities(s).filter((e) => e.type === "address").map((e) => e.name)),
+    ),
+  );
+  return [...named].map((ip) => {
+    const claim = `The attack came from ${ip}`;
+    const check = checkClaim(claim, reports);
+    const ids = (stance: string) => check.evidence.filter((e) => e.stance === stance).map((e) => e.report.id);
+    return { ip, claim, verdict: check.verdict, reports: ids("supports"), against: ids("contradicts") };
+  });
+}
+
+export type Action = { id: string; title: string; effect: string; held?: string };
+export type Incident = {
+  id: string;
+  title: string;
+  alerts: Alert[];
+  events: LogEvent[];
+  ips: string[];
+  users: string[];
+  hosts: string[];
+  score: number;
+  factors: { label: string; points: number }[];
+  confidence: "High" | "Medium" | "Low";
+  confidenceWhy: string;
+  gaps: string[];
+  handling: "Needs a person now" | "Analyst review" | "Keep on record";
+  intel: IntelMatch[];
+  actions: Action[];
+};
+
+function groupAlerts(alerts: Alert[]): Alert[][] {
+  const parent = alerts.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const gap = (a: Alert, b: Alert) =>
+    Math.max(a.events[0].time, b.events[0].time) -
+    Math.min(a.events[a.events.length - 1].time, b.events[b.events.length - 1].time);
+  const share = (a: string[], b: string[]) => a.some((x) => b.includes(x));
+  for (let i = 0; i < alerts.length; i++)
+    for (let j = i + 1; j < alerts.length; j++) {
+      const [a, b] = [alerts[i], alerts[j]];
+      const strong = share(a.ips, b.ips) || share(a.users, b.users);
+      // A shared host alone is weak: busy servers appear in unrelated alerts.
+      if ((strong && gap(a, b) <= 360 * MIN) || (share(a.hosts, b.hosts) && gap(a, b) <= 60 * MIN))
+        parent[find(i)] = find(j);
+    }
+  const groups = new Map<number, Alert[]>();
+  alerts.forEach((a, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), a]));
+  return [...groups.values()];
+}
+
+export function analyse(logText: string, reports: Report[], checkReports = true) {
+  const { events, rejected } = parseLog(logText);
+  const alerts = alertsFrom(events);
+  const intel = readIntel(reports);
+  const trusted = (m: IntelMatch) => !checkReports || m.verdict === "Supported";
+  const knownAsset = (ip: string) =>
+    reports.some(
+      (r) =>
+        "AB".includes(r.reliability) &&
+        sentences(r.text).some((s) => s.includes(ip) && toneOf(s) === "safe"),
+    );
+
+  const incidents: Incident[] = groupAlerts(alerts).map((group) => {
+    const groupEvents = [...new Set(group.flatMap((a) => a.events))].sort((a, b) => a.time - b.time || a.line - b.line);
+    const ips = unique(group.flatMap((a) => a.ips));
+    const users = unique(group.flatMap((a) => a.users));
+    const hosts = unique(group.flatMap((a) => a.hosts));
+    const matches = intel.filter((m) => ips.includes(m.ip));
+    const top = Math.max(...group.map((a) => a.severity)) as Severity;
+    const techniques = unique(group.map((a) => a.technique.id));
+    const has = (t: { id: string }) => techniques.includes(t.id);
+
+    const factors = [{ label: `Most serious alert is ${SEVERITY[top].toLowerCase()}`, points: { 1: 10, 2: 20, 3: 35, 4: 50 }[top] }];
+    if (techniques.length > 1)
+      factors.push({ label: `${techniques.length} different attack techniques`, points: Math.min(30, (techniques.length - 1) * 6) });
+    if (matches.some(trusted))
+      factors.push({ label: checkReports ? "Checked report names this address" : "A report names this address (not checked)", points: 20 });
+    if (checkReports && ips.some(knownAsset)) factors.push({ label: "Address is a known company system", points: -15 });
+    const score = Math.max(0, Math.min(100, factors.reduce((sum, f) => sum + f.points, 0)));
+
+    const kinds = unique(groupEvents.map((e) => LOG_NAME[e.kind] ?? e.kind));
+    const confidence = kinds.length >= 3 ? "High" : kinds.length === 2 ? "Medium" : "Low";
+
+    const gaps: string[] = [];
+    if (has(T.exfil)) gaps.push("What was in the data that left the network.");
+    if (has(T.clear)) gaps.push("What the cleared log held. Other systems may still have a copy.");
+    if (has(T.valid) && top > 1) gaps.push(`Whether ${users.join(", ")} had multi-factor login turned on.`);
+    if (has(T.lateral)) gaps.push(`What the account did on ${hosts[hosts.length - 1]}.`);
+    if (kinds.length === 1) gaps.push(`Only ${kinds[0]} logs cover this, so there is nothing to compare against.`);
+
+    const handling = score >= 70 ? "Needs a person now" : score >= 35 ? "Analyst review" : "Keep on record";
+
+    const actions: Action[] = [];
+    if (top >= 3)
+      actions.push({ id: "preserve", title: "Save disk and memory copies first", effect: "Keeps evidence that isolation or a restart could destroy." });
+    for (const ip of ips.filter((x) => !isInternal(x))) {
+      const match = matches.find((m) => m.ip === ip);
+      const known = checkReports && knownAsset(ip);
+      if (known && match)
+        actions.push({ id: `block-${ip}`, title: `Block ${ip}`, effect: "Would stop the company's own off-site backups.", held: `${match.reports.join(" and ")} asked for this, but ${match.against.join(" and ")} shows it is a company system.` });
+      else if (!known && (top >= 3 || (match && trusted(match))))
+        actions.push({ id: `block-${ip}`, title: `Block ${ip}`, effect: "Stops traffic to and from this address." });
+    }
+    if (top >= 3) {
+      for (const user of users) actions.push({ id: `disable-${user}`, title: `Disable ${user}`, effect: "Services that use this account will stop." });
+      for (const host of hosts) actions.push({ id: `isolate-${host}`, title: `Isolate ${host}`, effect: `Staff lose access to ${host} until it is reconnected.` });
+    }
+
+    const worst = [...group].sort((a, b) => b.severity - a.severity)[0];
+    return {
+      id: "", title: worst.title, alerts: group, events: groupEvents, ips, users, hosts, score, factors, confidence,
+      confidenceWhy: kinds.length === 1 ? `Only ${kinds[0]} logs show this.` : `${kinds.length} kinds of log agree: ${kinds.join(", ")}.`,
+      gaps, handling, intel: matches, actions,
+    };
+  });
+
+  incidents.sort((a, b) => b.score - a.score || a.events[0].time - b.events[0].time);
+  incidents.forEach((incident, i) => (incident.id = `INC-${i + 1}`));
+  return { events, rejected, alerts, incidents, intel };
+}
+
+/** Scores the lines in incidents that ask for a person against known attack lines. */
+export function scoreDetection(incidents: Incident[], attackLines: Set<number>) {
+  const flagged = new Set(incidents.filter((i) => i.handling !== "Keep on record").flatMap((i) => i.events.map((e) => e.line)));
+  const caught = [...flagged].filter((l) => attackLines.has(l)).length;
+  return { caught, total: attackLines.size, falseAlarms: flagged.size - caught };
+}

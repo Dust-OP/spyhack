@@ -1,0 +1,38 @@
+import type { Report } from "./case.ts";
+import { extractGraph, type EntityType } from "./entities.ts";
+import { checkClaim, type Check } from "./verify.ts";
+import { readIntel } from "./detect.ts";
+
+export function buildReport(caseName: string, reports: Report[], types: readonly EntityType[], check = true) {
+  const { entities, links } = extractGraph(reports, types);
+  const checks: Check[] = readIntel(reports).map((m) => checkClaim(m.claim, reports));
+  const cite = (c: Check, stance: string) => c.evidence.filter((e) => e.stance === stance).map((e) => e.report.id).join(", ");
+
+  const out = [`# ${caseName}`, "", "## Findings", ""];
+  if (!checks.length) out.push("No report names a hostile address.");
+  for (const c of checks) {
+    const against = cite(c, "contradicts");
+    out.push(
+      check
+        ? `- **${c.verdict}:** ${c.claim}. For: ${cite(c, "supports") || "none"}. Against: ${against || "none"}.`
+        : `- **Not checked:** ${c.claim}. Reported by ${cite(c, "supports")}.`,
+    );
+  }
+  const events = reports.flatMap((r) =>
+    [...r.text.matchAll(/\bAt (\d{2}:\d{2}) ([^.]+(?:\.\d+[^.]*)*)/g)].map((m) => ({ time: m[1], text: m[2].trim(), id: r.id })),
+  );
+  if (events.length) {
+    out.push("", "## Timeline", "");
+    for (const e of events.sort((a, b) => a.time.localeCompare(b.time))) out.push(`- ${e.time}: ${e.text} [${e.id}]`);
+  }
+  out.push("", "## People, systems and organisations", "");
+  for (const e of entities) out.push(`- ${e.name} (${e.type}) [${e.reports.join(", ")}]`);
+  const repeats = reports.filter((r) => r.repeats);
+  if (repeats.length) {
+    out.push("", "## Repeated reporting", "");
+    for (const r of repeats) out.push(`- ${r.id} repeats ${r.repeats}, so they count as one source.`);
+  }
+  out.push("", "## Sources", "", "| ID | Title | Grade | Text |", "|---|---|---|---|");
+  for (const r of reports) out.push(`| ${r.id} | ${r.title} | ${r.reliability}${r.credibility} | ${r.text.replace(/\|/g, "/").replace(/\n/g, " ")} |`);
+  return { markdown: out.join("\n"), entities, links, checks };
+}
