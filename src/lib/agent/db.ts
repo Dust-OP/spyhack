@@ -14,8 +14,10 @@ async function local(): Promise<Local> {
   return db;
 }
 
+export const isLocal = () => process.env.NODE_ENV !== "production" && !!process.env.LOCAL_DB;
+
 export const sql: Sql = async <T>(text: string, params: unknown[] = []) => {
-  if (process.env.NODE_ENV !== "production" && process.env.LOCAL_DB) return (await (await (shared.spyhackLocalDb ??= local())).query(text, params)).rows as T[];
+  if (isLocal()) return (await (await (shared.spyhackLocalDb ??= local())).query(text, params)).rows as T[];
   const { db } = await import("../auth/db");
   return (await db().query(text, params)) as T[];
 };

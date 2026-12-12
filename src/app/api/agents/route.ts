@@ -1,7 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { sampleLog } from "@/lib/case";
 import { parseLog } from "@/lib/detect";
-import { sql } from "@/lib/agent/db";
+import { isLocal, sql } from "@/lib/agent/db";
 import { deps } from "@/lib/agent/deps";
 import { fail, signedIn } from "@/lib/agent/guard";
 import { providers } from "@/lib/agent/providers";
@@ -37,6 +37,8 @@ export async function POST(request: NextRequest) {
   const [{ n }] = await sql<{ n: number }>("select count(*)::int as n from agents where owner = $1 and status <> 'stopped'", [user.id]);
   if (n >= MAX_AGENTS) return fail(`You can have ${MAX_AGENTS} agents at once. Stop one first.`, 409);
 
+  // Accounts live in the main database, so a private laptop copy has not met this person yet.
+  if (isLocal()) await sql("insert into users (id, email, name) values ($1, $2, $3) on conflict do nothing", [user.id, user.email, user.name]);
   const [agent] = await sql<Agent>(
     "insert into agents (owner, name, objective, challenge, every_minutes, ai, feeds, log, sample) values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9) returning id",
     [user.id, text("name", 60) || CHALLENGES[challenge].title, objective, challenge, [15, 60, 360, 1440].includes(minutes) ? minutes : 60, providers().some((p) => p.id === ai) ? ai : "rules", JSON.stringify(feeds), log, sample]);
