@@ -11,6 +11,7 @@ import { buildReport } from "../src/lib/report.ts";
 import { ENTITY_TYPES } from "../src/lib/entities.ts";
 import { matchesRule } from "../src/lib/sigma.ts";
 import { toStix } from "../src/lib/stix.ts";
+import { fromWindows } from "../src/lib/windows.ts";
 
 test("claims get the expected verdicts", () => {
   assert.deepEqual(sampleClaims.map((c) => checkClaim(c, sampleReports).verdict), ["Contradicted", "Supported", "Not enough evidence"]);
@@ -174,4 +175,17 @@ test("the STIX export only marks the checked address as hostile", () => {
   assert.deepEqual(bundle.objects.filter((o) => o.type === "indicator").map((o) => o.pattern), ["[ipv4-addr:value = '203.0.113.45']"]);
   const ids = new Set(bundle.objects.map((o) => o.id));
   for (const o of bundle.objects) for (const ref of [o.source_ref, o.target_ref, ...((o.object_refs as string[]) ?? [])]) if (ref) assert.ok(ids.has(ref as string));
+});
+
+test("real Windows events go through the same rules, and a start logged twice counts once", () => {
+  const time = "2026-12-11T02:00:00Z";
+  const cmd = "vssadmin delete shadows /all /quiet";
+  const image = "C:\\Windows\\System32\\vssadmin.exe";
+  const events = fromWindows([
+    { EventID: 4688, Channel: "Security", "@timestamp": time, Hostname: "file-01.corp.local", NewProcessId: "0x10", NewProcessName: image, SubjectUserName: "svc_admin" },
+    { EventID: 1, Channel: "Microsoft-Windows-Sysmon/Operational", "@timestamp": time, Hostname: "file-01.corp.local", ProcessId: 16, Image: image, CommandLine: cmd, User: "CORP\\svc_admin" },
+    { EventID: 4625, Channel: "Security", "@timestamp": time, Hostname: "file-01.corp.local", TargetUserName: "svc_admin", IpAddress: "203.0.113.45" },
+  ]);
+  assert.deepEqual(events.map((e) => `${e.kind} ${e.action} ${e.fields.host} ${e.fields.user}`).sort(), ["auth login_fail FILE-01 svc_admin", "proc start FILE-01 svc_admin"]);
+  assert.equal(analyse(events, []).alerts[0].title, "Recovery copies deleted on FILE-01");
 });

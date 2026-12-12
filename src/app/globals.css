@@ -6,12 +6,14 @@
   --background:#090e20; --panel:#131b33; --border:#303c59;
   --foreground:#f1f4ff; --muted:#b0bedb; --accent:#65e6df;
   --warning:#ffc281; --critical:#ff8eac; --lav:#bbabff; --selected:#242346;
+  --chart-rules:#9887ef; --chart-rules-ink:#101010; --chart-ai:#00a888; --chart-ai-ink:#101010; --chart-missed:#3a4562;
   color-scheme:dark;
 }
 :root[data-theme=light] {
   --background:#f3f5fc; --panel:white; --border:#cbd3e6;
   --foreground:#182341; --muted:#475879; --accent:#006968;
   --warning:#944409; --critical:#ae1e46; --lav:#5733b0; --selected:#efebff;
+  --chart-rules:#6a4ce2; --chart-rules-ink:white; --chart-ai:#00b894; --chart-ai-ink:#101010; --chart-missed:#d9dfec;
   color-scheme:light;
 }
 
