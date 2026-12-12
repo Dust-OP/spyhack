@@ -8,11 +8,27 @@ We are building one platform, not three separate projects. The two side tracks a
 
 The tracks are requirements for the demo, not sections of the website. Visitors see one product, with no track names.
 
-| Track | Challenge | What the demo must be able to do | Where it happens |
+| Track | Challenge | What it asks for | Its part in the platform |
 |---|---|---|---|
-| Side track 1 | Intelligence Evolved | Turn raw information into useful intelligence | Step 2, and the draft report in step 4 |
-| Side track 2 | No Time to Lie | Help tell whether information is true | Step 3 |
-| Main track | NCSC AI3 | Decide which security incidents matter and which response is safe | The whole flow |
+| Main track | From Manchester with Love (NCSC problem AI3) | "How can AI strengthen threat detection, triage and incident response?" | The problem we use the platform to solve |
+| Side track 1 | No Time to Lie | "Create a tool that could help decide if something is real or not and defeat disinformation." | Takes messy data, checks whether it is correct and finds where it came from |
+| Side track 2 | Intelligence Evolved | "Create a tool that aids the different stages of the intelligence process." | Carries the work through the other intelligence stages, from planning to the report |
+
+An earlier version of this file had the two side tracks the other way round.
+
+## How the platform works
+
+Checked on 12 December 2026 against the code in pull request 6.
+
+| Stage | Track | What we have | What is missing |
+|---|---|---|---|
+| 1. Planning and direction | Side 2 | Nothing. The app opens on a list of incidents. | A place to write the question we need to answer, and what we need to find out |
+| 2. Intelligence collection | Side 2 | Paste a log, or type in reports one at a time | Adding many reports at once, with the date and link of each |
+| 3. Data processing | Side 2 | Finds addresses, computers, accounts, web domains, known weaknesses and some organisations | People, places, events and gang names |
+| 4. Information verification | Side 1 | Weighs graded sources for and against a claim | Understanding sentences, and finding where a story started. See "Known problems". |
+| 5. Intelligence analysis | Side 2 | Links graph, alerts grouped into incidents, 551 Sigma rules | Links and patterns in text that the fixed rules cannot read |
+| 6. Reporting and dissemination | Side 2 | Draft report with sources, and a STIX file for other tools | An answer to the question set in stage 1 |
+| 7. Cybersecurity application | Main | Ranked incidents with reasons and unknowns. Blocking an address is held if the report blaming it is wrong. A person approves each action. | AI support, which the main track asks about |
 
 ## Decisions
 
@@ -37,17 +53,34 @@ This already works with our sample data:
 - A case can be exported as STIX 2.1, the standard format for sharing threat information. We checked the file with the official validator, but have not imported it into another tool.
 - Everything uses written rules. There is no AI model.
 
-## Known problem
+## Known problems
 
-The app is not reliable on text outside our sample, because it matches names and fixed words and does not understand sentences. We tested two new made-up stories:
+The app is not reliable on text outside our sample, because it matches names and fixed words and does not understand sentences. We tested it on new made-up stories:
 
-- **False bomb rumour:** it found no people or places, and answered "Not enough evidence" to all five claims.
-- **Hospital ransomware attack:** it marked "Patient data was stolen" as "Supported", although the hospital's statement said the data was not accessed.
+| Test | Result | Should be |
+|---|---|---|
+| False bomb rumour, denied by the police | "Not enough evidence" | Contradicted |
+| "Patient data was stolen", denied by the hospital | "Supported" | Contradicted |
+| The same post copied three times, with nobody marking the copies | "Supported", counted as 3 independent sources | Counted as 1 source |
 
-**Proposed fix, not agreed yet:** an AI model reads the reports and quotes the sentence it relies on. Our own rules still decide the verdict.
+The last one matters most for side track 1, because copying a false story many times is a common disinformation method. Today a person has to mark each copy by hand.
+
+Counting copies once is not enough on its own. In the same test, one unconfirmed source graded C3 was still enough for "Supported".
+
+## Proposed next steps, not agreed yet
+
+In this order. The first two do not need an AI model.
+
+1. **Find where a story came from.** Compare the wording of reports, link the copies and show the earliest one. In a small trial this found every copy, but missed a report that said the same thing in different words.
+2. **Make "Supported" harder to get.** Ask for two independent sources, or one graded A or B.
+3. **Let an AI model read the reports.** It says whether each report supports or denies a claim, and must quote the sentence. The app rejects a quote that is not in the report. Our own rules still decide the verdict.
+4. **Add stage 1 and improve stage 2.** Start with a question, then paste in many reports at once. The final report answers the question.
+5. **Name the disinformation method,** using the open DISARM list. For example, copied posts are "Use Copypasta" (T0084.001).
 
 ## Still to settle
 
 - **Whether to add the AI model.** It may cost a little, and report text would go to an outside provider.
-- **Full track briefs.** The side track requirements above are the short version confirmed by the team. We do not have the main track brief, the judging criteria or what to submit. If you have them, please add them here.
+- **Judging criteria and what to submit.** We do not have these. If you do, please add them here.
 - **Whether one project can enter all three challenges.** The event site says teams can take on challenges from both event tracks, but not whether one project can enter several.
+
+The main track question comes from the [NCSC research problem book](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response). The side track wording was given to us by the team.
