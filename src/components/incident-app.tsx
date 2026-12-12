@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { FAKE_EXCUSE, sampleAttackLines, sampleLog } from "@/lib/case";
 import { analyse, reportsAbout, scoreDetection, SEVERITY, type Incident } from "@/lib/detect";
+import { compareExplanations, type Changes } from "@/lib/explain";
 import { DATA_DATES } from "@/lib/open-data";
 import { answerFor, defaultQuestion, planFor } from "@/lib/plan";
 import { useReports } from "@/lib/use-reports";
 import type { Corrections } from "@/lib/verify";
 import { CaseReport } from "./case-report";
 import { ClaimStep } from "./claim-step";
+import { ExplainStep } from "./explain-step";
 import { PlanStep } from "./plan-step";
 import { ReportsStep } from "./reports-step";
 import { button, field, link, Panel, primary, VerdictTag } from "./ui";
@@ -21,7 +23,7 @@ const HANDLING_COLOUR: Record<Incident["handling"], string> = {
   "Keep on record": "text-muted",
 };
 type Decision = "approved" | "rejected";
-const STEPS = ["Plan", "What happened", "What reports say", "Is it true?", "Response"];
+const STEPS = ["Plan", "What happened", "What reports say", "Is it true?", "Best explanation", "Response"];
 
 export function IncidentApp() {
   const { reports } = useReports();
@@ -34,6 +36,8 @@ export function IncidentApp() {
   const [step, setStep] = useState(0);
   const [corrections, setCorrections] = useState<Corrections>({});
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+
+  const [ratings, setRatings] = useState<Record<string, Changes>>({});
 
   const tampered = [
     ...log.split("\n").filter((l) => !noLogins || !/^\S+\s+auth\s/.test(l.trim())),
@@ -48,6 +52,7 @@ export function IncidentApp() {
   const plan = plans[planKey] ?? { extra: [] };
   const setPlan = (change: Partial<typeof plan>) => setPlans({ ...plans, [planKey]: { ...plan, ...change } });
   const needs = incident ? planFor(incident, reports, plan.extra, corrections) : [];
+  const compared = incident ? compareExplanations(incident, reports, checkReports, ratings[keyOf(incident)]) : null;
   const score = tampered === sampleLog ? scoreDetection(incidents, sampleAttackLines) : null;
   const urgent = incidents.filter((i) => i.handling !== "Keep on record").length;
 
@@ -98,7 +103,7 @@ export function IncidentApp() {
           <div className="min-w-0 space-y-5">
             <h2 id="active-case" tabIndex={-1} className="case-title"><span>{incident.id}</span>{incident.title}</h2>
             <nav className="stages" aria-label="Steps for this incident">
-              <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
                 {STEPS.map((name, n) => (
                   <li key={name}>
                     <button
@@ -215,7 +220,11 @@ export function IncidentApp() {
               />
             )}
 
-            {step === 4 && (
+            {step === 4 && compared && (
+              <ExplainStep compared={compared} onChange={(changes) => setRatings({ ...ratings, [keyOf(incident)]: changes })} changes={ratings[keyOf(incident)] ?? {}} />
+            )}
+
+            {step === 5 && (
               <>
                 {incident.intel.length > 0 && (
                   <Panel title="What reports say">
@@ -231,6 +240,9 @@ export function IncidentApp() {
                   </Panel>
                 )}
                 <Panel title="Response options">
+                  {incident.actions.some((a) => !a.held) && compared?.ranked.find((e) => e.id === "normal")?.open && (
+                    <p className="mb-4 rounded border border-warning p-3 text-sm text-warning">“Normal or approved company work” is not ruled out. {compared.ranked.find((e) => e.id === "normal")?.test}</p>
+                  )}
                   {incident.actions.length === 0 && <p className="text-sm text-muted">No action suggested.</p>}
                   <ul className="space-y-4">
                     {incident.actions.map((a) => {
@@ -296,7 +308,7 @@ export function IncidentApp() {
                     </ul>
                   </Panel>
                 )}
-                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} question={plan.question} extra={plan.extra} />
+                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} question={plan.question} extra={plan.extra} changes={ratings[keyOf(incident)]} />
               </>
             )}
 

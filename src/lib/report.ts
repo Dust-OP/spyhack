@@ -3,9 +3,10 @@ import { extractGraph, type EntityType } from "./entities.ts";
 import { checkClaim, type Check, type Corrections } from "./verify.ts";
 import { readIntel } from "./detect.ts";
 import { linkCopies } from "./origin.ts";
+import type { Comparison } from "./explain.ts";
 import type { Need } from "./plan.ts";
 
-export function buildReport(caseName: string, reports: Report[], types: readonly EntityType[], check = true, corrections: Corrections = {}, plan?: { question: string; answer: string; needs: Need[] }) {
+export function buildReport(caseName: string, reports: Report[], types: readonly EntityType[], check = true, corrections: Corrections = {}, plan?: { question: string; answer: string; needs: Need[]; compared: Comparison }) {
   const { entities, links } = extractGraph(reports, types);
   const checks: Check[] = readIntel(reports, corrections).map((m) => checkClaim(m.claim, reports, corrections[m.claim]));
   const cite = (c: Check, stance: string) => c.evidence.filter((e) => e.stance === stance).map((e) => e.report.id).join(", ");
@@ -14,6 +15,15 @@ export function buildReport(caseName: string, reports: Report[], types: readonly
   if (plan) {
     out.push("## Question", "", plan.question, "", "## Answer", "", plan.answer, "", "## What we know and do not know", "");
     for (const n of plan.needs) out.push(`- **${n.question}** ${n.status}. ${n.found}${n.from.length ? ` [${n.from.join(", ")}]` : ""}${n.next ? ` Next: ${n.next}` : ""}`);
+    const { summary, ranked, clues, dependsOn } = plan.compared;
+    out.push("", "## Possible explanations", "", summary, "");
+    for (const e of ranked) {
+      const against = clues.filter((c) => c.ratings[e.id] === "against");
+      out.push(`- **${e.title}:** ${against.length ? `${against.length} piece${against.length === 1 ? "" : "s"} of evidence against it [${[...new Set(against.flatMap((c) => c.from))].join(", ")}]` : "nothing against it"}.${e.open && ranked[1].open ? ` To test it: ${e.test}` : ""}`);
+    }
+    if (dependsOn.length) out.push("", `This result would change if any of these turned out to be wrong: ${dependsOn.map((c) => `${c.text} [${c.from.join(", ")}]`).join(" ")}`);
+    const changed = clues.filter((c) => c.changed.length).length;
+    if (changed) out.push("", `A person changed the ratings for ${changed} piece${changed === 1 ? "" : "s"} of evidence.`);
     out.push("");
   }
   out.push("## Findings", "");

@@ -5,6 +5,7 @@ import { analyse, reportsAbout, scoreDetection } from "../src/lib/detect.ts";
 import { readText } from "../src/lib/stance.ts";
 import { readDate, readReports } from "../src/lib/import.ts";
 import { linkCopies } from "../src/lib/origin.ts";
+import { compareExplanations } from "../src/lib/explain.ts";
 import { answerFor, planFor } from "../src/lib/plan.ts";
 import { checkClaim } from "../src/lib/verify.ts";
 import { buildReport } from "../src/lib/report.ts";
@@ -174,4 +175,32 @@ test("the STIX export only marks the checked address as hostile", () => {
   assert.deepEqual(bundle.objects.filter((o) => o.type === "indicator").map((o) => o.pattern), ["[ipv4-addr:value = '203.0.113.45']"]);
   const ids = new Set(bundle.objects.map((o) => o.id));
   for (const o of bundle.objects) for (const ref of [o.source_ref, o.target_ref, ...((o.object_refs as string[]) ?? [])]) if (ref) assert.ok(ids.has(ref as string));
+});
+
+test("an unchecked rumour turns a routine backup into a break-in, and checking it stops that", () => {
+  const backup = (check: boolean) => {
+    const incident = analyse(sampleLog, sampleReports, check).incidents.find((i) => i.title.startsWith("Large transfer"))!;
+    return compareExplanations(incident, sampleReports, check);
+  };
+  assert.equal(backup(false).best?.id, "outsider");
+  assert.equal(backup(true).ranked[0].id, "normal");
+  assert.equal(backup(true).best, undefined); // Not refuted is not the same as proved.
+  assert.equal(backup(true).ranked.at(-1)!.against, 1); // S6 counts once, not twice.
+});
+
+test("the break-in explanation survives a fake approval and rests on less without login logs", () => {
+  const compare = (log: string) => compareExplanations(analyse(log, sampleReports).incidents[0], sampleReports);
+  const full = compare(sampleLog);
+  assert.deepEqual([full.best?.id, full.dependsOn.length], ["outsider", 0]);
+  const fake = compare(`${sampleLog}\n${FAKE_EXCUSE}`);
+  assert.deepEqual(fake.ranked.map((e) => e.against), full.ranked.map((e) => e.against));
+  assert.equal(fake.clues.find((c) => c.id.startsWith("excuse"))?.useful, false);
+  const blind = compare(sampleLog.split("\n").filter((l) => !/ auth /.test(l)).join("\n"));
+  assert.deepEqual(blind.dependsOn.map((c) => c.id), ["claim-203.0.113.45"]);
+});
+
+test("a person can change a rating, and the result follows", () => {
+  const incident = analyse(sampleLog, sampleReports).incidents[0];
+  const changes = Object.fromEntries(compareExplanations(incident, sampleReports).clues.map((c) => [c.id, { outsider: "against" as const, insider: "fits" as const }]));
+  assert.equal(compareExplanations(incident, sampleReports, true, changes).best?.id, "insider");
 });
