@@ -16,6 +16,10 @@ The tracks are requirements for the demo, not sections of the website. Visitors 
 
 An earlier version of this file had the two side tracks the other way round.
 
+## New direction: persistent agents
+
+Added on 12 December 2026. The platform's main job is now a loop that runs by itself: discover, collect, hypothesise, evaluate and re-evaluate. What we built before is the engine inside it. The three challenges stay separate demos on the same loop. See [AUTONOMOUS.md](AUTONOMOUS.md) for what is built and what is planned. The rest of this file describes the engine.
+
 ## How the platform works
 
 Checked on 12 December 2026.

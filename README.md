@@ -6,6 +6,10 @@ See [docs/DECISIONS.md](docs/DECISIONS.md) for what we agreed and what is still 
 
 **Live site:** https://spyhack-teal.vercel.app
 
+## Persistent agents
+
+Give an agent a question on the **Agents** page. It keeps looking for evidence, forms hypotheses, judges possible solutions, and judges everything again when new evidence arrives. Each change is saved with its reason, and a person makes every decision. [docs/AUTONOMOUS.md](docs/AUTONOMOUS.md) says what is built, what is planned and how to turn it on.
+
 ## What it does
 
 **Add evidence in one box.** Paste a web link, a report or log lines, or drop in files (PDF, email, text, CSV, JSON or log). The app works out what each one is and updates every incident. One button takes it back. Select "Use your own case instead" to clear the made-up one.
@@ -43,7 +47,7 @@ On 107 recorded attacks that our team did not make, with tool names hidden, our 
 
 ## How it works
 
-- Detection, claim checking and report drafting use written rules, not an AI model. AI findings are optional, and can never lower a priority. The code is in `src/lib`.
+- Detection, claim checking and report drafting use written rules, not an AI model. Agents can use an AI model to search and read, but the rules still give every verdict. On the incident page, AI findings are optional, and can never lower a priority. The code is in `src/lib`.
 - Windows commands and cleared logs are checked against real Sigma rules. Our own rules cover logins, file changes and data transfers.
 - If a log line does not say which folder a program ran from, we assume the usual Windows folder.
 - Linux logs leave out the year and time zone. We use the latest year that is not in the future, and treat times as UTC.
@@ -54,6 +58,7 @@ On 107 recorded attacks that our team did not make, with tool names hidden, our 
 ## Pages
 
 - **Log in:** an emailed code, Google once its key is added, or straight into the demo without an account. See [docs/LOGIN.md](docs/LOGIN.md).
+- **Agents:** questions that the app keeps working on. Needs a login.
 - **Overview:** what needs a person, what is on hold, and every incident by priority.
 - **Worked example:** one finished case, from the first question to the response.
 - **Incidents:** the answer, the evidence and the report for one incident.
@@ -94,6 +99,9 @@ Small copies are kept in `src/data`, so the demo works offline. To refresh them,
 | [compromise](https://github.com/spencermountain/compromise) | Finds people and places | MIT |
 | [ioc-extractor](https://github.com/ninoseki/ioc-extractor) | Reads disguised addresses and finds web domains | MIT |
 | [log-parser](https://github.com/gmowses/log-parser) | Patterns that recognise common log formats. Adapted in `src/lib/log-formats.ts`. | MIT |
+| [AI SDK](https://github.com/vercel/ai) | Talks to the AI provider you choose | Apache 2.0 |
+| [feed-extractor](https://github.com/extractus/feed-extractor) | Reads news feeds | MIT |
+| [PGlite](https://github.com/electric-sql/pglite) | A private database for tests and laptops | Apache 2.0 |
 | [kar-citelock](https://github.com/sjgant80-hub/kar-citelock) | Checks that an AI's quote is really in the source. Copied into `src/lib/vendor`. | MIT |
 
 The check that every statement in a report names a source follows the rule used in [ultrasearch](https://github.com/maxgfr/ultrasearch) (MIT).

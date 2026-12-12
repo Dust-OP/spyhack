@@ -31,7 +31,7 @@ const MAX_PAGES = 5;
 // Our own starting grades. Anything not listed starts as F, "cannot be judged".
 const GRADES: [RegExp, Reliability, string][] = [
   [/(^|\.)(gov\.uk|gov|nhs\.uk|police\.uk|europa\.eu)$/, "A", "Official government or public body"],
-  [/(^|\.)(bbc\.co\.uk|bbc\.com|reuters\.com|apnews\.com|theguardian\.com|ft\.com)$/, "B", "Established news organisation"],
+  [/(^|\.)(bbc\.co\.uk|bbci\.co\.uk|bbc\.com|reuters\.com|apnews\.com|theguardian\.com|ft\.com)$/, "B", "Established news organisation"],
   [/(^|\.)(fullfact\.org|snopes\.com)$/, "B", "Established fact-checker"],
   [/(^|\.)(krebsonsecurity\.com|bleepingcomputer\.com|therecord\.media|arstechnica\.com|wired\.com|theregister\.com|securityweek\.com|darkreading\.com)$/, "B", "Established security news site"],
   [/(^|\.)wikipedia\.org$/, "C", "Anyone can edit it"],
@@ -42,12 +42,12 @@ export function gradeSite(host: string): { reliability: Reliability; why: string
   return hit ? { reliability: hit[1], why: hit[2] } : { reliability: "F", why: "Nobody has judged this site yet" };
 }
 /** A single report nobody has confirmed is "possibly true" at best. */
-const CREDIBILITY: Record<Reliability, Credibility> = { A: 2, B: 3, C: 3, D: 4, E: 5, F: 6 };
+export const CREDIBILITY: Record<Reliability, Credibility> = { A: 2, B: 3, C: 3, D: 4, E: 5, F: 6 };
 const siteOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
-const STOP = new Set("about after against also been being could does doing from have into more most much only over same some such than that their them then there these they this those through under until very were what when where which while will with would your this month year week today latest recent news report reports safe".split(" "));
+const STOP = new Set("about after against also been being could does doing from have into more most much only over same some such than that their them then there these they this those through under until very were what when where which while will with would your this month year week today latest recent news report reports safe january february march april may june july august september october november december".split(" "));
 /** The words that matter in an objective, used when no AI writes the searches. */
-export const keywords = (text: string) => [...new Set(text.toLowerCase().match(/cve-\d{4}-\d+|[\p{L}\p{N}][\p{L}\p{N}-]{2,}/gu) ?? [])].filter((w) => !STOP.has(w) && (w.length > 3 || /\d/.test(w) || w === "nhs"));
+export const keywords = (text: string) => [...new Set(text.toLowerCase().match(/cve-\d{4}-\d+|[\p{L}\p{N}][\p{L}\p{N}-]{2,}/gu) ?? [])].filter((w) => !STOP.has(w) && !/^(19|20)\d\d$/.test(w) && (w.length > 3 || /\d/.test(w) || w === "nhs"));
 
 function relevance(lead: Lead, queries: string[]) {
   const title = lead.title.toLowerCase();
