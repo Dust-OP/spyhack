@@ -25,6 +25,7 @@ export type RuleSource = { title: string; author: string; url: string };
 /** Puts one of our log lines into the Windows field names that Sigma rules expect. */
 function toWindows(e: LogEvent): Record<string, string> | null {
   if (e.kind === "log" && e.action === "cleared") return { EventID: "1102", Provider_Name: "Microsoft-Windows-Eventlog" };
+  if (e.kind === "proc" && e.windows) return e.windows;
   if (e.kind !== "proc" || !e.fields.cmd) return null;
   const program = e.fields.cmd.match(/^(?:"([^"]+)"|(\S+))/);
   const name = program?.[1] ?? program?.[2] ?? "";
