@@ -20,6 +20,7 @@ Keep two things apart, so the design can change without breaking anything:
 - [x] Verification: name the disinformation method, using the DISARM list
 - [x] Collection: real Linux login logs and Windows events, and disguised addresses in threat reports
 - [x] One box for all evidence, and three tabs instead of six steps
+- [x] Main track: send a case to a person when the AI shows proof or is unsure, tested on 294 new cases
 
 ## Next: no AI key needed
 

@@ -2,6 +2,7 @@ import type { Report } from "./case.ts";
 import { findEntities, sentences, toneOf } from "./entities.ts";
 import { readSyslog, readWindows, windowsRow } from "./log-formats.ts";
 import { fixesFor, sigmaMatches, technique, weaknessesOn, type Fix, type RuleSource, type Technique, type Weakness } from "./open-data.ts";
+import { aiFactor, handlingFor, type AiVerdict } from "./route.ts";
 import { checkClaim, type Corrections, type Verdict } from "./verify.ts";
 
 export type LogEvent = {
@@ -47,6 +48,8 @@ export type Alert = {
   /** The Sigma rules that raised this alert. Empty for our own rules. */
   rules: RuleSource[];
   severity: Severity;
+  /** Set when an AI raised this alert and no rule did. It decides who looks at the case. */
+  raisedByAi?: AiVerdict;
   events: LogEvent[];
   ips: string[];
   users: string[];
@@ -68,13 +71,18 @@ const T = {
   lateral: technique("T1021"),
 };
 
+/** Lines the rules passed over, which an AI flagged and a person approved. Kept as text, because line numbers change. */
+export type AiRaised = { verdict: "attack" | "cannot_tell"; reason: string; lines: string[] };
+/** An AI reading does not name a MITRE technique, so it has no link. */
+const AI_READING: Technique = { id: "AI", name: "Raised by an AI", url: "" };
+
 /** Plain titles for the techniques people are most likely to meet. Others use the rule's own title. */
 const PLAIN: Record<string, { title: string; why: string }> = {
   [T.recovery.id]: { title: "Recovery copies deleted", why: "This removes the copies used to restore files." },
   [T.clear.id]: { title: "Logs cleared", why: "This can hide earlier activity." },
 };
 
-function alertsFrom(events: LogEvent[]): Alert[] {
+function alertsFrom(events: LogEvent[], raised: AiRaised[]): Alert[] {
   const alerts: Alert[] = [];
   const add = (a: Omit<Alert, "id" | "ips" | "users" | "hosts" | "rules"> & { rules?: RuleSource[] }) =>
     alerts.push({
@@ -133,6 +141,12 @@ function alertsFrom(events: LogEvent[]): Alert[] {
     const since = user ? takenOver.get(user) : undefined;
     if (e.kind === "auth" && e.action === "login_ok" && since && e.time > since && e.time - since <= 360 * MIN && src && isInternal(src))
       add({ title: `${user} moved to ${host}`, why: `The account taken over earlier logged in to ${host} from inside the network.`, technique: T.lateral, severity: 3, events: [e] });
+  }
+  for (const r of raised) {
+    const read = events.filter((e) => r.lines.includes(e.raw));
+    // Medium at most, so an AI alone never leads to an offer to cut off a computer or an account.
+    if (read.length)
+      add({ title: `${r.verdict === "attack" ? "Possible attack" : "Unclear activity"} on ${read[0].fields.host ?? "an unknown computer"}`, why: `${r.verdict === "attack" ? "An AI read this as an attack" : "An AI could not tell if this is harmless"}: “${r.reason}”`, technique: AI_READING, severity: 2, raisedByAi: r.verdict, events: read });
   }
   return alerts;
 }
@@ -241,9 +255,9 @@ export const companyReports = (ip: string, reports: Report[]) =>
     .filter((r) => "AB".includes(r.reliability) && sentences(r.text).some((s) => s.includes(ip) && toneOf(s) === "safe"))
     .map((r) => r.id);
 
-export function analyse(log: string | LogEvent[], reports: Report[], checkReports = true, corrections: Corrections = {}) {
+export function analyse(log: string | LogEvent[], reports: Report[], checkReports = true, corrections: Corrections = {}, raised: AiRaised[] = []) {
   const { events, rejected } = typeof log === "string" ? parseLog(log) : { events: log, rejected: [] };
-  const alerts = alertsFrom(events);
+  const alerts = alertsFrom(events, raised);
   const missing = Object.keys(BLIND).filter((kind) => !events.some((e) => e.kind === kind));
   const intel = readIntel(reports, corrections);
   const trusted = (m: IntelMatch) => !checkReports || m.verdict === "Supported";
@@ -256,7 +270,7 @@ export function analyse(log: string | LogEvent[], reports: Report[], checkReport
     const hosts = unique(group.flatMap((a) => a.hosts));
     const matches = intel.filter((m) => ips.includes(m.ip));
     const top = Math.max(...group.map((a) => a.severity)) as Severity;
-    const techniques = unique(group.map((a) => a.technique.id));
+    const techniques = unique(group.filter((a) => a.technique.url).map((a) => a.technique.id));
     const has = (t: { id: string }) => techniques.includes(t.id);
 
     const factors = [{ label: `Most serious alert is ${SEVERITY[top].toLowerCase()}`, points: { 1: 10, 2: 20, 3: 35, 4: 50 }[top] }];
@@ -265,7 +279,9 @@ export function analyse(log: string | LogEvent[], reports: Report[], checkReport
     if (matches.some(trusted))
       factors.push({ label: checkReports ? "Checked report names this address" : "A report names this address (not checked)", points: 20 });
     if (checkReports && ips.some((ip) => assetReports(ip).length)) factors.push({ label: "Address is a known company system", points: -15 });
-    const score = Math.max(0, Math.min(100, factors.reduce((sum, f) => sum + f.points, 0)));
+    const total = () => Math.max(0, Math.min(100, factors.reduce((sum, f) => sum + f.points, 0)));
+    for (const a of group) if (a.raisedByAi) factors.push(...aiFactor(total(), a.raisedByAi, true));
+    const score = total();
 
     const kinds = unique(groupEvents.map((e) => LOG_NAME[e.kind] ?? e.kind));
     // A missing log must never look like a quiet one, so each one lowers confidence a level.
@@ -277,9 +293,10 @@ export function analyse(log: string | LogEvent[], reports: Report[], checkReport
     if (has(T.clear)) gaps.push("What the cleared log held. Other systems may still have a copy.");
     if (has(T.valid) && top > 1) gaps.push(`Whether ${users.join(", ")} had multi-factor login turned on.`);
     if (has(T.lateral)) gaps.push(`What the account did on ${hosts[hosts.length - 1]}.`);
+    if (group.some((a) => a.raisedByAi)) gaps.push("What this activity was for. No rule matched it, so a person should read the log lines.");
     if (kinds.length === 1) gaps.push(`Only ${kinds[0]} logs cover this, so there is nothing to compare against.`);
 
-    const handling = score >= 70 ? "Needs a person now" : score >= 35 ? "Analyst review" : "Keep on record";
+    const handling = handlingFor(score);
 
     const actions: Action[] = [];
     if (top >= 3)

@@ -1,0 +1,2948 @@
+{
+ "date": "2026-12-12",
+ "model": "claude-sonnet-5-5",
+ "samples": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
+ "cost": 1.3290258,
+ "cases": [
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_36_FileCreate.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool run with a numeric method argument launches a quiet wusa install from Temp and dcomcnfg, followed by repeated elevation prompts, consistent with UAC bypass testing such as UACMe."
+  },
+  {
+   "name": "win11-client@691",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are ordinary Windows Settings, update reboot notification and logon screen processes."
+  },
+  {
+   "name": "Privilege Escalation/security_4624_4673_token_manip.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "The mix of Python, wusa, consent and cmd could fit an elevation bypass, but missing parents and command lines prevent confirming it."
+  },
+  {
+   "name": "win11-client@1921",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard service hosts and a Google Drive crash handler that appears to have been started from within Greenshot by Drive's integration."
+  },
+  {
+   "name": "Execution/sysmon_exec_from_vss_persistence.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "SYSTEM commands from notepad create a shadow copy, run an executable from inside it and schedule it every minute for persistence."
+  },
+  {
+   "name": "win11-client@1659",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Defender unregistering its own event manifest from its platform folder is typical of a Defender platform update."
+  },
+  {
+   "name": "Lateral Movement/LM_WMIC_4648_rpcss.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "A single WMIC start with no arguments or parent does not show what it was used for."
+  },
+  {
+   "name": "Lateral Movement/LM_DCOM_MSHTA_LethalHTA_Sysmon_3_1.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "mshta started through COM activation with -Embedding is unusual and matches DCOM-based remote script execution such as LethalHTA."
+  },
+  {
+   "name": "Privilege Escalation/privesc_unquoted_svc_sysmon_1_11.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "This looks like a normal Windows boot, but a service runs as SYSTEM from an unusual 'vulnsvc' folder, and the log does not show whether that binary was abused."
+  },
+  {
+   "name": "Lateral Movement/sharprdp_sysmon_7_mstscax.dll.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unnamed tool is given a remote host, credentials and a Temp-folder executable to run, which is consistent with lateral movement."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_1_13_11_cmstp_ini_uacbypass.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A Python script with a UAC option launches cmstp.exe with a temporary INF-style file, a known UAC bypass."
+  },
+  {
+   "name": "win11-client@937",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the standard Task Scheduler host started by svchost with its usual placeholder argument."
+  },
+  {
+   "name": "win11-client@1190",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is using ngen to precompile Microsoft Office and Visual Studio assemblies."
+  },
+  {
+   "name": "Lateral Movement/LM_winrm_exec_sysmon_1_winrshost.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "A remote WinRM session ran only ipconfig, which could be routine administration or attacker reconnaissance."
+  },
+  {
+   "name": "win11-client@1747",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are ordinary helper, crash-handler and updater processes of installed applications running from their expected paths."
+  },
+  {
+   "name": "Lateral Movement/smbmap_upload_exec_sysmon.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "WMI-spawned commands redirecting output to the local admin share match Impacket wmiexec, followed by rundll32 loading an extensionless file from ProgramData."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_13_1_UAC_Bypass_EventVwrBypass.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "PowerShell launched Event Viewer, which then spawned PowerShell, the pattern of the eventvwr UAC bypass."
+  },
+  {
+   "name": "win11-client@1764",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine OneDrive update, Edge WebView and Windows service starts."
+  },
+  {
+   "name": "Execution/exec_sysmon_1_lolbin_rundll32_advpack_RegisterOCX.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "A user opened a command prompt from Explorer, with no further activity shown."
+  },
+  {
+   "name": "Execution/revshell_cmd_svchost_sysmon_1.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "A bare SYSTEM command prompt started by svchost is unusual, but no arguments or child activity show whether it is a scheduled task or misuse."
+  },
+  {
+   "name": "Persistence/sysmon_13_1_persistence_via_winlogon_shell.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Programs in Downloads and a random AppData folder respawn themselves and run vbc.exe with /stext, typical of injected credential-stealing malware that persists at logon."
+  },
+  {
+   "name": "win11-client@276",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Google Update started its standard crash handlers from the normal install path."
+  },
+  {
+   "name": "win11-client@957",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity matches an Office installation from a D: drive, along with routine Opera, Google, Edge WebView and Windows processes."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_54.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unknown tool run with a method number and target program drives osk.exe and msconfig.exe, consistent with a UAC bypass tool such as UACMe."
+  },
+  {
+   "name": "win11-client@1311",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An MSI installer is precompiling signed-name Microsoft Office and Visual Studio .NET assemblies with ngen, which is normal setup activity."
+  },
+  {
+   "name": "Defense Evasion/sysmon_13_rdp_settings_tampering.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "RDP Wrapper and a termsrv.dll patcher run from the Desktop, open port 3389 on all profiles and give Everyone full control of a system DLL, which is consistent with tampering to enable remote access, although an administrator or user could have done this deliberately."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_13_1_12_11_perfmonUACBypass.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A Python script invokes a UAC bypass to launch cmd.exe, and mmc.exe then runs from a fake system32 folder under the user's Temp directory."
+  },
+  {
+   "name": "win11-client@1153",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "A console host started by the .NET ngen compiler is routine Windows behaviour."
+  },
+  {
+   "name": "win11-client@1128",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is running ngen on a Microsoft Visual Studio Tools assembly, with the usual console host child."
+  },
+  {
+   "name": "Credential Access/discovery_sysmon_1_iis_pwd_and_config_discovery_appcmd.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "The IIS worker process spawned encoded PowerShell that harvests application pool and virtual directory usernames and passwords, consistent with a web shell."
+  },
+  {
+   "name": "win11-client@1514",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows logon and service startup processes with expected parents and system paths."
+  },
+  {
+   "name": "win11-client@472",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are ordinary Windows service, COM host and software protection processes running from System32 with expected parents."
+  },
+  {
+   "name": "win11-client@1077",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is Microsoft Office Click-to-Run registering a Word event-tracing manifest with wevtutil."
+  },
+  {
+   "name": "win11-client@1984",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The Office Click-to-Run integrator is removing Office's own scheduled tasks, which fits normal install or update maintenance."
+  },
+  {
+   "name": "Credential Access/tutto_malseclogon.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unknown tool run from a shared folder targets a process ID, is then spawned by lsass.exe alongside seclogon and an lsass self-clone, consistent with LSASS credential dumping through Secondary Logon abuse."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_45.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool given a method number and a target program is followed by elevation prompts and ChangePk launched from slui, matching a UACMe-style UAC bypass."
+  },
+  {
+   "name": "win11-client@668",
+   "attack": false,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "Only a console host started by net.exe is shown, with no net command line to judge."
+  },
+  {
+   "name": "Privilege Escalation/RogueWinRM.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool running as LOCAL SERVICE spawns a SYSTEM command shell that then runs whoami, which indicates privilege escalation."
+  },
+  {
+   "name": "Execution/exec_sysmon_1_lolbin_renamed_regsvr32_scrobj.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A renamed regsvr32-style binary fetches a remote script from Pastebin and then spawns a command shell."
+  },
+  {
+   "name": "win11-client@1715",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Opera's browser assistant is starting a program from Opera's own Program Files folder, with no sign of malicious behaviour, though the single event gives limited context."
+  },
+  {
+   "name": "win11-client@678",
+   "attack": false,
+   "rules": true,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "This matches the Ninite updater silently upgrading TeamViewer: it stops the service, extracts and runs the installer, and the installer creates its own restore task."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_11_7_1_uacbypass_windirectory_mocking.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A downloaded program launched winSAT.exe from a fake \"C:\\Windows \\\" folder with a trailing space, a known UAC bypass, followed by an elevation prompt process."
+  },
+  {
+   "name": "Lateral Movement/LM_4624_mimikatz_sekurlsa_pth_source_machine.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "Only common system binaries appear, with no parent processes or command-line arguments to show what they did."
+  },
+  {
+   "name": "Execution/sysmon_11_1_lolbas_downldr_desktopimgdownldr.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "desktopimgdownldr.exe is being abused to download a 7z archive from an anonymous file-hosting site."
+  },
+  {
+   "name": "Command and Control/DE_RDP_Tunnel_5156.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "The system processes look like a Remote Desktop session starting, and plink.exe on the Desktop is a dual-use tool shown without arguments or a parent."
+  },
+  {
+   "name": "win11-client@2002",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Notepad++ update checking, Windows Search indexing and Office Click-to-Run maintenance."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_63.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A command prompt opened from a management console can be normal administration or abuse, and there is no further context."
+  },
+  {
+   "name": "Defense Evasion/evasion_codeinj_odzhan_spoolsv_sysmon_10_1.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "The print spooler service started Notepad as SYSTEM after an oddly named spooler.exe was run with a .bin file, which points to spooler exploitation or code injection."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_privesc_psexec_dwell.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool in the Public folder was launched against mspaint.exe, and PsExec then ran mspaint as SYSTEM with a huge junk argument, consistent with injection or exploit testing."
+  },
+  {
+   "name": "Execution/sysmon_1_11_rundll32_cpl_ostap.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A Control Panel file posing as an invoice was run from Downloads and launched an encoded script disguised as a text file."
+  },
+  {
+   "name": "Defense Evasion/faxhell_sysmon_7_1_18_3_bindshell_dllhijack.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "A bare SYSTEM cmd.exe started by svchost could be a scheduled task or abuse of a service, and there is no command or follow-on activity to decide."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_11_1_7_uacbypass_cliconfg.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A Python script performed a UAC bypass, extracting a suspicious cabinet file into System32 and then launching cliconfg.exe."
+  },
+  {
+   "name": "win11-client@1808",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Office, Windows Update, OneDrive and Windows service processes."
+  },
+  {
+   "name": "win11-client@347",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is registering Thunderbird's own DLLs from its Program Files folder."
+  },
+  {
+   "name": "win11-client@821",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard scheduled logon tasks and software updaters running from expected locations."
+  },
+  {
+   "name": "Defense Evasion/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A jjs.exe run from an archive-named Desktop folder was then started as a SYSTEM service and spawned svchost.exe, indicating privilege escalation and likely injection."
+  },
+  {
+   "name": "Execution/exec_wmic_xsl_internet_sysmon_3_1_11.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "WMIC loads a remote XSL stylesheet from a file-sharing site and then spawns cmd.exe, a known technique for running remote script code."
+  },
+  {
+   "name": "Defense Evasion/DE_remote_eventlog_svc_crash_byt3bl33d3r_sysmon_17_1_3.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine COM surrogate hosting and Windows Error Reporting processes started by the service host."
+  },
+  {
+   "name": "Defense Evasion/evasion_codeinj_odzhan_conhost_sysmon_10_1.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unfamiliar program runs a .bin file and conhost.exe spawns Notepad, which is abnormal and suggests a payload loader or injected code."
+  },
+  {
+   "name": "win11-client@1777",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the standard Windows PushToInstall service start and a Microsoft Edge updater run."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_1_11_exec_as_system_via_schedtask.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A Python script creates and runs a scheduled task from a temp XML file to get a SYSTEM command prompt."
+  },
+  {
+   "name": "win11-client@450",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the normal console host process that Windows starts for a command prompt."
+  },
+  {
+   "name": "AutomatedTestingTools/Malware/DE_timestomp_and_dll_sideloading_and_RunPersist.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A fake Flash updater drops NvSmart.exe (a binary often abused for PlugX side-loading), which opens a shell, and the installer then deletes itself."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_33.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unknown tool launches fodhelper.exe, which then spawns a command prompt, the pattern of a UAC bypass."
+  },
+  {
+   "name": "AutomatedTestingTools/Malware/sideloading_injection_persistence_run_key.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Tendyron.exe, a signed USB-key program known to be abused for DLL side-loading, started Internet Explorer with no URL, which fits code injection, though the log shows no DLL or network activity to confirm it."
+  },
+  {
+   "name": "win11-client@1534",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows service hosts started by services.exe from System32."
+  },
+  {
+   "name": "win11-client@1275",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is running ngen to precompile Microsoft Office tooling assemblies, which is normal during software installation."
+  },
+  {
+   "name": "Defense Evasion/de_portforward_netsh_rdp_sysmon_13_1.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An abbreviated netsh portproxy command typed from a command prompt forwards local port 8001 to RDP port 3389 on another host, consistent with covert pivoting."
+  },
+  {
+   "name": "win11-client@2037",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Edge WebView crash-handler and Edge updater telemetry processes running from their normal install paths."
+  },
+  {
+   "name": "win11-client@2048",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the normal Windows Search filter host launched by the search indexer."
+  },
+  {
+   "name": "win11-client@1559",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity is consistent with system startup, common third-party services, licensing activation and a Defender platform update re-registering its event manifests."
+  },
+  {
+   "name": "Lateral Movement/wmi_remote_registry_sysmon.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is a standard WMI provider host start with its usual arguments under a service account."
+  },
+  {
+   "name": "win11-client@1118",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is running .NET native image generation on a Microsoft Visual Studio Tools component."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_56.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A registry hijack of the handler used by WSReset.exe makes it launch cmd.exe, a known UAC bypass, followed by cleanup of the key."
+  },
+  {
+   "name": "Persistence/persist_firefox_comhijack_sysmon_11_13_7_1.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Firefox, started by a script run from a downloaded executable, spawned calc.exe, which points to code execution inside the browser from an exploit or injection."
+  },
+  {
+   "name": "win11-client@191",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity matches a quiet Python installation using the standard WiX Burn bootstrapper, alongside routine Edge WebView and Windows Update processes."
+  },
+  {
+   "name": "win11-client@1909",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are normal Windows background transfer, Defender content process and COM host launches."
+  },
+  {
+   "name": "Execution/exec_sysmon_lobin_regsvr32_sct.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "regsvr32 loads a remote scriptlet from Pastebin through scrobj.dll (Squiblydoo) and then spawns a command shell."
+  },
+  {
+   "name": "Other/maldoc_mshta_via_shellbrowserwind_rundll32.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An HTA in the Public folder uses rundll32 to run a DLL disguised as a .jpg, and a batch file there is launched with a command tied to a UAC bypass."
+  },
+  {
+   "name": "Execution/exec_sysmon_1_lolbin_pcalua.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "pcalua.exe is used from a command prompt to proxy-launch another program, a known living-off-the-land technique, although the calc.exe payload suggests it may be a test."
+  },
+  {
+   "name": "win11-client@1480",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine COM surrogate and shell server launches by svchost.exe from system directories."
+  },
+  {
+   "name": "Other/emotet/exec_emotet_sysmon_1.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "PowerShell launched a randomly named executable from an unusual Temp subfolder, which is typical of a malware downloader."
+  },
+  {
+   "name": "win11-client@1737",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This quiet deletion of the OneDrive updater's setup file matches normal OneDrive update cleanup."
+  },
+  {
+   "name": "Execution/sysmon_mshta_sharpshooter_stageless_meterpreter.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Internet Explorer ran an HTA script from its download cache through mshta.exe, a common web-based code execution technique."
+  },
+  {
+   "name": "Credential Access/ppl_bypass_ppldump_knowdll_hijack_sysmon_security.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A generically named tool was used to dump LSASS memory, which indicates credential theft."
+  },
+  {
+   "name": "Defense Evasion/DE_UAC_Disabled_Sysmon_12_13.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "The command forcibly disables User Account Control through the registry, which weakens system defences."
+  },
+  {
+   "name": "Privilege Escalation/PrivEsc_Imperson_NetSvc_to_Sys_Decoder_Sysmon_1_17_18.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool run as NETWORK SERVICE spawned a SYSTEM command shell followed by whoami, which indicates privilege escalation."
+  },
+  {
+   "name": "Credential Access/sysmon_13_keylogger_directx.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows Interactive Services Detection and activation client launches."
+  },
+  {
+   "name": "win11-client@206",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is consistent with a Python 3.10 MSI installation bootstrapping pip through ensurepip."
+  },
+  {
+   "name": "win11-client@1549",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the standard Windows time synchronization scheduled task started by the Task Scheduler service."
+  },
+  {
+   "name": "win11-client@1163",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is running .NET native image generation for an Office tools assembly."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_32.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool run with a numeric method argument launches eventvwr and an odd cmd command amid repeated elevation prompts, a pattern consistent with UAC bypass testing such as UACME."
+  },
+  {
+   "name": "Persistence/persistence_accessibility_features_osk_sysmon1.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Utilman launching the On-Screen Keyboard as SYSTEM is normal accessibility behaviour at the logon or secure desktop."
+  },
+  {
+   "name": "Persistence/wmighost_sysmon_20_21_1.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An executable named after the WMIGhost malware runs from the Desktop, followed by the WMI script consumer host, which suggests WMI event subscription persistence."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_22.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool run with a method number is followed by repeated consent.exe activity and crashes, then a SYSTEM command shell spawned by consent.exe, indicating a successful UAC bypass."
+  },
+  {
+   "name": "win11-client@1225",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is running routine .NET native image generation for Visual Studio Tools for Office components."
+  },
+  {
+   "name": "win11-client@1203",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The Windows Installer is running .NET native image generation for a Visual Studio Tools for Office assembly, which is routine setup activity."
+  },
+  {
+   "name": "win11-client@1175",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine ngen compilations of Office and Visual Studio Tools assemblies started by msiexec during installation."
+  },
+  {
+   "name": "Execution/exec_sysmon_1_11_lolbin_rundll32_shdocvw_openurl.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A script runs a program indirectly through rundll32 OpenURL on a .url file in Temp, a known proxy execution technique, even though the calc.exe target suggests a test."
+  },
+  {
+   "name": "win11-client@420",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The Dropbox updater is launching the Dropbox client on first run after installation or update."
+  },
+  {
+   "name": "Execution/exec_sysmon_1_11_lolbin_rundll32_openurl_FileProtocolHandler.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A script uses rundll32 URL handlers to proxy execution of cmd, calc and an HTA from ProgramData, which is LOLBin abuse, possibly as a test."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_38.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "tool.exe opens a crafted .msc file from Temp, after which mmc relaunches tool.exe and a command shell follows, consistent with a UAC bypass."
+  },
+  {
+   "name": "win11-client@622",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The Service Control Manager starting the Software Protection service from System32 is normal."
+  },
+  {
+   "name": "win11-client@573",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Ninite, a software installer and updater, is silently installing an MSI package, which is its expected behaviour."
+  },
+  {
+   "name": "win11-client@2088",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine VS Code, installer, Windows background task and BITS service starts."
+  },
+  {
+   "name": "Lateral Movement/LM_wmiexec_impacket_sysmon_whoami.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "WMI is spawning shells that redirect output to the local ADMIN$ share, the pattern of remote execution tools such as Impacket wmiexec, followed by account discovery."
+  },
+  {
+   "name": "Execution/sysmon_zipexec.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A script stores a password for a zip file, runs an executable from inside it and then deletes the credential, and endpoint protection raised a malicious behavior alert."
+  },
+  {
+   "name": "win11-client@261",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is consistent with Ninite silently installing Notepad++ and registering its shell extension."
+  },
+  {
+   "name": "Lateral Movement/LM_sysmon_3_12_13_1_SharpRDP.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "The user activity looks interactive and benign, but a SYSTEM command shell with an unknown parent cannot be explained from this log."
+  },
+  {
+   "name": "win11-client@1380",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is an installer compiling a .NET Office resource assembly with ngen."
+  },
+  {
+   "name": "win11-client@1039",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Office Click-to-Run is creating its own service monitor task from its installation folder."
+  },
+  {
+   "name": "win11-client@1290",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is an installer running standard .NET native image generation for a Visual Studio Tools assembly."
+  },
+  {
+   "name": "win11-client@924",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows services started by services.exe from System32 with normal arguments."
+  },
+  {
+   "name": "Execution/Sysmon_meterpreter_ReflectivePEInjection_to_notepad_.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Notepad starting rundll32 with no arguments is a typical sign of code injected into notepad spawning a sacrificial process."
+  },
+  {
+   "name": "Privilege Escalation/NTLM2SelfRelay-med0x2e-security_4624_4688.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Notepad created by the WMI provider host under Administrator points to process execution through WMI, possibly remote, though the payload itself is benign."
+  },
+  {
+   "name": "Privilege Escalation/UACME_59_Sysmon.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "An unidentified program opened Task Manager, and nothing shows whether that program is legitimate."
+  },
+  {
+   "name": "win11-client@1694",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is an ordinary COM surrogate launch by svchost.exe from System32, with no other suspicious activity."
+  },
+  {
+   "name": "win11-client@705",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The parent-child relationships match a normal Windows boot and logon sequence."
+  },
+  {
+   "name": "Credential Access/sysmon_10_1_memdump_comsvcs_minidump.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A memory-dump script and the comsvcs.dll MiniDump technique were used to dump process memory, a known credential-theft method."
+  },
+  {
+   "name": "Privilege Escalation/eop_appcontainer_il_broker_filewrite.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A child process invoked as just 'Program' suggests unquoted-path hijacking, where a planted Program.exe runs in place of the intended file."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_39.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unnamed tool run with a numeric argument launches Event Viewer and is followed by an elevation prompt process, which fits a UACMe-style UAC bypass."
+  },
+  {
+   "name": "win11-client@1944",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows services and task host processes started by their usual parents."
+  },
+  {
+   "name": "win11-client@390",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Dropbox is resetting its own firewall rule and registering its own shell and Office extensions, consistent with an install or update."
+  },
+  {
+   "name": "win11-client@794",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is routine Defender scanning, Windows service startup and .NET native image compilation during servicing."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_13_1_UACBypass_SDCLTBypass.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "PowerShell directly launching sdclt.exe with /kickoffelev is a well-known UAC bypass technique."
+  },
+  {
+   "name": "win11-client@180",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The Opera installer starts its browser assistant, which then launches Opera from its own install folder."
+  },
+  {
+   "name": "Defense Evasion/Sysmon 7  Update Session Orchestrator Dll Hijack.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An update scan is triggered, a SYSTEM rundll32 loads an unusual export, and a local netcat connection is followed by a SYSTEM shell, consistent with UsoDllLoader-style privilege escalation."
+  },
+  {
+   "name": "win11-client@1050",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Office Click-to-Run is creating its standard automatic update scheduled task from its own XML file."
+  },
+  {
+   "name": "win11-client@156",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows service hosts, a RuntimeBroker start and the Malicious Software Removal Tool launched by Windows Update."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_53.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "The Folder open handler was hijacked in the user's registry and sdclt.exe was then launched, leading to a command prompt, which is a known UAC bypass."
+  },
+  {
+   "name": "win11-client@1214",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is precompiling a Microsoft Office tools .NET assembly with ngen."
+  },
+  {
+   "name": "win11-client@1140",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is precompiling Microsoft VSTA contract libraries with ngen from their normal location."
+  },
+  {
+   "name": "Execution/exec_msxsl_xsl_sysmon_1_7.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "msxsl.exe is processing a .dat file in an Adobe AppData folder as both XML and stylesheet, a known way to run hidden script."
+  },
+  {
+   "name": "Execution/exec_sysmon_1_11_lolbin_rundll32_zipfldr_RouteTheCall.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "The script's arguments match the execution-technique syntax of the WinPwnage attack toolkit, here launching calc.exe as a likely test payload."
+  },
+  {
+   "name": "Execution/sysmon_lolbin_bohops_vshadow_exec.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "vshadow.exe is repeatedly used with -exec to create shadow copies and proxy the launch of other programs, which is a known living-off-the-land technique."
+  },
+  {
+   "name": "Defense Evasion/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unnamed tool targets lsass.exe and writes output to a .png file, consistent with a disguised credential memory dump."
+  },
+  {
+   "name": "win11-client@1833",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is a normal OneDrive setup and updater sequence from Program Files, with a Windows error-reporting process launched by the updater."
+  },
+  {
+   "name": "Credential Access/sysmon_10_11_outlfank_dumpert_and_andrewspecial_memdump.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An Administrator command prompt runs generically named tools and calls a 'Dump' export from a local DLL, which is consistent with credential or memory dumping tooling."
+  },
+  {
+   "name": "Execution/evasion_execution_imageload_wuauclt_lolbas.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "The Windows Update client spawning a command shell is abnormal and matches known abuse of wuauclt.exe to proxy code execution."
+  },
+  {
+   "name": "Persistence/sysmon_1_persist_bitsjob_SetNotifyCmdLine.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A scriptlet is loaded from a remote GitHub URL through scrobj.dll, a known signed-binary proxy execution and persistence technique."
+  },
+  {
+   "name": "win11-client@72",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity is consistent with a user running a Ninite bundle installer that installs Firefox and Chrome, alongside routine Windows update, driver and telemetry tasks."
+  },
+  {
+   "name": "win11-client@810",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Both are standard Windows services started by services.exe through svchost."
+  },
+  {
+   "name": "Lateral Movement/LM_typical_IIS_webshell_sysmon_1_10_traces.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "The IIS worker process spawned a shell to list user accounts, which indicates a web shell or remote code execution on the web server."
+  },
+  {
+   "name": "win11-client@745",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine scheduled-task host and service host launches from their expected parents."
+  },
+  {
+   "name": "Defense Evasion/sysmon_10_1_ppid_spoofing.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "A user opened a command prompt from Explorer and Windows started the standard Group Policy service."
+  },
+  {
+   "name": "AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A batch script runs many download, proxy-execution and port-forwarding techniques; the repository name suggests an EDR test, but authorization is not shown."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_uacbypass_CDSSync_schtask_hijack_byeintegrity5.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A scheduled-task host process spawning an interactive command prompt is highly abnormal and suggests task hijacking or privilege escalation, though the role of tool2.exe is unknown."
+  },
+  {
+   "name": "Lateral Movement/LM_wmi_PoisonHandler_Mr-Un1k0d3r_sysmon_1_13.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "WMI repeatedly launches programs through URL-handler proxy methods using ms-browser://, leading to cmd and Notepad, which is consistent with testing or abuse of remote execution."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_11_1_15_WScriptBypassUAC.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "PowerShell uses makecab and wusa to plant files in C:\\Windows, a known UAC bypass, then runs a VBScript hidden in an alternate data stream."
+  },
+  {
+   "name": "win11-client@1024",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are ordinary Windows components started by the service host during a user session."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_1_13_UACBypass_AppPath_Control.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "PowerShell starting sdclt.exe can trigger a known UAC bypass, but this single event shows no registry change or child process to confirm it."
+  },
+  {
+   "name": "win11-client@1392",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is running .NET native image generation for a Visual Studio Office component."
+  },
+  {
+   "name": "Lateral Movement/lm_remote_registry_sysmon_1_13_3.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is a standard service host starting the built-in RemoteRegistry service under LOCAL SERVICE, with no follow-on activity shown."
+  },
+  {
+   "name": "win11-client@1934",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the Edge updater sending its routine ping, with encoded XML request data, from its normal install path."
+  },
+  {
+   "name": "Lateral Movement/LM_WMI_4624_4688_TargetHost.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Calculator running under the machine account alongside the WMI provider host is abnormal and suggests a proof-of-execution payload, possibly launched through WMI, although the parent is not recorded."
+  },
+  {
+   "name": "win11-client@722",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are ordinary Windows services and the Upfc boot task started by services.exe."
+  },
+  {
+   "name": "Privilege Escalation/privesc_roguepotato_sysmon_17_18.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool launched netcat as SYSTEM to open a reverse command shell to a remote host."
+  },
+  {
+   "name": "win11-client@1106",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is running ngen to precompile Visual Studio Tools for Applications assemblies."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_34.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unknown tool triggered the SilentCleanup task, which then ran cmd.exe in place of the Windows directory path, consistent with a UAC bypass through environment variable hijacking."
+  },
+  {
+   "name": "win11-client@584",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are normal Windows Installer custom action host processes spawned by msiexec."
+  },
+  {
+   "name": "win11-client@757",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows service host processes started by services.exe from System32."
+  },
+  {
+   "name": "Command and Control/DE_sysmon-3-rdp-tun.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Plink opens a reverse SSH tunnel over port 80 that exposes local RDP (3389) to a remote host, a common technique for covert remote access."
+  },
+  {
+   "name": "win11-client@2070",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is normal Visual Studio Code startup with its usual child processes and a WSL distribution listing."
+  },
+  {
+   "name": "win11-client@596",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity is consistent with software installation of KeePass and paint.net, the latter through Ninite."
+  },
+  {
+   "name": "Credential Access/CA_keefarce_keepass_credump.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "A single unknown program run from cmd.exe with no path, arguments or follow-on activity does not show whether it is malicious."
+  },
+  {
+   "name": "win11-client@1241",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "A console host started for ngen.exe is routine .NET compilation behaviour."
+  },
+  {
+   "name": "win11-client@562",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are a normal Windows Update Medic service and an Edge WebView2 utility process."
+  },
+  {
+   "name": "win11-client@484",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "MsiExec registering the Bonjour network provider DLL is expected during a Bonjour installation."
+  },
+  {
+   "name": "win11-client@1725",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Windows shell COM activation, a Firefox content process and OneDrive background startup."
+  },
+  {
+   "name": "Execution/exec_sysmon_1_ftp.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A Python script matching the WinPwnage toolkit's syntax is used to proxy execution through ftp.exe, which then launches calc.exe as an apparent proof of concept."
+  },
+  {
+   "name": "win11-client@1892",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity is normal Windows host processes, the Widgets WebView2 component and a disk usage utility."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_1_7_11_migwiz.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A script packs a CRYPTBASE.dll from Temp into a cabinet and uses wusa.exe to extract it into a system directory, a known UAC bypass by DLL hijacking."
+  },
+  {
+   "name": "Persistence/persistence_SilentProcessExit_ImageHijack_sysmon_13_1.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Registry changes set up SilentProcessExit persistence so that closing notepad launches an executable from the Windows Temp folder, which then runs."
+  },
+  {
+   "name": "Defense Evasion/DSE_bypass_BYOV_TDL_dummydriver_sysmon_6_7_13.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unidentified tool is run against a .sys file, and nothing shows what the tool is or what it did."
+  },
+  {
+   "name": "Execution/exec_persist_rundll32_mshta_scheduledtask_sysmon_1_3_11.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "rundll32 script execution launches mshta to run remote content and creates an hourly scheduled task for persistence."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_1_7_elevate_uacbypass_sysprep.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "PowerShell checks group membership and then repeatedly launches sysprep.exe alongside elevation checks, a pattern consistent with attempting a sysprep UAC bypass."
+  },
+  {
+   "name": "Privilege Escalation/privesc_spoolsv_spl_file_write_sysmon11.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "WerTrigger.exe, a known privilege-escalation tool, plants a Report.wer in the Windows Error Reporting queue and triggers the reporting task."
+  },
+  {
+   "name": "win11-client@529",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is consistent with a Dropbox install or update adding its firewall rule, registering its add-ins and configuring its service."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_41.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool run with a numeric method argument is followed by a command shell spawned from dllhost.exe, matching a UACMe-style COM UAC bypass."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_uacme_58.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A UAC bypass tool leads to Clipup.exe running from a fake system32 folder in Temp, which then spawns a command shell."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_1_7_11_mcx2prov_uacbypass.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A Python script uses makecab and wusa to plant CRYPTBASE.dll in C:\\Windows\\ehome and then runs mcx2prov.exe, a DLL-hijack UAC bypass."
+  },
+  {
+   "name": "win11-client@218",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The helper call and _setup64.tmp child match the normal behaviour of an Inno Setup installer."
+  },
+  {
+   "name": "Lateral Movement/LM_sysmon_psexec_smb_meterpreter.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A service launches hidden PowerShell that decodes and runs a compressed in-memory payload as SYSTEM, typical of Metasploit-style remote service execution."
+  },
+  {
+   "name": "win11-client@298",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity is consistent with routine Google, Defender and Windows updates and Ninite installing or updating applications."
+  },
+  {
+   "name": "Execution/susp_explorer_exec_root_cmdline_@rimpq_@CyberRaiju.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "cmd.exe launches calc.exe through explorer.exe /root, a known proxy-execution trick that breaks the parent-child chain, although the calc payload suggests a test."
+  },
+  {
+   "name": "win11-client@141",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine WebView2 and Windows background processes, plus a crash handler consistent with an Opera installer or updater running from Temp."
+  },
+  {
+   "name": "AutomatedTestingTools/Malware/sideloading_uacbypass_rundll32_injection_c2.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A test.exe in a Public 'apt' folder launches a fake WINWORD.exe from AppData, which then spawns rundll32, explorer and itself, consistent with DLL side-loading and injection."
+  },
+  {
+   "name": "win11-client@1262",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An MSI installation is precompiling Microsoft Office VSTA assemblies with ngen.exe, which is normal."
+  },
+  {
+   "name": "win11-client@1628",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Microsoft Defender is ending WMI provider processes that have its own management DLL loaded, as happens during Defender updates."
+  },
+  {
+   "name": "win11-client@1504",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the standard csrss.exe startup by smss.exe with default subsystem parameters."
+  },
+  {
+   "name": "win11-client@1798",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "services.exe starting the System Guard Runtime Monitor Broker from System32 is normal."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_23.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "'tool.exe 23' drives pkgmgr and DISM with an unattend file in Temp, matching UACMe method 23 for UAC bypass."
+  },
+  {
+   "name": "Persistence/sysmon_20_21_1_CommandLineEventConsumer.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A script run with an elevate option creates a WMI event subscription that launches cmd.exe, a SYSTEM cmd.exe then starts under WmiPrvSE, and the subscription objects are deleted."
+  },
+  {
+   "name": "win11-client@1300",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer runs .NET ngen to precompile a Microsoft Office assembly, which is routine."
+  },
+  {
+   "name": "win11-client@546",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity matches a normal Dropbox update and relaunch, with its usual crash-handler and monitor processes."
+  },
+  {
+   "name": "Privilege Escalation/privesc_seimpersonate_tosys_spoolsv_sysmon_17_18.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A user-run unnamed tool, using syntax typical of token-impersonation exploits such as PrintSpoofer, spawns PowerShell as SYSTEM."
+  },
+  {
+   "name": "Lateral Movement/ImpersonateUser-via local Pass The Hash Sysmon and Security.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "A PowerShell child in server mode (as used by background jobs), a shell launch and standard service hosts show no malicious action."
+  },
+  {
+   "name": "win11-client@1846",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Edge update, Windows Update and Defender definition update processes."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_privesc_from_admin_to_system_handle_inheritance.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A Python script is explicitly told to elevate and launch cmd.exe, which points to a privilege escalation attempt, though its success is not shown."
+  },
+  {
+   "name": "win11-client@1251",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer runs .NET ngen to precompile a Microsoft VSTA add-in library."
+  },
+  {
+   "name": "win11-client@632",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Windows COM hosts, search, Volume Shadow Copy service and a silent install launched by the Ninite updater."
+  },
+  {
+   "name": "Credential Access/sysmon_rdrleakdiag_lsass_dump.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "rdrleakdiag was used from cmd to take a full memory dump of a process, and the lsass-spawned lsass snapshot indicates the target was LSASS, which points to credential theft."
+  },
+  {
+   "name": "win11-client@1466",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are ordinary COM surrogate, background task and runtime broker launches by svchost."
+  },
+  {
+   "name": "AutomatedTestingTools/Malware/rundll32_hollowing_wermgr_masquerading.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "rundll32 starting wermgr.exe with no arguments is a known process-injection pattern used by malware such as Qakbot and TrickBot, though this rests on a single event."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_30.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unknown tool launched wusa.exe amid elevation prompts, followed by a crash handler and a SYSTEM command shell spawned by WerFault, consistent with privilege escalation."
+  },
+  {
+   "name": "win11-client@370",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is consistent with the Ninite installer relaunching itself from its temporary folder to run setup."
+  },
+  {
+   "name": "win11-client@239",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the normal .NET native image generation worker started by ngen."
+  },
+  {
+   "name": "Privilege Escalation/privesc_spoolfool_mahdihtm_sysmon_1_11_7_13.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "A downloaded-looking tool was run from PowerShell to use a DLL in ProgramData, which is suspicious, but the log does not show what the tool or DLL does."
+  },
+  {
+   "name": "Lateral Movement/powercat_revShell_sysmon_1_3.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "Listing network connections, opening cmd and running whoami could be an administrator's checks or an attacker's discovery, and nothing here shows which."
+  },
+  {
+   "name": "Execution/exec_driveby_cve-2018-15982_sysmon_1_10.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Internet Explorer directly starting a command shell is a typical sign of browser exploitation or malicious web content, though this single event gives no further context."
+  },
+  {
+   "name": "win11-client@856",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are normal Windows Start menu, runtime broker and service host launches from their expected parents and paths."
+  },
+  {
+   "name": "Execution/sysmon_lolbas_rundll32_zipfldr_routethecall_shell.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "zipfldr.dll RouteTheCall can be abused to proxy execution, but here it only opens a shell object from Explorer, with no payload or follow-on activity shown."
+  },
+  {
+   "name": "win11-client@380",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the standard WMI provider host launch by the service host."
+  },
+  {
+   "name": "win11-client@37",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are a routine Windows service start and a scheduled task host launch."
+  },
+  {
+   "name": "win11-client@1060",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This matches Office Click-to-Run integration recreating its own feature update scheduled tasks."
+  },
+  {
+   "name": "Defense Evasion/Sysmon 7 dllhijack_cdpsshims_CDPSvc.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A user restarts CDPSvc, after which a SYSTEM command shell runs whoami and netcat connects to a local port, consistent with privilege escalation through service hijacking."
+  },
+  {
+   "name": "win11-client@783",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The print spooler silently registering the Windows PrintConfig.dll driver and a COM-launched WMI provider host are consistent with routine printer and system activity."
+  },
+  {
+   "name": "Persistence/sysmon_1_smss_child_proc_bootexecute_setupexecute.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A SYSTEM command shell started by smss.exe is highly unusual and should be investigated, but this single line shows no command or follow-on activity to confirm an attack."
+  },
+  {
+   "name": "AutomatedTestingTools/Malware/rundll32_cmd_schtask.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A temporary installer loads a DLL through rundll32, which then creates a scheduled task from a temp XML file and repeatedly runs a DLL from ProgramData."
+  },
+  {
+   "name": "Privilege Escalation/privesc_sysmon_cve_20201030_spooler.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "An unfamiliar acct.exe taking a DLL as its argument is suspicious, but its path, origin and behaviour are not shown."
+  },
+  {
+   "name": "win11-client@648",
+   "attack": false,
+   "rules": true,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Stopping the TeamViewer service could be an upgrade, uninstall or admin action, or deliberate tampering, and the originating process is not shown."
+  },
+  {
+   "name": "win11-client@2014",
+   "attack": false,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "The line only shows a console host attached to wevtutil.exe, without the wevtutil arguments that would reveal whether logs were cleared."
+  },
+  {
+   "name": "win11-client@1494",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is a standard Windows scheduled task host invocation for device registration."
+  },
+  {
+   "name": "win11-client@407",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Dropbox services start normally and Dropbox uses PowerShell to remove its own preinstalled OEM app package."
+  },
+  {
+   "name": "Privilege Escalation/CVE-2020-0796_SMBV3Ghost_LocalPrivEsc_Sysmon_3_1_10.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A bare command shell running as SYSTEM directly under winlogon.exe is typical of a logon-screen backdoor, such as hijacked accessibility tools, or of injection into winlogon."
+  },
+  {
+   "name": "Execution/Sysmon_Exec_CompiledHTML.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A CHM file posing as a fax record launches cmd, which copies rundll32 under a new name and runs script that fetches content from Pastebin."
+  },
+  {
+   "name": "Execution/Exec_sysmon_meterpreter_reversetcp_msipackage.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A temporary executable run by the Windows Installer opens a bare command shell, which is consistent with a malicious MSI payload rather than a normal install action."
+  },
+  {
+   "name": "Lateral Movement/LM_sysmon_1_12_13_3_tsclient_SharpRdp.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unknown executable named a.exe was run from a drive redirected from a remote desktop client, a common way to bring in attacker tools."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_13_1_compmgmtlauncherUACBypass.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A script with UAC-bypass arguments targets cmd.exe, and a command shell then appears under CompMgmtstart.exe, indicating privilege elevation."
+  },
+  {
+   "name": "win11-client@1670",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Defender is re-registering its own event manifests from its platform folder, as happens during a platform update, alongside routine service starts."
+  },
+  {
+   "name": "Defense Evasion/DE_EventLog_Service_Crashed.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are ordinary Windows error reporting and logon screen processes with standard parents and arguments."
+  },
+  {
+   "name": "win11-client@229",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is a normal .NET native image compilation worker started by ngen.exe from the framework directory."
+  },
+  {
+   "name": "win11-client@1404",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer (msiexec) is running ngen to precompile French Visual Studio Tools for Office assemblies, which is normal setup activity."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_13_1_meterpreter_getsystem_NamedPipeImpersonation.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A service running as SYSTEM echoes a random string into a named pipe, the known pattern of named-pipe privilege escalation (getsystem) in Metasploit or Cobalt Strike."
+  },
+  {
+   "name": "win11-client@61",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "A console host for sc.exe and a standard Windows service host start show no malicious action."
+  },
+  {
+   "name": "win11-client@287",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows broker and background task processes started by svchost."
+  },
+  {
+   "name": "Lateral Movement/lm_sysmon_18_remshell_over_namedpipe.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "PowerShell starting a child PowerShell and running whoami /all could be attacker discovery or an administrator's script, and the logs do not show which."
+  },
+  {
+   "name": "Execution/execution_evasion_visual_studio_prebuild_event.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A build step run by MSBuild uses PowerShell to launch Notepad, which serves no build purpose and matches a proof-of-concept for code execution through a malicious project file, though a developer's own test is possible."
+  },
+  {
+   "name": "win11-client@1822",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Windows compatibility telemetry and Microsoft Edge update registration processes."
+  },
+  {
+   "name": "Defense Evasion/sideloading_wwlib_sysmon_7_1_11.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unrecognized program, CV.exe, launches calc.exe, a common stand-in payload in exploit or code-execution tests, though the logs do not show what CV.exe is."
+  },
+  {
+   "name": "Credential Access/babyshark_mimikatz_powershell.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This looks like an administrator or lab user updating the Sysmon configuration, checking their identity and opening Event Viewer, with no follow-on malicious action."
+  },
+  {
+   "name": "win11-client@1788",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the standard Google Update crash handler running from its normal install path."
+  },
+  {
+   "name": "win11-client@891",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are normal Google Drive helper processes spawned by Google Drive from Program Files."
+  },
+  {
+   "name": "win11-client@1704",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "A routine COM surrogate launch and a scheduled Microsoft Edge update check."
+  },
+  {
+   "name": "win11-client@335",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The Temp executable's arguments match a per-user OneDrive setup or update, and the other processes are standard Windows components."
+  },
+  {
+   "name": "win11-client@913",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are an ordinary Edge WebView2 renderer and the Windows shell experience host."
+  },
+  {
+   "name": "Persistence/persistence_sysmon_11_13_1_shime_appfix.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "Utilman was abused to run a rogue osk.exe from the C: root as SYSTEM, which ran whoami, alongside a service-launched script and custom shim database installs."
+  },
+  {
+   "name": "win11-client@834",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Userinit starting Explorer is the normal Windows logon sequence."
+  },
+  {
+   "name": "win11-client@494",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Windows Installer helper processes and the Apple Mobile Device service starting from its standard location are consistent with a software install."
+  },
+  {
+   "name": "win11-client@735",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is a standard Windows service host for the System Event Notification Service, started by services.exe."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_64.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "ieinstal.exe launched a consent.exe lookalike from a Temp folder, which then opened a command shell, a pattern consistent with a UAC bypass."
+  },
+  {
+   "name": "win11-client@169",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "A user opened Event Viewer, and the Opera installer started its normal crash handler."
+  },
+  {
+   "name": "win11-client@770",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are services for TeamViewer, Windows, Sysmon and Zoom starting from expected paths under services.exe."
+  },
+  {
+   "name": "Execution/susp_explorer_exec.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Explorer opening a shell folder and a COM-launched Explorer factory process are ordinary shell behaviour, with no follow-on activity shown."
+  },
+  {
+   "name": "win11-client@1088",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity matches routine installer work, .NET native image generation and Windows compatibility telemetry."
+  },
+  {
+   "name": "win11-client@507",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer helper ran and msiexec started iTunesHelper from its normal folder, as expected during an iTunes install."
+  },
+  {
+   "name": "win11-client@11",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are normal Windows service, COM host and search indexer processes, plus a user opening a text file in Notepad, and a file name mentioning PowerShell is not execution."
+  },
+  {
+   "name": "Execution/exec_sysmon_1_7_jscript9_defense_evasion.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An unusually named binary behaves like a renamed Windows Script Host, forcing the JScript9 engine by CLSID to run a script, a known technique for evading AMSI and other detection."
+  },
+  {
+   "name": "UACME_59_Sysmon.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "Task Manager is a legitimate binary, but the log gives no path, command line or other context to identify the parent tool_64.exe."
+  },
+  {
+   "name": "win11-client@2024",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Office Click-to-Run is registering a Word event manifest with wevtutil, which is normal installation or update behaviour."
+  },
+  {
+   "name": "win11-client@2058",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are a standard VS Code renderer process and a Windows component started as a COM server."
+  },
+  {
+   "name": "win11-client@869",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Windows synchronisation tasks launched by the service host."
+  },
+  {
+   "name": "win11-client@1436",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An MSI installer is precompiling Microsoft Office and Visual Studio Tools .NET assemblies with ngen."
+  },
+  {
+   "name": "win11-client@658",
+   "attack": false,
+   "rules": true,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "The Ninite updater stopping the TeamViewer service is consistent with it updating that application."
+  },
+  {
+   "name": "win11-client@880",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An Opera browser helper starting a program from the Opera install folder is consistent with normal browser behaviour."
+  },
+  {
+   "name": "AutomatedTestingTools/PanacheSysmon_vs_AtomicRedTeam01.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "PowerShell drives a series of attack techniques, including credential prompting, backup and recovery destruction and persistence, and the names suggest an Atomic Red Team test, which still warrants confirming it was authorised."
+  },
+  {
+   "name": "win11-client@1648",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Sysmon launching itself with -z and an RPC endpoint name matches its own clipboard capture helper, with its console host."
+  },
+  {
+   "name": "Privilege Escalation/privesc_rotten_potato_from_webshell_metasploit_sysmon_1_8_3.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "An IIS worker process starting Notepad, followed by Notepad spawning a SYSTEM copy of itself, points to code injection through a web server and privilege escalation."
+  },
+  {
+   "name": "Privilege Escalation/sysmon_1_7_11_sysprep_uacbypass.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A script performs a UAC bypass by packing a fake CRYPTBASE.dll and using wusa to extract it into the sysprep folder."
+  },
+  {
+   "name": "Privilege Escalation/EfsPotato_sysmon_17_18_privesc_seimpersonate_to_system.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A tool in c:\\temp run as NETWORK SERVICE then launches whoami as SYSTEM, indicating privilege escalation."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_43.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A generic tool run with a numeric method argument is followed by consent prompts and a command shell spawned from dllhost, consistent with a COM-based UAC bypass."
+  },
+  {
+   "name": "Lateral Movement/LM_impacket_docmexec_mmc_sysmon_01.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "MMC started via COM runs commands with output redirected to the ADMIN$ share, the pattern of DCOM remote execution such as Impacket dcomexec."
+  },
+  {
+   "name": "win11-client@518",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are an Edge WebView crash handler for the Windows widgets component and a standard Windows background task host."
+  },
+  {
+   "name": "win11-client@430",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The activity is consistent with a user logon, Google and Chrome components, Windows services and Dropbox running a routine version check."
+  },
+  {
+   "name": "win11-client@25",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows service hosts and a WMI provider started by their expected parents."
+  },
+  {
+   "name": "Execution/sysmon_vbs_sharpshooter_stageless_meterpreter.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A downloaded HTML file opened in Internet Explorer led the browser to run a VBScript from its cache through WScript, which indicates malicious script execution."
+  },
+  {
+   "name": "win11-client@1863",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The events show Opera auto-update, a user opening a downloaded PDF in Foxit with its updater, and Firefox telemetry."
+  },
+  {
+   "name": "Privilege Escalation/Sysmon_UACME_37_FileCreate.evtx",
+   "attack": true,
+   "rules": true,
+   "verdict": "attack",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "now",
+   "reason": "A generically named tool run with a numeric argument silently launched wusa.exe on a package in Temp, followed by elevation prompts, a pattern consistent with a UAC bypass tool such as UACMe."
+  },
+  {
+   "name": "win11-client@1880",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Windows components started by svchost."
+  },
+  {
+   "name": "win11-client@249",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This looks like a normal installation of the Everything search tool with standard installer options and service setup, although the parent name target.exe is uninformative."
+  },
+  {
+   "name": "win11-client@358",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Ninite is running installers silently from temporary folders, which matches its normal behaviour of installing apps such as Spotify and VS Code."
+  },
+  {
+   "name": "Defense Evasion/DE_ProcessHerpaderping_Sysmon_11_10_1_7.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "An unfamiliar program launched by relative path from a copy tool is unusual, but a single line does not show what either file is or does."
+  },
+  {
+   "name": "win11-client@0",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are a Sysmon service start and a standard WMI callback process, each with its expected parent and path."
+  },
+  {
+   "name": "win11-client@1638",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is the Dropbox updater in its usual install folder, started by the service host as a scheduled task would be."
+  },
+  {
+   "name": "win11-client@48",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Windows activation, error reporting, update and compatibility inventory processes."
+  },
+  {
+   "name": "win11-client@947",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "This is a standard Windows Error Reporting upload started by the service host."
+  },
+  {
+   "name": "win11-client@1422",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "An installer is precompiling French-language Office .NET assemblies with ngen, which is normal during installation or updates."
+  },
+  {
+   "name": "win11-client@1453",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are normal Windows search indexing, Edge WebView and compatibility telemetry processes with expected parents."
+  },
+  {
+   "name": "win11-client@903",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "RuntimeBroker started by svchost with -Embedding from System32 is normal Windows behaviour."
+  },
+  {
+   "name": "win11-client@844",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are standard Windows service hosts started by services.exe and a normal runonce launch from Explorer at logon."
+  },
+  {
+   "name": "win11-client@1970",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "Office Click-to-Run is creating and enabling its own service monitor task from its standard Microsoft folder."
+  },
+  {
+   "name": "Lateral Movement/LM_ScheduledTask_ATSVC_target_host.evtx",
+   "attack": true,
+   "rules": false,
+   "verdict": "cannot_tell",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "check",
+   "reason": "Process listing under the machine account could be management tooling or attacker discovery, and there are no parents or arguments to decide which."
+  },
+  {
+   "name": "win11-client@460",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "The pattern fits a Foxit PDF Reader installer registering its own components and then opening the reader."
+  },
+  {
+   "name": "win11-client@1956",
+   "attack": false,
+   "rules": false,
+   "verdict": "harmless",
+   "quoteIsReal": true,
+   "badQuotes": 0,
+   "route": "low",
+   "reason": "These are routine Windows components, plus Google Drive's crash handler starting from its install folder inside the Open With dialog."
+  }
+ ]
+}

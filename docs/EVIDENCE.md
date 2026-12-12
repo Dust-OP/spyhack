@@ -1,6 +1,48 @@
 # How we tested it
 
-Tested on 12 December 2026. The results are also on the Test results page of the app.
+Tested on 12 December 2026. The results are also in the app, on the "How AI helps" and "Test results" pages.
+
+## Our answer to the main track
+
+**AI can raise the alarm, but never switch it off. When it is unsure, a person checks.**
+
+| Design, on 294 new cases | Attacks that reach a person | Normal cases that do |
+|---|---|---|
+| Rules only | 66 of 147 (45%) | 3 of 147 |
+| AI alone | 113 of 147 (77%) | 0 of 147 |
+| Rules and AI, unsure answers ignored | 117 of 147 (80%) | 3 of 147 |
+| **Our design: an unsure AI means a person checks** | **136 of 147 (93%)** | **5 of 147 (3%)** |
+
+### Why there are two tests
+
+1. In the first test (below), the AI said "cannot tell" 26 times. Every one of those was an attack. Sending them to a person raised the total from 65 to 90 of 107.
+2. We noticed this after seeing the results, so it could have been luck.
+3. We wrote the rule and the test method into Git, in commit `2169520`, before asking the AI about any new case.
+4. We then ran it once, on attacks from another author and on a computer we had not used. The table above is that run.
+
+### The second test
+
+- **Attacks:** every file in [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) that records a program start. That is 147 files, and none were left out.
+- **Normal activity:** 147 pieces of the Windows 11 log in [Nextron's EVTX baseline](https://github.com/NextronSystems/evtx-baseline), cut to the same sizes, with no overlap.
+- **The rest is the same:** the AI model, the prompt and the hidden names. We hid more tool names, because these files use other tools.
+- **The rule is the app's own code:** `routeCase()` in `src/lib/route.ts`.
+- All 294 answers are in [evidence-second.json](evidence-second.json). The run cost $1.33.
+
+The true rate for our design is likely between 87% and 96% for attacks, and between 2% and 8% for normal cases (95% intervals).
+
+### Its limits
+
+- **Half of these cases are attacks.** In a real company attacks are rare, so most cases sent to a person would be normal work.
+- **The normal cases come from one computer over about one day.** They come from its Sysmon log only. That file is damaged at its very end, so reading stopped there, before the Security log.
+- **11 attacks were missed.** The AI called them harmless and no rule fired. They stay open at low priority.
+- **The rules found no attack that the AI called harmless.** We keep them because they give the same answer every time and work without an AI.
+- We did not test whether analysts decide better with it.
+
+### What the research says
+
+We read the results of about 20 papers. Eight are listed on the "How AI helps" page with what we took from each. They agree that a wrong "all clear" is the main danger. We found no paper that tests our exact rule.
+
+# The first test
 
 ## Result
 
@@ -60,6 +102,20 @@ We did not count cleared logs as a catch. In 23 of the 27 recordings with a clea
 - We did not measure whether real analysts work faster or decide better with the app.
 
 ## Run it again
+
+The second test:
+
+```bash
+mkdir -p .evidence/second && cd .evidence/second
+echo 4ceed2f4706daf601c212a8f91c113dd85349a2c > sha.txt
+curl -L -o samples.tgz https://codeload.github.com/sbousseaden/EVTX-ATTACK-SAMPLES/tar.gz/$(cat sha.txt)
+curl -LO https://github.com/NextronSystems/evtx-baseline/releases/download/v0.8.5/win11-client.tgz
+python3 -I ../../scripts/evidence/attack-samples-to-json.py samples.tgz attacks.jsonl   # needs: pip install evtx
+python3 -I ../../scripts/evidence/evtx-to-json.py win11-client.tgz normal.jsonl         # ends with an error at a damaged record, which is expected
+cd ../.. && node scripts/evidence/second.mjs --ask-ai
+```
+
+The first test:
 
 The attack recordings download by themselves. The normal logs need one extra step:
 

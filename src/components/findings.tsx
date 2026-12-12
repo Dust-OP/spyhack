@@ -4,10 +4,18 @@ import { useState } from "react";
 import type { Report } from "@/lib/case";
 import type { Incident, LogEvent } from "@/lib/detect";
 import { checkFindings, promptFor, type Finding } from "@/lib/findings";
+import { ROUTE, withAi } from "@/lib/route";
 import { button, field, Panel, primary } from "./ui";
 
 const VERDICT = { attack: "The log shows an attack", harmless: "The log looks harmless", cannot_tell: "The log does not settle it" };
 const same = (a: Finding, b: Finding) => JSON.stringify({ ...a, id: "" }) === JSON.stringify({ ...b, id: "" });
+
+/** Where the case goes if this reading is approved. An unsure AI counts as a reason to ask a person. */
+function nextStep(incident: Incident, f: Finding): string {
+  const to = withAi(incident, [f]).handling;
+  if (to !== incident.handling) return `${f.kind === "log" && f.verdict === "cannot_tell" ? "The AI is unsure, so a person should look. " : ""}Approving this moves the case from “${incident.handling}” to “${to}”.`;
+  return incident.handling === ROUTE.now ? "A person is already needed here." : `The case stays in “${incident.handling}”. The AI can move a case up, but never down.`;
+}
 
 type Props = { incident: Incident; reports: Report[]; events: LogEvent[]; claims: string[]; approved: Finding[]; onApprove: (f: Finding) => void };
 
@@ -54,6 +62,7 @@ export function Findings({ incident, reports, events, claims, approved, onApprov
                   {(f.kind === "claim" ? [{ line: 0, quote: f.quote }] : f.evidence).map((e, i) => (
                     <blockquote key={i} className={`mt-1 border-l-2 pl-3 ${rejected ? "border-critical" : "border-accent"}`}>{e.line > 0 && `Line ${e.line}: `}“{e.quote}”</blockquote>
                   ))}
+                  {!rejected && f.kind === "log" && <p className="mt-1">{nextStep(incident, f)}</p>}
                   {warning && <p className="mt-1 text-warning">{warning}</p>}
                   {rejected ? (
                     <p className="mt-2 text-critical">Rejected. {rejected}</p>

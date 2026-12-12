@@ -37,9 +37,17 @@ Its results come from the same code as the app. The AI's answers are saved in `s
 3. Back on **Answer**, turn off "Check reports before acting on them". The app now says an outsider broke in, and offers to block the backups. One false report changed the conclusion.
 4. Turn the check back on. Open the most urgent incident, then **Evidence**, "What happened", and find "Try to fool it". Add a fake approval to the log: the priority stays at 100. Remove the login logs: confidence drops and the app says what it can no longer tell. On **Answer**, "How did they get in?" is open again.
 
+## Our answer to the main track
+
+**AI can raise the alarm, but never switch it off. When it is unsure, a person checks.**
+
+Open **How AI helps** in the side menu to watch 294 real log samples being sorted, step by step. On those samples, attacks that reached a person rose from 66 of 147 with rules only to 136. Normal cases sent to a person rose from 3 of 147 to 5. We fixed the rule in Git before running that test.
+
+To use it on a log, open **Incidents** and go to "What the rules passed over".
+
 ## Does it work?
 
-On 107 recorded attacks that our team did not make, with tool names hidden, our rules found 43. With an AI model reading the same logs, the total rose to 65. Neither raised a false alarm on 61 normal samples. The AI test ran outside the app. See [docs/EVIDENCE.md](docs/EVIDENCE.md) for the method and limits.
+On 107 recorded attacks that our team did not make, with tool names hidden, our rules found 43. With an AI model reading the same logs, the total rose to 65. Neither raised a false alarm on 61 normal samples. The AI test ran outside the app. That was our first test, and the second is described above. See [docs/EVIDENCE.md](docs/EVIDENCE.md) for the method and limits of both.
 
 ## How it works
 
@@ -55,6 +63,7 @@ On 107 recorded attacks that our team did not make, with tool names hidden, our 
 
 - **Log in:** an emailed code, Google once its key is added, or straight into the demo without an account. See [docs/LOGIN.md](docs/LOGIN.md).
 - **Overview:** what needs a person, what is on hold, and every incident by priority.
+- **How AI helps:** our answer to the main track, with an animation, four designs compared, and the research behind it.
 - **Worked example:** one finished case, from the first question to the response.
 - **Incidents:** the answer, the evidence and the report for one incident.
 - **Reports:** everything we have been told, with a grade for each source.

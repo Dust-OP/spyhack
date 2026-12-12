@@ -86,3 +86,8 @@ main button.bg-accent {background:var(--lav);font-weight:650}
 }
 @keyframes binary-fall {from {translate:0 -100%} to {translate:0 100cqh}}
 @keyframes binary-sway {from {transform:translateX(-5px)} to {transform:translateX(5px)}}
+.triage .dot {position:absolute;left:0;top:0;border-radius:50%;background:var(--lav);cursor:pointer;box-sizing:border-box}
+.triage .dot.attack {background:var(--critical)}
+.triage .dot.normal {background:transparent;border:2px solid var(--accent)}
+.triage .dot.picked {outline:2px solid var(--foreground);outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){.triage .dot {transition:transform .9s cubic-bezier(.4,0,.2,1),background-color .5s,border-color .5s}}
