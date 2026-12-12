@@ -8,8 +8,8 @@ Collected on 12 December 2026: 241 entries. Every project and file was confirmed
 
 | Stage | Entries | Approach we chose | Main reference | Status |
 |---|---|---|---|---|
-| 1. Planning | 27 | Ready-made plan per incident type. Code works out what is still missing. | `Forkei/worldgraph` | To build |
-| 2. Collection | 25 | Paste many reports or drop files in the browser. Links later. | `assafkip/theia` | To build |
+| 1. Planning | 27 | Ready-made plan per incident type. Code works out what is still missing. | `Forkei/worldgraph` | Built, without AI |
+| 2. Collection | 25 | Paste many reports or drop files in the browser. Links later. | `assafkip/theia` | Paste and text files built. Links, PDF and email to do. |
 | 3. Processing | 24 | Patterns and name lists first. AI may add more, but must quote the report. | `assafkip/theia`, `robert-mcdermott/ai-knowledge-graph` | Patterns only |
 | 4. Verification | 48 | Read what a denial covers, link copies, and ask for two sources or one strong one. | `jenojp/negspacy`, `temirlanzzz/tracer` | Built, without AI |
 | 5. Analysis | 25 | Compare rival explanations by the evidence against each. | `danielneustadter/ach-workbench` | Graph only |
