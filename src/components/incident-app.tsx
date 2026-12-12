@@ -4,10 +4,12 @@ import { useState } from "react";
 import { FAKE_EXCUSE, sampleAttackLines, sampleLog } from "@/lib/case";
 import { analyse, reportsAbout, scoreDetection, SEVERITY, type Incident } from "@/lib/detect";
 import { DATA_DATES } from "@/lib/open-data";
+import { answerFor, defaultQuestion, planFor } from "@/lib/plan";
 import { useReports } from "@/lib/use-reports";
 import type { Corrections } from "@/lib/verify";
 import { CaseReport } from "./case-report";
 import { ClaimStep } from "./claim-step";
+import { PlanStep } from "./plan-step";
 import { ReportsStep } from "./reports-step";
 import { button, field, link, Panel, primary, VerdictTag } from "./ui";
 
@@ -19,13 +21,14 @@ const HANDLING_COLOUR: Record<Incident["handling"], string> = {
   "Keep on record": "text-muted",
 };
 type Decision = "approved" | "rejected";
-const STEPS = ["What happened", "What reports say", "Is it true?", "Response"];
+const STEPS = ["Plan", "What happened", "What reports say", "Is it true?", "Response"];
 
 export function IncidentApp() {
   const { reports } = useReports();
   const [log, setLog] = useState(sampleLog);
   const [excuse, setExcuse] = useState(false);
   const [noLogins, setNoLogins] = useState(false);
+  const [plans, setPlans] = useState<Record<string, { question?: string; extra: string[] }>>({});
   const [checkReports, setCheckReports] = useState(true);
   const [selectedKey, setSelectedKey] = useState("");
   const [step, setStep] = useState(0);
@@ -41,27 +44,33 @@ export function IncidentApp() {
   const keyOf = (i: Incident) => `${i.alerts[0].title}|${i.events[0].raw}`;
   const incident = incidents.find((i) => keyOf(i) === selectedKey) ?? incidents[0];
   const before = tampered === log ? undefined : analyse(log, reports, checkReports, corrections).incidents[0];
+  const planKey = incident ? incident.title : "";
+  const plan = plans[planKey] ?? { extra: [] };
+  const setPlan = (change: Partial<typeof plan>) => setPlans({ ...plans, [planKey]: { ...plan, ...change } });
+  const needs = incident ? planFor(incident, reports, plan.extra, corrections) : [];
   const score = tampered === sampleLog ? scoreDetection(incidents, sampleAttackLines) : null;
   const urgent = incidents.filter((i) => i.handling !== "Keep on record").length;
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded border border-border bg-panel px-4 py-3">
-        <p>
-          {events.length} log lines, {alerts.length} alerts, {incidents.length} incidents,{" "}
-          <strong className="text-warning">{urgent} to look at</strong>
-        </p>
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
+      <div className="signals">
+        <dl>
+          <div><dt>Log lines</dt><dd>{events.length}</dd></div>
+          <div><dt>Alerts</dt><dd>{alerts.length}</dd></div>
+          <div><dt>Incidents</dt><dd>{incidents.length}</dd></div>
+          <div><dt>Need review</dt><dd>{urgent}</dd></div>
+        </dl>
+        <label className="review-toggle">
           <input type="checkbox" className="accent-accent" checked={checkReports} onChange={() => setCheckReports(!checkReports)} />
-          Check reports before acting on them
+          <span>Check reports before acting on them{!checkReports && <strong className="block text-warning">Off · Unverified reports may affect responses</strong>}</span>
         </label>
       </div>
 
       {!incident ? (
         <Panel title="No incidents"><p className="text-muted">The rules found nothing suspicious in this log.</p></Panel>
       ) : (
-        <div className="grid gap-5 items-start lg:grid-cols-[280px_1fr]">
-          <Panel title="Incidents, most urgent first">
+        <div className="review-grid grid gap-5 items-start lg:grid-cols-[300px_minmax(0,1fr)]">
+          <Panel title="Incidents by priority">
             <ul className="space-y-2">
               {incidents.map((i) => (
                 <li key={keyOf(i)}>
@@ -70,6 +79,10 @@ export function IncidentApp() {
                     onClick={() => {
                       setSelectedKey(keyOf(i));
                       setStep(0);
+                      // Move past the stacked incident list on a small screen.
+                      if (window.matchMedia("(max-width: 1023px)").matches) {
+                        document.getElementById("active-case")?.focus();
+                      }
                     }}
                     className={`w-full cursor-pointer rounded border p-3 text-left focus-visible:outline-2 focus-visible:outline-accent ${i === incident ? "border-accent" : "border-border hover:border-muted"}`}
                   >
@@ -83,9 +96,9 @@ export function IncidentApp() {
           </Panel>
 
           <div className="min-w-0 space-y-5">
-            <h2 className="text-xl font-medium">{incident.id}: {incident.title}</h2>
-            <nav aria-label="Steps for this incident">
-              <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <h2 id="active-case" tabIndex={-1} className="case-title"><span>{incident.id}</span>{incident.title}</h2>
+            <nav className="stages" aria-label="Steps for this incident">
+              <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {STEPS.map((name, n) => (
                   <li key={name}>
                     <button
@@ -93,7 +106,7 @@ export function IncidentApp() {
                       onClick={() => setStep(n)}
                       className={`w-full cursor-pointer rounded border px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-accent ${n === step ? "border-accent bg-panel" : "border-border text-muted hover:border-muted"}`}
                     >
-                      {n + 1}. {name}
+                      <span>0{n + 1}</span> {name}
                     </button>
                   </li>
                 ))}
@@ -101,11 +114,23 @@ export function IncidentApp() {
             </nav>
 
             {step === 0 && (
+              <PlanStep
+                key={keyOf(incident)}
+                question={plan.question ?? defaultQuestion(incident)}
+                onQuestion={(question) => setPlan({ question })}
+                answer={answerFor(incident, needs)}
+                needs={needs}
+                onAdd={(claim) => setPlan({ extra: [...new Set([...plan.extra, claim])] })}
+                onRemove={(claim) => setPlan({ extra: plan.extra.filter((c) => c !== claim) })}
+              />
+            )}
+            {step === 1 && (
               <>
                 <Panel title="Why it has this priority" side={<span className={`text-sm ${HANDLING_COLOUR[incident.handling]}`}>{incident.handling}</span>}>
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <h3 className="text-sm text-muted">Priority {incident.score} of 100</h3>
+                      <progress aria-label="Incident priority" max={100} value={incident.score} />
                       <ul className="mt-1 space-y-1 text-sm">
                         {incident.factors.map((f) => (
                           <li key={f.label} className="flex justify-between gap-3"><span>{f.label}</span><span className="font-mono">{f.points > 0 ? "+" : ""}{f.points}</span></li>
@@ -151,7 +176,7 @@ export function IncidentApp() {
                 </Panel>
 
                 <Panel title="Timeline">
-                  <ol className="space-y-4">
+                  <ol className="chronology space-y-4">
                     {[...incident.alerts].sort((a, b) => a.events[0].time - b.events[0].time).map((a) => (
                       <li key={a.id} className="grid grid-cols-[92px_1fr] gap-3">
                         <span className="font-mono text-sm text-muted">{clock(a.events[0].time)}</span>
@@ -180,17 +205,17 @@ export function IncidentApp() {
               </>
             )}
 
-            {step === 1 && <ReportsStep key={keyOf(incident)} related={reportsAbout(incident, reports)} />}
-            {step === 2 && (
+            {step === 2 && <ReportsStep key={keyOf(incident)} related={reportsAbout(incident, reports)} />}
+            {step === 3 && (
               <ClaimStep
                 key={keyOf(incident)}
-                claims={incident.intel.map((m) => m.claim)}
+                claims={[...incident.intel.map((m) => m.claim), ...plan.extra]}
                 corrections={corrections}
                 onCorrect={(claim, id, stance) => setCorrections({ ...corrections, [claim]: { ...corrections[claim], [id]: stance } })}
               />
             )}
 
-            {step === 3 && (
+            {step === 4 && (
               <>
                 {incident.intel.length > 0 && (
                   <Panel title="What reports say">
@@ -271,7 +296,7 @@ export function IncidentApp() {
                     </ul>
                   </Panel>
                 )}
-                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} />
+                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} question={plan.question} extra={plan.extra} />
               </>
             )}
 
@@ -280,7 +305,8 @@ export function IncidentApp() {
                 className={primary}
                 onClick={() => {
                   setStep(step + 1);
-                  window.scrollTo({ top: 0 });
+                  document.getElementById("active-case")?.focus();
+                  document.getElementById("active-case")?.scrollIntoView({ block: "start" });
                 }}
               >
                 Next: {STEPS[step + 1]}
@@ -290,7 +316,7 @@ export function IncidentApp() {
         </div>
       )}
 
-      {(!incident || step === 0) && (
+      {(!incident || step === 1) && (
         <Panel title="Security log" side={log !== sampleLog && <button className={button} onClick={() => setLog(sampleLog)}>Restore sample</button>}>
           <textarea aria-label="Security log" spellCheck={false} rows={10} wrap="off" className={`${field} w-full font-mono text-xs`} value={log} onChange={(e) => setLog(e.target.value)} />
           {rejected.length > 0 && <p className="mt-2 text-sm text-warning">Could not read line{rejected.length === 1 ? "" : "s"} {rejected.slice(0, 10).join(", ")}{rejected.length > 10 ? ` and ${rejected.length - 10} more` : ""}.</p>}
