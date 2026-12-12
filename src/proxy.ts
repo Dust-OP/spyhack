@@ -6,4 +6,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(new URL("/login", request.url));
 }
 
-export const config = { matcher: ["/", "/incidents/:path*", "/reports/:path*", "/evidence/:path*"] };
+export const config = { matcher: ["/", "/incidents/:path*", "/reports/:path*", "/evidence/:path*", "/how-ai-helps/:path*"] };

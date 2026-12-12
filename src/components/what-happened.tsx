@@ -26,11 +26,13 @@ export function WhatHappened({ incident, before, excuse, noLogins, onExcuse, onN
                 <p className="mt-0.5 text-sm text-muted">{a.why}</p>
                 <details className="mt-1 text-sm">
                   <summary className="cursor-pointer text-muted hover:text-foreground">
-                    {a.events.length} log line{a.events.length === 1 ? "" : "s"}, {a.technique.name} ({a.technique.id})
+                    {a.events.length} log line{a.events.length === 1 ? "" : "s"}, {a.technique.name}{a.technique.url && ` (${a.technique.id})`}
                   </summary>
-                  <p className="mt-1.5 text-muted">
-                    <a className={link} href={a.technique.url} target="_blank" rel="noreferrer">About {a.technique.id} on MITRE ATT&CK</a>
-                  </p>
+                  {a.technique.url && (
+                    <p className="mt-1.5 text-muted">
+                      <a className={link} href={a.technique.url} target="_blank" rel="noreferrer">About {a.technique.id} on MITRE ATT&CK</a>
+                    </p>
+                  )}
                   {a.rules.map((r) => (
                     <p key={r.url} className="mt-1 text-muted">
                       Found by Sigma rule <a className={link} href={r.url} target="_blank" rel="noreferrer">{r.title}</a>, by {r.author}

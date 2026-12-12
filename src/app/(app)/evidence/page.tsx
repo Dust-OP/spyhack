@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageTitle } from "@/components/shell/page-title";
 import { ShareBar } from "@/components/share-bar";
 import { link, Panel } from "@/components/ui";
@@ -18,7 +19,8 @@ const RUNS = [
 export default function Evidence() {
   return (
     <>
-      <PageTitle title="Test results">How we tested the app on attacks our team did not make, and what it still misses.</PageTitle>
+      <PageTitle title="First test results">How we tested the app on attacks our team did not make, and what it still misses.</PageTitle>
+      <p className="mb-5 text-sm">A second test, on 294 new cases, is on the <Link className={link} href="/how-ai-helps">How AI helps</Link> page.</p>
       <div className="space-y-5">
         <Panel title={`${hard.attacks} recorded attacks, with the attackers' tool names hidden`}>
           <p className="mb-4 max-w-3xl">Our rules found {hard.rules}. With an AI model reading the same logs, the total rose to <strong>{hard.both}</strong>. Neither raised a false alarm on {hard.normal} samples of normal activity.</p>

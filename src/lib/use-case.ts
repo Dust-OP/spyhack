@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { sampleLog } from "./case";
-import type { Incident } from "./detect";
+import type { AiRaised, Incident } from "./detect";
+import type { Finding } from "./findings";
 import type { Corrections } from "./verify";
 
 /**
@@ -13,9 +14,9 @@ export const EVIDENCE = { happened: 1, reports: 2, claims: 3, explanation: 4, al
 export const isEvidence = (step: number) => (Object.values(EVIDENCE) as number[]).includes(step);
 
 /** What the overview and the incident page share. Kept in memory, so a reload starts again from the sample. */
-type CaseState = { log: string; selectedKey: string; step: number; checkReports: boolean; corrections: Corrections };
+type CaseState = { log: string; selectedKey: string; step: number; checkReports: boolean; corrections: Corrections; /** What a person approved from an AI, by incident. */ findings: Record<string, Finding[]>; /** Cases an AI raised from lines no rule matched. */ raised: AiRaised[] };
 
-const initial: CaseState = { log: sampleLog, selectedKey: "", step: 0, checkReports: true, corrections: {} };
+const initial: CaseState = { log: sampleLog, selectedKey: "", step: 0, checkReports: true, corrections: {}, findings: {}, raised: [] };
 let state = initial;
 const listeners = new Set<() => void>();
 
@@ -42,6 +43,8 @@ export const setStep = (step: number) => set({ step });
 /** Opens an incident at its answer. */
 export const openIncident = (selectedKey: string) => set({ selectedKey, step: 0 });
 export const setCheckReports = (checkReports: boolean) => set({ checkReports });
+export const approveFinding = (key: string, f: Finding) => set({ findings: { ...state.findings, [key]: [...(state.findings[key] ?? []), f] } });
+export const setRaised = (raised: AiRaised[]) => set({ raised });
 export const setCorrections = (corrections: Corrections) => set({ corrections });
 
 export function useCase() {

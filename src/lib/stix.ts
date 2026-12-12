@@ -56,7 +56,7 @@ export function toStix({ name, reports, entities, links, checks, incident, now }
       add("indicator", { name: c.claim, indicator_types: ["malicious-activity"], pattern: `[ipv4-addr:value = '${ip}']`, pattern_type: "stix", valid_from: time });
   }
 
-  for (const t of new Map(incident.alerts.map((a) => [a.technique.id, a.technique])).values())
+  for (const t of new Map(incident.alerts.filter((a) => a.technique.url).map((a) => [a.technique.id, a.technique])).values())
     add("attack-pattern", { name: t.name, external_references: [{ source_name: "mitre-attack", external_id: t.id, url: t.url }] });
 
   add("report", {

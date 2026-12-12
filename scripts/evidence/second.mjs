@@ -65,6 +65,11 @@ writeFileSync(`${root}docs/evidence-second.json`, JSON.stringify({
   cost: batches.reduce((sum, [, file]) => sum + json(file).cost, 0),
   cases: cases.map(({ name, attack, rules, verdict, quoteIsReal, badQuotes, route, reason }) => ({ name, attack, rules, verdict, quoteIsReal, badQuotes, route, reason })),
 }, null, 1) + "\n");
+// A smaller copy for the "How AI helps" page: [name, attack, rules fired, AI verdict, quote is real, reason].
+writeFileSync(`${root}src/data/second-test.json`, JSON.stringify({
+  date: "2026-12-12", model: MODEL,
+  cases: cases.map((c) => [c.name.replace(/\.evtx$/, ""), +c.attack, +c.rules, c.verdict, +c.quoteIsReal, c.reason]),
+}).replaceAll("],[", "],\n[") + "\n");
 for (const attack of [true, false]) {
   const group = cases.filter((c) => c.attack === attack);
   const count = (test) => group.filter(test).length;

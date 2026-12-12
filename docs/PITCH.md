@@ -4,7 +4,7 @@ Agreed on 12 December 2026. Judging is about 3 minutes per team, from 18:00.
 
 ## The 3 minutes
 
-The main point: **AI finds more attacks, our checks stop it causing harm, and a person decides.**
+The main point: **AI can raise the alarm, but never switch it off. When it is unsure, a person checks.**
 
 This script follows the three-tab incident page from pull request 25.
 
@@ -16,8 +16,9 @@ This script follows the three-tab incident page from pull request 25.
 | 1:00 | Turn it back on. Evidence tab, "Is it true?" | "With the check on, the blog counts as a copy of the post. The company's own records show who owns the address." |
 | 1:15 | Scroll to "Add AI findings", press "Paste an answer" and paste | "We can ask any AI model for help, but it must quote its evidence. We changed one word in this answer. The app rejects that finding, because the quote is not in the report. A person decides on the rest." |
 | 1:40 | "Mass file change on FILE-01", Evidence tab, "Add a fake approval to the log" | "Attackers also lie in the logs. This note says the attack was approved maintenance. The priority stays at 100." |
-| 1:55 | Test results | "Does it work on attacks we did not write? We tested 107 recorded ones and hid the attackers' tool names. Our rules found 43. With an AI model reading the same logs, that rose to 65. There were no false alarms on 61 normal samples." |
-| 2:25 | Point to "What this does not prove" | "The AI also called 20 real attacks harmless. So in our app, an AI answer can never lower a priority or close a case." |
+| 1:55 | "How AI helps", step 1, then press Next | "Does it work? Here are 294 real log samples. Half hide an attack. Our rules send 69 to a person. The AI adds 51, and it must quote its proof." |
+| 2:10 | Next, to step 4 | "This is our main idea. When the AI says 'I cannot tell', we do not ignore it. A person checks." |
+| 2:20 | Next, twice, to step 6 | "Now the truth. With rules only, 66 of 147 attacks reached a person. With our design, 136 did, and only 5 normal cases. The AI called 11 attacks harmless, but nothing was closed, so they can still be found." |
 | 2:45 | Stay on this page | "Today a person copies the AI's answer in. Next, the app will ask the AI itself. Thank you." |
 
 **If you run late,** skip the 1:40 row. **If pasting fails,** skip the 1:15 row and carry on.
@@ -34,11 +35,14 @@ This script follows the three-tab incident page from pull request 25.
 
 | Question | Answer |
 |---|---|
+| Did you choose the rule to fit the data? | "We found it in our first test, so it could have been luck. We saved the rule in Git first, then tested it once on 294 new cases." |
+| What about false alarms in a real company? | "Half of our test cases are attacks. In real life attacks are rare, so most cases a person checks would be normal. We would measure that next, with real logs." |
+| Do you still need the rules? | "In the second test, the AI flagged or doubted every attack the rules found. We keep the rules because they give the same answer every time, and work if the AI is down." |
 | Where is the AI? | "The app's own detection uses rules. We tested AI first, to see if it was worth adding. It found 22 attacks that our rules missed." |
 | Did you pick easy examples? | "No. We used every Windows computer recording in the set that shows which programs started. We also hid the tool names, which lowered our own score from 78 to 65." |
 | Why not use only the AI? | "It missed 4 attacks that the rules found, and it called 20 attacks harmless. Rules also give the same answer every time." |
 | Can an attacker trick the AI? | "We added a fake approval note to every log. The results changed about as much as when we asked the same question twice. That is one trick, so we do not claim it is safe from all of them." |
-| What did you miss? | "42 of 107. Many left little trace in the list of started programs, so we would add more kinds of log next." |
+| What did you miss in the first test? | "42 of 107. Many left little trace in the list of started programs, so we would add more kinds of log next." |
 | Would it work in a real company? | "We do not know yet. These are lab recordings. The next test is with real analysts." |
 
 The full method and limits are in [EVIDENCE.md](EVIDENCE.md).
@@ -74,6 +78,7 @@ Use only our made-up case. Record a backup video in case the Wi-Fi fails.
 ## What we must not claim
 
 - **That the app asks the AI by itself.** A person copies the prompt out and pastes the answer in.
+- **That the app catches 93% of attacks in real life.** It is 136 of 147 lab recordings.
 - **That the app found 65 attacks.** The app's rules found 43. The total of 65 includes the AI test, which ran outside the app.
 - **That the quote check caught the AI making things up.** Every quote in our test was real.
 - **That users can plug in their own key today.** It is planned, not built. Say "next".

@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui-kit/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui-kit/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui-kit/table";
 import { analyse, type Incident } from "@/lib/detect";
+import { withAi } from "@/lib/route";
 import { incidentKey, openIncident, useCase } from "@/lib/use-case";
 import { useReports } from "@/lib/use-reports";
 import { AddEvidence } from "./add-evidence";
@@ -21,9 +22,10 @@ const HANDLING: Record<Incident["handling"], string> = {
 const wide = "hidden md:table-cell";
 
 export function Overview() {
-  const { log, checkReports, corrections } = useCase();
+  const { log, checkReports, corrections, findings, raised } = useCase();
   const { reports } = useReports();
-  const { events, alerts, incidents } = analyse(log, reports, checkReports, corrections);
+  const { events, alerts, incidents: found } = analyse(log, reports, checkReports, corrections, raised);
+  const incidents = found.map((i) => withAi(i, findings[incidentKey(i)])).sort((a, b) => b.score - a.score);
   const held = incidents.flatMap((incident) => incident.actions.filter((a) => a.held).map((action) => ({ incident, action })));
   const open = (i: Incident) => () => openIncident(incidentKey(i));
 

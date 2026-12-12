@@ -4,11 +4,11 @@ import { useState } from "react";
 import { FAKE_EXCUSE, sampleAttackLines, sampleLog, splitCase } from "@/lib/case";
 import { analyse, parseLog, reportsAbout, scoreDetection } from "@/lib/detect";
 import { compareExplanations, type Changes } from "@/lib/explain";
-import type { Finding } from "@/lib/findings";
 import { linkCopies } from "@/lib/origin";
 import { answerFor, defaultQuestion, planFor } from "@/lib/plan";
-import { EVIDENCE, incidentKey as keyOf, isEvidence, openIncident, setCorrections, setLog, setSelectedKey, setStep, useCase } from "@/lib/use-case";
+import { approveFinding, EVIDENCE, incidentKey as keyOf, isEvidence, openIncident, setCorrections, setLog, setSelectedKey, setStep, useCase } from "@/lib/use-case";
 import { useReports } from "@/lib/use-reports";
+import { withAi } from "@/lib/route";
 import { checkClaim } from "@/lib/verify";
 import { AddEvidence } from "./add-evidence";
 import { AnswerTab, type Decision } from "./answer-tab";
@@ -19,6 +19,7 @@ import { Findings } from "./findings";
 import { Fold } from "./fold";
 import { ReportsStep } from "./reports-step";
 import { button, field, Panel } from "./ui";
+import { UnflaggedLines } from "./unflagged-lines";
 import { clock, HANDLING_COLOUR, WhatHappened } from "./what-happened";
 
 const TABS = [
@@ -30,12 +31,11 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function IncidentApp() {
   const { reports } = useReports();
-  const { log, selectedKey, step, checkReports, corrections } = useCase();
+  const { log, selectedKey, step, checkReports, corrections, findings, raised } = useCase();
   const [excuse, setExcuse] = useState(false);
   const [noLogins, setNoLogins] = useState(false);
   const [plans, setPlans] = useState<Record<string, { question?: string; extra: string[] }>>({});
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
-  const [findings, setFindings] = useState<Record<string, Finding[]>>({});
   const [ratings, setRatings] = useState<Record<string, Changes>>({});
 
   const { hasSample } = splitCase(log, reports);
@@ -43,7 +43,8 @@ export function IncidentApp() {
     ...log.split("\n").filter((l) => !noLogins || !parseLog(l).events.some((e) => e.kind === "auth")),
     ...(excuse && hasSample ? [FAKE_EXCUSE] : []),
   ].join("\n");
-  const { events, rejected, incidents } = analyse(tampered, reports, checkReports, corrections);
+  const { events, rejected, incidents: found } = analyse(tampered, reports, checkReports, corrections, raised);
+  const incidents = found.map((i) => withAi(i, findings[keyOf(i)])).sort((a, b) => b.score - a.score);
   const incident = incidents.find((i) => keyOf(i) === selectedKey) ?? incidents[0];
   const score = tampered === sampleLog ? scoreDetection(incidents, sampleAttackLines) : null;
 
@@ -62,12 +63,16 @@ export function IncidentApp() {
     </Panel>
   );
 
+  const flagged = new Set(incidents.flatMap((i) => i.events));
+  const unflagged = <UnflaggedLines events={events.filter((e) => !flagged.has(e))} />;
+
   if (!incident)
     return (
       <div className="space-y-5">
         <AddEvidence />
         <Panel title="No incidents"><p className="text-muted">{events.length ? "The rules found nothing suspicious in this log." : "Add log lines or a log file above to find incidents."}</p></Panel>
         {logBox}
+        {unflagged}
       </div>
     );
 
@@ -76,7 +81,7 @@ export function IncidentApp() {
   const setPlan = (change: Partial<typeof plan>) => setPlans({ ...plans, [incident.title]: { ...plan, ...change } });
   const needs = planFor(incident, reports, plan.extra, corrections);
   const compared = compareExplanations(incident, reports, checkReports, ratings[key]);
-  const before = tampered === log || incident !== incidents[0] ? undefined : analyse(log, reports, checkReports, corrections).incidents[0]?.confidence;
+  const before = tampered === log || incident !== incidents[0] ? undefined : analyse(log, reports, checkReports, corrections, raised).incidents[0]?.confidence;
   const related = reportsAbout(incident, reports);
   const copies = linkCopies(reports).filter((r) => r.repeats && related.some((x) => x.id === r.id)).length;
   const claims = [...new Set([...incident.intel.map((m) => m.claim), ...plan.extra])];
@@ -164,7 +169,7 @@ export function IncidentApp() {
                 <Findings
                   key={`ai-${key}`} incident={incident} reports={related} events={events} claims={claims} approved={findings[key] ?? []}
                   onApprove={(f) => {
-                    setFindings({ ...findings, [key]: [...(findings[key] ?? []), f] });
+                    approveFinding(key, f);
                     if (f.kind !== "claim") return;
                     // The AI only says how a report reads. Our own rules still decide the verdict.
                     setCorrections({ ...corrections, [f.claim]: { ...corrections[f.claim], [f.report]: f.stance } });
@@ -183,6 +188,7 @@ export function IncidentApp() {
           )}
         </div>
       </div>
+      {unflagged}
     </div>
   );
 }
