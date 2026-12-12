@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sampleAttackLines, sampleClaims, sampleLog, sampleReports } from "../src/lib/case.ts";
 import { analyse, reportsAbout, scoreDetection } from "../src/lib/detect.ts";
+import { linkCopies } from "../src/lib/origin.ts";
 import { checkClaim } from "../src/lib/verify.ts";
 import { buildReport } from "../src/lib/report.ts";
 import { ENTITY_TYPES } from "../src/lib/entities.ts";
@@ -16,6 +17,22 @@ test("a repeated report does not add weight", () => {
   const without = checkClaim(sampleClaims[0], sampleReports.filter((r) => r.id !== "S5"));
   const withRepeat = checkClaim(sampleClaims[0], sampleReports);
   assert.equal(withRepeat.support, without.support);
+});
+
+test("copies of one post count as one source, and one weak source cannot decide", () => {
+  const post = "The attack came from 198.51.100.20. Block it now.";
+  const make = (id: string, text: string, extra = {}) => ({ id, title: id, text, reliability: "C" as const, credibility: 3 as const, ...extra });
+  const copies = [make("C1", post), make("C2", `BREAKING: ${post}`), make("C3", `${post} Please share.`)];
+  const check = checkClaim(sampleClaims[0], copies);
+  assert.deepEqual([check.independent, check.verdict], [1, "Not enough evidence"]);
+  assert.match(check.held ?? "", /Only C1 supports/);
+
+  // The earliest report is the original, and a person can overrule the link.
+  const dated = copies.map((r, i) => ({ ...r, published: `2026-12-1${3 - i}T09:00` }));
+  assert.deepEqual(linkCopies(dated).map((r) => r.repeats), ["C3", "C3", undefined]);
+  assert.equal(checkClaim(sampleClaims[0], copies.map((r) => ({ ...r, original: true }))).independent, 3);
+  // Quoting a story to deny it is not copying it.
+  assert.equal(linkCopies([copies[0], make("D1", `A post says "${post}" This is false.`)])[1].repeats, undefined);
 });
 
 test("the attack is one incident at the top and harmless activity stays off the queue", () => {

@@ -1,5 +1,6 @@
 import type { Report } from "./case.ts";
 import { findEntities, sentences, toneOf } from "./entities.ts";
+import { linkCopies } from "./origin.ts";
 
 export type Stance = "supports" | "contradicts" | "unclear" | "unrelated";
 export type Verdict = "Supported" | "Contradicted" | "Disputed" | "Not enough evidence";
@@ -23,6 +24,8 @@ export type Check = {
   against: number;
   evidence: Evidence[];
   independent: number;
+  /** Set when one side is ahead but its sources are too weak to decide on. */
+  held?: string;
 };
 
 const RELIABILITY_WEIGHT = { A: 1, B: 0.8, C: 0.6, D: 0.4, E: 0.2, F: 0.1 };
@@ -63,9 +66,10 @@ function readStance(claim: string, report: Report): { stance: Stance; quote: str
 
 export function checkClaim(
   claim: string,
-  reports: Report[],
+  given: Report[],
   overrides: Record<string, Stance> = {},
 ): Check {
+  const reports = linkCopies(given);
   const evidence: Evidence[] = reports.map((report) => {
     const read = readStance(claim, report);
     return { report, quote: read.quote, stance: overrides[report.id] ?? read.stance, weight: reportWeight(report), counted: false };
@@ -105,5 +109,15 @@ export function checkClaim(
   else if (share >= 0.75) verdict = "Supported";
   else if (share <= 0.25) verdict = "Contradicted";
 
-  return { claim, verdict, support, against, evidence, independent: groups.size };
+  // One source is enough to decide only if it is usually reliable (A or B).
+  let held: string | undefined;
+  if (verdict === "Supported" || verdict === "Contradicted") {
+    const side = [...groups.values()].filter((e) => e.stance === (verdict === "Supported" ? "supports" : "contradicts"));
+    if (side.length < 2 && !side.some((e) => "AB".includes(e.report.reliability))) {
+      held = `Only ${side[0].report.id} ${verdict === "Supported" ? "supports" : "contradicts"} this, and it is graded ${side[0].report.reliability}. It needs a second independent source, or one graded A or B.`;
+      verdict = "Not enough evidence";
+    }
+  }
+
+  return { claim, verdict, support, against, evidence, independent: groups.size, held };
 }

@@ -2,6 +2,7 @@ import type { Report } from "./case.ts";
 import { extractGraph, type EntityType } from "./entities.ts";
 import { checkClaim, type Check, type Corrections } from "./verify.ts";
 import { readIntel } from "./detect.ts";
+import { linkCopies } from "./origin.ts";
 
 export function buildReport(caseName: string, reports: Report[], types: readonly EntityType[], check = true, corrections: Corrections = {}) {
   const { entities, links } = extractGraph(reports, types);
@@ -27,10 +28,10 @@ export function buildReport(caseName: string, reports: Report[], types: readonly
   }
   out.push("", "## People, systems and organisations", "");
   for (const e of entities) out.push(`- ${e.name} (${e.type}) [${e.reports.join(", ")}]`);
-  const repeats = reports.filter((r) => r.repeats);
+  const repeats = linkCopies(reports).filter((r) => r.repeats);
   if (repeats.length) {
     out.push("", "## Repeated reporting", "");
-    for (const r of repeats) out.push(`- ${r.id} repeats ${r.repeats}, so they count as one source.`);
+    for (const r of repeats) out.push(`- ${r.id} repeats ${r.repeats}, so they count as one source.${r.shared ? ` ${Math.round(r.shared * 100)}% of the wording matches.` : ""}`);
   }
   out.push("", "## Sources", "", "| ID | Title | Grade | Text |", "|---|---|---|---|");
   for (const r of reports) out.push(`| ${r.id} | ${r.title} | ${r.reliability}${r.credibility} | ${r.text.replace(/\|/g, "/").replace(/\n/g, " ")} |`);
