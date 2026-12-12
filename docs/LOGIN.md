@@ -1,39 +1,48 @@
 # Login
 
-People can sign in with Google or with an email address and password. They can also open the demo without an account, because all of its data is made up.
+People sign in with a 6-digit code sent to their email. There is no password. They can also open the demo without an account, because all of its data is made up.
 
-Our own Logto server does the sign-in. It checks passwords, sends the emails and talks to Google, so this app never sees a password.
+SpyHack has its own accounts in its own database. It shares nothing with Cila.
 
-## Status
+| Way in | Status |
+|---|---|
+| Email code | On |
+| Google | Built and tested against a stand-in for Google. The button appears once SpyHack has its own Google key. |
+| Demo without an account | On |
 
-Switched on for the live site on 12 December 2026. SpyHack is registered on the Logto server that Cila uses, so both share one list of accounts. SpyHack's sign-in pages have their own name and colours.
+## Email
 
-- Emails with sign-up and password codes are sent through Resend. They still say "Cila", because all apps on the server share the same email text.
-- If the server's address changes, for example to `auth.c1la.com`, update `OIDC_ISSUER` in Vercel and deploy again, or sign-in will stop working.
+- **Sending:** codes come from `SpyHack <hello@wayrise.app>` through Resend, the same setup as our Wayrise app.
+- **Receiving:** replies to `hello@wayrise.app` are forwarded to the team's Gmail by Cloudflare.
+- **Daily limit:** Resend's free plan allows 100 emails a day, shared with Wayrise. SpyHack stops at 80.
 
-## How to set it up again
+## Turn on Google
 
-Without the settings below, the login page says sign-in is not set up and only the demo button works.
-
-1. In the Logto console, create a **Traditional web** application called SpyHack.
-2. Add these redirect URIs:
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), make a project called SpyHack and fill in the consent screen.
+2. Create an OAuth client of type **Web application** with these redirect URIs:
    - `https://spyhack-teal.vercel.app/auth/callback`
    - `http://localhost:3000/auth/callback`
-3. Set the values below in Vercel for Production, and in `.env.local` on your computer. Never commit them.
-4. Deploy again. Vercel only uses new settings in new deployments.
+3. Publish the app under **Audience**. Until then, only the test users you list can sign in.
+4. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Vercel for Production, then deploy again.
+
+## Settings
+
+Set these in Vercel for Production, and in `.env.local` on your computer. Never commit them. A way of signing in stays hidden until its settings exist.
 
 | Name | Value |
 |---|---|
-| `OIDC_ISSUER` | The issuer address from the Logto application page. It ends in `/oidc`. |
-| `OIDC_CLIENT_ID` | The app ID |
-| `OIDC_CLIENT_SECRET` | The app secret |
-| `SESSION_SECRET` | A new random value from `openssl rand -base64 32` |
+| `SESSION_SECRET` | A random value from `openssl rand -base64 32` |
+| `DATABASE_URL` | Already added by the Neon database in Vercel |
+| `RESEND_API_KEY` | A Resend key that can only send from `wayrise.app` |
+| `MAIL_FROM` | `SpyHack <hello@wayrise.app>` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the Google steps above |
 
-Preview deployments have a different address each time, so sign-in does not work on them. Use the demo button there.
+For a new database, run `node --env-file=.env.local scripts/setup-db.mjs` once to create the tables in `db/schema.sql`.
 
 ## How it works
 
-- `src/app/auth` starts the sign-in, handles the return, and logs people out. It uses the standard OpenID Connect code flow with PKCE, through the `openid-client` library.
-- A signed cookie that scripts cannot read keeps people signed in for 7 days. It holds their name, email, picture link and Logto ID. Nothing is stored in a database.
+- A code works once, for 10 minutes, with up to five tries, and only in the browser that asked for it. The database keeps a keyed hash of the code, not the code.
+- An address can get one code a minute and five an hour. One internet address can ask for 30 an hour. People on the same event Wi-Fi share that limit.
+- Signing in with Google or an email code opens the same account when the address is the same.
+- A signed cookie that scripts cannot read keeps people signed in for 7 days.
 - `src/proxy.ts` sends new visitors to the login page. It only checks that a cookie exists. **Before showing or saving anything private, call `getUser()` on the server.** It checks that the cookie is real.
-- Logging out ends the SpyHack session only. The next sign-in always asks who you are.

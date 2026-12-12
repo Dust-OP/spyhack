@@ -42,7 +42,7 @@ Its results come from the same code as the app. The AI's answers are saved in `s
 
 ## Pages
 
-- **Log in:** Google, email, or straight into the demo without an account. See [docs/LOGIN.md](docs/LOGIN.md).
+- **Log in:** an emailed code, Google once its key is added, or straight into the demo without an account. See [docs/LOGIN.md](docs/LOGIN.md).
 - **Overview:** what needs a person, what is on hold, and every incident by priority.
 - **Worked example:** one finished case, from the first question to the response.
 - **Incidents:** the step-by-step review of one incident.
