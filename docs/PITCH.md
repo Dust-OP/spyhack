@@ -24,7 +24,7 @@ This script follows the three-tab incident page from pull request 25.
 
 ### Before you go on stage
 
-1. Reload the app, so the check is on and nothing is already approved.
+1. Use a private browser window. Reports that someone added earlier stay in a normal window, even after a reload, and can change the answers.
 2. Open "Large transfer out of FILE-01", Evidence tab, "Is it true?". Press "Copy the prompt" and give it to the AI. This took about 10 to 15 seconds in our tests.
 3. In the answer, change one word in a quote from a **report**. A changed log quote is only removed, so the finding is not rejected.
 4. Copy the changed answer so it is ready to paste, then reload the app.
