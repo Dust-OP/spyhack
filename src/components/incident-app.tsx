@@ -5,8 +5,8 @@ import { FAKE_EXCUSE, sampleAttackLines, sampleLog } from "@/lib/case";
 import { analyse, reportsAbout, scoreDetection, SEVERITY, type Incident } from "@/lib/detect";
 import { DATA_DATES } from "@/lib/open-data";
 import { answerFor, defaultQuestion, planFor } from "@/lib/plan";
+import { incidentKey as keyOf, openIncident, setCheckReports, setCorrections, setLog, setSelectedKey, setStep, useCase } from "@/lib/use-case";
 import { useReports } from "@/lib/use-reports";
-import type { Corrections } from "@/lib/verify";
 import { CaseReport } from "./case-report";
 import { ClaimStep } from "./claim-step";
 import { PlanStep } from "./plan-step";
@@ -25,23 +25,17 @@ const STEPS = ["Plan", "What happened", "What reports say", "Is it true?", "Resp
 
 export function IncidentApp() {
   const { reports } = useReports();
-  const [log, setLog] = useState(sampleLog);
+  const { log, selectedKey, step, checkReports, corrections } = useCase();
   const [excuse, setExcuse] = useState(false);
   const [noLogins, setNoLogins] = useState(false);
   const [plans, setPlans] = useState<Record<string, { question?: string; extra: string[] }>>({});
-  const [checkReports, setCheckReports] = useState(true);
-  const [selectedKey, setSelectedKey] = useState("");
-  const [step, setStep] = useState(0);
-  const [corrections, setCorrections] = useState<Corrections>({});
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
 
   const tampered = [
     ...log.split("\n").filter((l) => !noLogins || !/^\S+\s+auth\s/.test(l.trim())),
     ...(excuse ? [FAKE_EXCUSE] : []),
   ].join("\n");
-  const { events, rejected, alerts, incidents } = analyse(tampered, reports, checkReports, corrections);
-  // Incident numbers change when the ranking does, so identify one by its first alert.
-  const keyOf = (i: Incident) => `${i.alerts[0].title}|${i.events[0].raw}`;
+  const { rejected, incidents } = analyse(tampered, reports, checkReports, corrections);
   const incident = incidents.find((i) => keyOf(i) === selectedKey) ?? incidents[0];
   const before = tampered === log ? undefined : analyse(log, reports, checkReports, corrections).incidents[0];
   const planKey = incident ? incident.title : "";
@@ -49,27 +43,18 @@ export function IncidentApp() {
   const setPlan = (change: Partial<typeof plan>) => setPlans({ ...plans, [planKey]: { ...plan, ...change } });
   const needs = incident ? planFor(incident, reports, plan.extra, corrections) : [];
   const score = tampered === sampleLog ? scoreDetection(incidents, sampleAttackLines) : null;
-  const urgent = incidents.filter((i) => i.handling !== "Keep on record").length;
 
   return (
     <div className="space-y-5">
-      <div className="signals">
-        <dl>
-          <div><dt>Log lines</dt><dd>{events.length}</dd></div>
-          <div><dt>Alerts</dt><dd>{alerts.length}</dd></div>
-          <div><dt>Incidents</dt><dd>{incidents.length}</dd></div>
-          <div><dt>Need review</dt><dd>{urgent}</dd></div>
-        </dl>
-        <label className="review-toggle">
-          <input type="checkbox" className="accent-accent" checked={checkReports} onChange={() => setCheckReports(!checkReports)} />
-          <span>Check reports before acting on them{!checkReports && <strong className="block text-warning">Off · Unverified reports may affect responses</strong>}</span>
-        </label>
-      </div>
+      <label className="review-toggle">
+        <input type="checkbox" className="accent-accent" checked={checkReports} onChange={() => setCheckReports(!checkReports)} />
+        <span>Check reports before acting on them{!checkReports && <strong className="block text-warning">Off · Unverified reports may affect responses</strong>}</span>
+      </label>
 
       {!incident ? (
         <Panel title="No incidents"><p className="text-muted">The rules found nothing suspicious in this log.</p></Panel>
       ) : (
-        <div className="review-grid grid gap-5 items-start lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="review-grid grid gap-5 items-start xl:grid-cols-[300px_minmax(0,1fr)]">
           <Panel title="Incidents by priority">
             <ul className="space-y-2">
               {incidents.map((i) => (
@@ -77,10 +62,9 @@ export function IncidentApp() {
                   <button
                     aria-pressed={i === incident}
                     onClick={() => {
-                      setSelectedKey(keyOf(i));
-                      setStep(0);
+                      openIncident(keyOf(i));
                       // Move past the stacked incident list on a small screen.
-                      if (window.matchMedia("(max-width: 1023px)").matches) {
+                      if (window.matchMedia("(max-width: 1279px)").matches) {
                         document.getElementById("active-case")?.focus();
                       }
                     }}
