@@ -1,3 +1,5 @@
+import * as chrono from "chrono-node";
+import Papa from "papaparse";
 import type { Credibility, Reliability, Report } from "./case.ts";
 
 // Turns pasted text or a dropped file into draft reports. It runs in the browser, so
@@ -8,15 +10,13 @@ export const MAX_REPORTS = 200;
 
 const clean = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v).trim() : "");
 
-/** Reads ISO dates and UK dates (day first). Anything else returns undefined. */
+/** Reads a full written date, day first as in the UK. Words such as "yesterday" give undefined. */
 export function readDate(value: string): string | undefined {
-  const iso = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
-  const uk = value.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?/);
-  const [y, m, d, h = "00", min = "00"] = iso ? iso.slice(1) : uk ? [uk[3], uk[2], uk[1], uk[4], uk[5]] : [];
-  if (!y) return undefined;
-  const out = `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}T${h.padStart(2, "0")}:${min}`;
-  const check = new Date(`${out}Z`);
-  return !Number.isNaN(check.getTime()) && check.getUTCDate() === Number(d) ? out : undefined;
+  const found = /\d{4}/.test(value) ? chrono.en.GB.parse(value)[0]?.start : undefined;
+  if (!found || !(["year", "month", "day"] as const).every((k) => found.isCertain(k))) return undefined;
+  if (found.isCertain("timezoneOffset")) return found.date().toISOString().slice(0, 16);
+  const two = (k: "month" | "day" | "hour" | "minute") => String(found.get(k) ?? 0).padStart(2, "0");
+  return `${found.get("year")}-${two("month")}-${two("day")}T${found.isCertain("hour") ? `${two("hour")}:${two("minute")}` : "00:00"}`;
 }
 
 function draft(f: { title?: string; text: string; date?: string; url?: string; grade?: string; reliability?: string; credibility?: string }): Draft | null {
@@ -33,25 +33,6 @@ function draft(f: { title?: string; text: string; date?: string; url?: string; g
     published: f.date ? readDate(f.date.trim()) : undefined,
     url: f.url && /^https?:\/\//i.test(f.url.trim()) ? f.url.trim() : undefined,
   };
-}
-
-/** CSV with quoted fields, doubled quotes and line breaks inside quotes (RFC 4180). */
-export function parseCsv(text: string): string[][] {
-  const rows: string[][] = [[]];
-  let cell = "", quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c !== '"') cell += c;
-      else if (text[i + 1] === '"') { cell += '"'; i++; }
-      else quoted = false;
-    } else if (c === '"' && !cell) quoted = true;
-    else if (c === ",") { rows[rows.length - 1].push(cell); cell = ""; }
-    else if (c === "\n") { rows[rows.length - 1].push(cell.replace(/\r$/, "")); cell = ""; rows.push([]); }
-    else cell += c;
-  }
-  rows[rows.length - 1].push(cell.replace(/\r$/, ""));
-  return rows.filter((r) => r.some((x) => x.trim()));
 }
 
 const NAMES: Record<string, string[]> = {
@@ -100,7 +81,7 @@ export function readReports(input: string, fileName = ""): { drafts: Draft[]; pr
     if (!rows) return { drafts: [], problem: 'The JSON needs a list of reports, or an object with "reports".' };
     drafts = rows.map((r) => (typeof r === "string" ? draft({ text: r }) : r && typeof r === "object" ? fromRecord(r as Record<string, unknown>) : null));
   } else if (/\.csv$/i.test(fileName)) {
-    const [head = [], ...rows] = parseCsv(text);
+    const [head = [], ...rows] = Papa.parse<string[]>(text, { skipEmptyLines: "greedy" }).data;
     if (!head.some((h) => NAMES.text.includes(h.trim().toLowerCase()))) return { drafts: [], problem: 'The CSV needs a column called "text".' };
     drafts = rows.map((r) => fromRecord(Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""]))));
   } else {
