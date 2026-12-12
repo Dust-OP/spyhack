@@ -1,20 +1,5 @@
 import type { ReactNode } from "react";
-import { getProject, type ProjectSlug } from "@/lib/projects";
 import type { Verdict } from "@/lib/verify";
-
-export function PageHead({ slug, children }: { slug: ProjectSlug; children?: ReactNode }) {
-  const project = getProject(slug);
-  return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p className="text-sm text-accent">{project.challenge}</p>
-        <h1 className="mt-1 text-2xl font-semibold">{project.name}</h1>
-        <p className="mt-1 max-w-2xl text-muted">{project.summary}</p>
-      </div>
-      {children}
-    </div>
-  );
-}
 
 export function Panel({ title, side, children, className = "" }: { title: string; side?: ReactNode; children: ReactNode; className?: string }) {
   return (

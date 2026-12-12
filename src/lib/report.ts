@@ -1,11 +1,11 @@
 import type { Report } from "./case.ts";
 import { extractGraph, type EntityType } from "./entities.ts";
-import { checkClaim, type Check } from "./verify.ts";
+import { checkClaim, type Check, type Corrections } from "./verify.ts";
 import { readIntel } from "./detect.ts";
 
-export function buildReport(caseName: string, reports: Report[], types: readonly EntityType[], check = true) {
+export function buildReport(caseName: string, reports: Report[], types: readonly EntityType[], check = true, corrections: Corrections = {}) {
   const { entities, links } = extractGraph(reports, types);
-  const checks: Check[] = readIntel(reports).map((m) => checkClaim(m.claim, reports));
+  const checks: Check[] = readIntel(reports, corrections).map((m) => checkClaim(m.claim, reports, corrections[m.claim]));
   const cite = (c: Check, stance: string) => c.evidence.filter((e) => e.stance === stance).map((e) => e.report.id).join(", ");
 
   const out = [`# ${caseName}`, "", "## Findings", ""];

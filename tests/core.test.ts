@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sampleAttackLines, sampleClaims, sampleLog, sampleReports } from "../src/lib/case.ts";
-import { analyse, scoreDetection } from "../src/lib/detect.ts";
+import { analyse, reportsAbout, scoreDetection } from "../src/lib/detect.ts";
 import { checkClaim } from "../src/lib/verify.ts";
 import { buildReport } from "../src/lib/report.ts";
 import { ENTITY_TYPES } from "../src/lib/entities.ts";
@@ -27,6 +27,20 @@ test("checking reports stops the backup server being blocked", () => {
     analyse(sampleLog, sampleReports, checked).incidents.flatMap((i) => i.actions).find((a) => a.id === "block-198.51.100.20");
   assert.ok(block(true)?.held);
   assert.ok(block(false) && !block(false)?.held);
+});
+
+test("a person's corrected reading reaches the incident", () => {
+  const claim = "The attack came from 203.0.113.45";
+  const verdict = (corrections = {}) =>
+    analyse(sampleLog, sampleReports, true, corrections).incidents[0].intel.find((m) => m.claim === claim)?.verdict;
+  assert.equal(verdict(), "Supported");
+  assert.equal(verdict({ [claim]: { S1: "contradicts", S3: "contradicts" } }), "Contradicted");
+});
+
+test("an incident finds the reports that name it", () => {
+  const ids = (ips: string[]) => reportsAbout({ ips, users: [], hosts: [] }, sampleReports).map((r) => r.id);
+  assert.deepEqual(ids(["198.51.100.20"]), ["S4", "S5", "S6"]);
+  assert.deepEqual(ids(["198.51.100.2"]), []);
 });
 
 test("bad log lines are reported, not dropped silently", () => {

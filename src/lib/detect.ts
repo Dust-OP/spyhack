@@ -1,6 +1,6 @@
 import type { Report } from "./case.ts";
 import { findEntities, sentences, toneOf } from "./entities.ts";
-import { checkClaim, type Verdict } from "./verify.ts";
+import { checkClaim, type Corrections, type Verdict } from "./verify.ts";
 
 export type LogEvent = {
   line: number;
@@ -112,7 +112,7 @@ function alertsFrom(events: LogEvent[]): Alert[] {
 export type IntelMatch = { ip: string; claim: string; verdict: Verdict; reports: string[]; against: string[] };
 
 /** Every address a report calls hostile, with the result of checking that claim. */
-export function readIntel(reports: Report[]): IntelMatch[] {
+export function readIntel(reports: Report[], corrections: Corrections = {}): IntelMatch[] {
   const named = new Set(
     reports.flatMap((r) =>
       sentences(r.text)
@@ -122,7 +122,7 @@ export function readIntel(reports: Report[]): IntelMatch[] {
   );
   return [...named].map((ip) => {
     const claim = `The attack came from ${ip}`;
-    const check = checkClaim(claim, reports);
+    const check = checkClaim(claim, reports, corrections[claim]);
     const ids = (stance: string) => check.evidence.filter((e) => e.stance === stance).map((e) => e.report.id);
     return { ip, claim, verdict: check.verdict, reports: ids("supports"), against: ids("contradicts") };
   });
@@ -167,17 +167,24 @@ function groupAlerts(alerts: Alert[]): Alert[][] {
   return [...groups.values()];
 }
 
-export function analyse(logText: string, reports: Report[], checkReports = true) {
+/** Reports that name an address, account or host in this incident. */
+export function reportsAbout(incident: Pick<Incident, "ips" | "users" | "hosts">, reports: Report[]) {
+  const names = [...incident.ips, ...incident.users, ...incident.hosts].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!names.length) return [];
+  const pattern = new RegExp(`(?<![\\w.-])(?:${names.join("|")})(?![\\w-]|\\.\\d)`);
+  return reports.filter((r) => pattern.test(r.text));
+}
+
+export function analyse(logText: string, reports: Report[], checkReports = true, corrections: Corrections = {}) {
   const { events, rejected } = parseLog(logText);
   const alerts = alertsFrom(events);
-  const intel = readIntel(reports);
+  const intel = readIntel(reports, corrections);
   const trusted = (m: IntelMatch) => !checkReports || m.verdict === "Supported";
-  const knownAsset = (ip: string) =>
-    reports.some(
-      (r) =>
-        "AB".includes(r.reliability) &&
-        sentences(r.text).some((s) => s.includes(ip) && toneOf(s) === "safe"),
-    );
+  /** Trusted reports that list this address as a company system. */
+  const assetReports = (ip: string) =>
+    reports
+      .filter((r) => "AB".includes(r.reliability) && sentences(r.text).some((s) => s.includes(ip) && toneOf(s) === "safe"))
+      .map((r) => r.id);
 
   const incidents: Incident[] = groupAlerts(alerts).map((group) => {
     const groupEvents = [...new Set(group.flatMap((a) => a.events))].sort((a, b) => a.time - b.time || a.line - b.line);
@@ -194,7 +201,7 @@ export function analyse(logText: string, reports: Report[], checkReports = true)
       factors.push({ label: `${techniques.length} different attack techniques`, points: Math.min(30, (techniques.length - 1) * 6) });
     if (matches.some(trusted))
       factors.push({ label: checkReports ? "Checked report names this address" : "A report names this address (not checked)", points: 20 });
-    if (checkReports && ips.some(knownAsset)) factors.push({ label: "Address is a known company system", points: -15 });
+    if (checkReports && ips.some((ip) => assetReports(ip).length)) factors.push({ label: "Address is a known company system", points: -15 });
     const score = Math.max(0, Math.min(100, factors.reduce((sum, f) => sum + f.points, 0)));
 
     const kinds = unique(groupEvents.map((e) => LOG_NAME[e.kind] ?? e.kind));
@@ -214,9 +221,9 @@ export function analyse(logText: string, reports: Report[], checkReports = true)
       actions.push({ id: "preserve", title: "Save disk and memory copies first", effect: "Keeps evidence that isolation or a restart could destroy." });
     for (const ip of ips.filter((x) => !isInternal(x))) {
       const match = matches.find((m) => m.ip === ip);
-      const known = checkReports && knownAsset(ip);
+      const known = checkReports && assetReports(ip).length > 0;
       if (known && match)
-        actions.push({ id: `block-${ip}`, title: `Block ${ip}`, effect: "Would stop the company's own off-site backups.", held: `${match.reports.join(" and ")} asked for this, but ${match.against.join(" and ")} shows it is a company system.` });
+        actions.push({ id: `block-${ip}`, title: `Block ${ip}`, effect: "Would stop the company's own off-site backups.", held: `${match.reports.join(" and ") || "A report"} blamed this address, but ${assetReports(ip).join(" and ")} shows it is a company system.` });
       else if (!known && (top >= 3 || (match && trusted(match))))
         actions.push({ id: `block-${ip}`, title: `Block ${ip}`, effect: "Stops traffic to and from this address." });
     }
