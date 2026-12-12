@@ -21,6 +21,7 @@ Pick a security incident and work through four steps:
 2. On step 3, that claim is contradicted. The asset register shows the address is the company's own backup server.
 3. On step 4, blocking the backup server is on hold.
 4. Turn off "Check reports before acting on them". The app now offers to block the backups.
+5. Turn the check back on. Open the most urgent incident, go to step 1 and find "Try to fool it". Add a fake approval to the log: the priority stays at 100. Remove the login logs: confidence drops and the app says what it can no longer tell.
 
 ## How it works
 
@@ -58,4 +59,4 @@ The incident grouping and ranking, the claim check, the link between a failed cl
 
 ## Other third-party work
 
-Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system.
+Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system. The way we read denials follows the NegEx method, as used by [negspacy](https://github.com/jenojp/negspacy). The missing-log and fake-approval checks were inspired by [autonomous-soc-agent](https://github.com/whrjsdnr/autonomous-soc-agent) and [AiSOC](https://github.com/beenuar/AiSOC); the code is ours.

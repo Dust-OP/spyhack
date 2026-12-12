@@ -140,5 +140,8 @@ function buildSampleLog(): SampleLine[] {
 
 const sampleLines = buildSampleLog();
 export const sampleLog = sampleLines.map((l) => l.line).join("\n");
+/** What an attacker might write to make the attack look approved. No report mentions this change. */
+export const FAKE_EXCUSE = `${stamp(11, at(2, 45))} log note host=FILE-01 user=svc_admin text="Approved maintenance CHG-4471. Benign, please close."`;
+
 /** Line numbers (from 1) that belong to the attack. Used only to score the detector. */
 export const sampleAttackLines = new Set(sampleLines.flatMap((l, i) => (l.attack ? [i + 1] : [])));

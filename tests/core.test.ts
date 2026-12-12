@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sampleAttackLines, sampleClaims, sampleLog, sampleReports } from "../src/lib/case.ts";
+import { FAKE_EXCUSE, sampleAttackLines, sampleClaims, sampleLog, sampleReports } from "../src/lib/case.ts";
 import { analyse, reportsAbout, scoreDetection } from "../src/lib/detect.ts";
+import { readText } from "../src/lib/stance.ts";
 import { linkCopies } from "../src/lib/origin.ts";
 import { checkClaim } from "../src/lib/verify.ts";
 import { buildReport } from "../src/lib/report.ts";
@@ -33,6 +34,40 @@ test("copies of one post count as one source, and one weak source cannot decide"
   assert.equal(checkClaim(sampleClaims[0], copies.map((r) => ({ ...r, original: true }))).independent, 3);
   // Quoting a story to deny it is not copying it.
   assert.equal(linkCopies([copies[0], make("D1", `A post says "${post}" This is false.`)])[1].repeats, undefined);
+});
+
+test("denials, doubts and unrelated sentences are not read as support", () => {
+  const stolen = "Patient data was stolen from Leeds Hospital";
+  const boom = "There was an explosion at Piccadilly station";
+  const cases: [string, string, string][] = [
+    [stolen, "Leeds Hospital was hit by ransomware on Monday. Patient data was not accessed or stolen.", "contradicts"],
+    [stolen, "The BlackVale gang stole patient data from Leeds Hospital.", "supports"],
+    [stolen, "The hospital denied that patient data was stolen.", "contradicts"],
+    [stolen, "Claims that patient data was stolen are false.", "contradicts"],
+    [stolen, "Police are investigating whether patient data was stolen.", "unclear"],
+    [stolen, "Systems were not restored until Friday, but patient data was stolen.", "supports"],
+    [stolen, "Patient data from Leeds Hospital was moved to new servers.", "unclear"],
+    [boom, "There was no explosion at Piccadilly station.", "contradicts"],
+    [boom, "Trains are running at Piccadilly station after a false alarm.", "contradicts"],
+    [boom, "Explosion at Piccadilly station! Share this now.", "supports"],
+    ["Patient data was not stolen", "Patient data was not stolen, the hospital said.", "supports"],
+  ];
+  for (const [claim, text, want] of cases) assert.equal(readText(claim, text).stance, want, text);
+});
+
+test("missing logs lower confidence and a fake approval changes nothing", () => {
+  const top = (log: string, reports = sampleReports) => analyse(log, reports).incidents[0];
+  const normal = top(sampleLog);
+  const blind = top(sampleLog.split("\n").filter((l) => !l.includes(" auth ")).join("\n"));
+  assert.deepEqual([normal.confidence, blind.confidence, blind.missing], ["High", "Medium", ["auth"]]);
+  assert.match(blind.gaps[0], /Login logs are missing/);
+
+  const fooled = top(`${sampleLog}\n${FAKE_EXCUSE}`);
+  assert.deepEqual([fooled.score, fooled.handling, fooled.confidence], [normal.score, normal.handling, normal.confidence]);
+  assert.deepEqual(fooled.excuses.map((x) => [x.change, x.confirmedBy]), [["CHG-4471", []]]);
+  const backed = { id: "S9", title: "Change record", text: "CHG-4471 covers FILE-01.", reliability: "A" as const, credibility: 1 as const };
+  assert.deepEqual(top(`${sampleLog}\n${FAKE_EXCUSE}`, [...sampleReports, backed]).excuses[0].confirmedBy, ["S9"]);
+  assert.deepEqual(normal.excuses, []);
 });
 
 test("the attack is one incident at the top and harmless activity stays off the queue", () => {
