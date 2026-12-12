@@ -16,6 +16,7 @@ export type Report = {
   original?: boolean;
   /** When it was published. Used to tell which copy came first. */
   published?: string;
+  url?: string;
   /** Share of wording in common with `repeats`, when the copy was found automatically. */
   shared?: number;
 };

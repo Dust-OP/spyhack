@@ -3,13 +3,20 @@ import { extractGraph, type EntityType } from "./entities.ts";
 import { checkClaim, type Check, type Corrections } from "./verify.ts";
 import { readIntel } from "./detect.ts";
 import { linkCopies } from "./origin.ts";
+import type { Need } from "./plan.ts";
 
-export function buildReport(caseName: string, reports: Report[], types: readonly EntityType[], check = true, corrections: Corrections = {}) {
+export function buildReport(caseName: string, reports: Report[], types: readonly EntityType[], check = true, corrections: Corrections = {}, plan?: { question: string; answer: string; needs: Need[] }) {
   const { entities, links } = extractGraph(reports, types);
   const checks: Check[] = readIntel(reports, corrections).map((m) => checkClaim(m.claim, reports, corrections[m.claim]));
   const cite = (c: Check, stance: string) => c.evidence.filter((e) => e.stance === stance).map((e) => e.report.id).join(", ");
 
-  const out = [`# ${caseName}`, "", "## Findings", ""];
+  const out = [`# ${caseName}`, ""];
+  if (plan) {
+    out.push("## Question", "", plan.question, "", "## Answer", "", plan.answer, "", "## What we know and do not know", "");
+    for (const n of plan.needs) out.push(`- **${n.question}** ${n.status}. ${n.found}${n.from.length ? ` [${n.from.join(", ")}]` : ""}${n.next ? ` Next: ${n.next}` : ""}`);
+    out.push("");
+  }
+  out.push("## Findings", "");
   if (!checks.length) out.push("No report names a hostile address.");
   for (const c of checks) {
     const against = cite(c, "contradicts");

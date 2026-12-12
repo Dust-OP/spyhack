@@ -3,7 +3,9 @@ import { test } from "node:test";
 import { FAKE_EXCUSE, sampleAttackLines, sampleClaims, sampleLog, sampleReports } from "../src/lib/case.ts";
 import { analyse, reportsAbout, scoreDetection } from "../src/lib/detect.ts";
 import { readText } from "../src/lib/stance.ts";
+import { readDate, readReports } from "../src/lib/import.ts";
 import { linkCopies } from "../src/lib/origin.ts";
+import { answerFor, planFor } from "../src/lib/plan.ts";
 import { checkClaim } from "../src/lib/verify.ts";
 import { buildReport } from "../src/lib/report.ts";
 import { ENTITY_TYPES } from "../src/lib/entities.ts";
@@ -68,6 +70,36 @@ test("missing logs lower confidence and a fake approval changes nothing", () => 
   const backed = { id: "S9", title: "Change record", text: "CHG-4471 covers FILE-01.", reliability: "A" as const, credibility: 1 as const };
   assert.deepEqual(top(`${sampleLog}\n${FAKE_EXCUSE}`, [...sampleReports, backed]).excuses[0].confirmedBy, ["S9"]);
   assert.deepEqual(normal.excuses, []);
+});
+
+test("the plan shows what is answered and what to find out next", () => {
+  const { incidents } = analyse(sampleLog, sampleReports);
+  const status = (needs: ReturnType<typeof planFor>) => Object.fromEntries(needs.map((n) => [n.id, n.status]));
+  const attack = planFor(incidents[0], sampleReports, ["Customer payment records were stolen"]);
+  assert.deepEqual(status(attack), {
+    recover: "Not answered", "own-Customer payment records were stolen": "Not answered", data: "Partly answered", spread: "Partly answered",
+    harmless: "Answered", "who-203.0.113.45": "Answered", entry: "Answered",
+  });
+  assert.ok(attack.every((n) => (n.status === "Answered") === !n.next));
+  assert.match(answerFor(incidents[0], attack), /real attack.*Confidence: high\. 4 of 7/);
+
+  const backup = incidents.find((i) => i.ips.includes("198.51.100.20"))!;
+  assert.deepEqual(status(planFor(backup, sampleReports)), { harmless: "Answered", "who-198.51.100.20": "Answered" });
+
+  const blind = analyse(sampleLog.split("\n").filter((l) => !l.includes(" auth ")).join("\n"), sampleReports).incidents[0];
+  assert.equal(status(planFor(blind, sampleReports)).entry, "Not answered");
+});
+
+test("many reports can be read from text, CSV and JSON", () => {
+  const pasted = readReports("Source: Police statement\nDate: 11/12/2026 09:30\nGrade: A1\nLink: https://example.org/a\nThere was no explosion.\n\nSecond report.").drafts;
+  assert.deepEqual(pasted.map((d) => [d.title, d.reliability, d.credibility, d.published, d.url]), [["Police statement", "A", 1, "2026-12-11T09:30", "https://example.org/a"], ["Second report.", "F", 6, undefined, undefined]]);
+  assert.equal(readReports("One.\n\nStill one.\n---\nTwo.").drafts.length, 2);
+  const csv = readReports('title,text,url\nA,"Line one, ""quoted""\nline two",javascript:alert(1)\nB,,', "x.csv");
+  assert.deepEqual(csv.drafts.map((d) => [d.text, d.url]), [['Line one, "quoted"\nline two', undefined]]);
+  assert.match(csv.problem ?? "", /1 had no text/);
+  assert.equal(readReports(JSON.stringify({ sources: sampleReports }), "case.json").drafts.length, sampleReports.length);
+  assert.match(readReports("{oops", "x.json").problem ?? "", /not valid JSON/);
+  assert.deepEqual([readDate("31/02/2026"), readDate("yesterday"), readDate("2026-12-11")], [undefined, undefined, "2026-12-11T00:00"]);
 });
 
 test("the attack is one incident at the top and harmless activity stays off the queue", () => {

@@ -16,7 +16,7 @@ export function ReportsStep({ related }: { related: Report[] }) {
   const { entities, links } = extractGraph(related, types);
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[1fr_380px]">
+    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1fr_380px]">
       <Panel title="Links found in reports about this incident">
         {related.length === 0 ? (
           <p className="text-muted">No report mentions the addresses, accounts or hosts in this incident.</p>

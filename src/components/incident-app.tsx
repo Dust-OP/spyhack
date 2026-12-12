@@ -4,10 +4,12 @@ import { useState } from "react";
 import { FAKE_EXCUSE, sampleAttackLines, sampleLog } from "@/lib/case";
 import { analyse, reportsAbout, scoreDetection, SEVERITY, type Incident } from "@/lib/detect";
 import { DATA_DATES } from "@/lib/open-data";
+import { answerFor, defaultQuestion, planFor } from "@/lib/plan";
 import { useReports } from "@/lib/use-reports";
 import type { Corrections } from "@/lib/verify";
 import { CaseReport } from "./case-report";
 import { ClaimStep } from "./claim-step";
+import { PlanStep } from "./plan-step";
 import { ReportsStep } from "./reports-step";
 import { button, field, link, Panel, primary, VerdictTag } from "./ui";
 
@@ -19,13 +21,14 @@ const HANDLING_COLOUR: Record<Incident["handling"], string> = {
   "Keep on record": "text-muted",
 };
 type Decision = "approved" | "rejected";
-const STEPS = ["What happened", "What reports say", "Is it true?", "Response"];
+const STEPS = ["Plan", "What happened", "What reports say", "Is it true?", "Response"];
 
 export function IncidentApp() {
   const { reports } = useReports();
   const [log, setLog] = useState(sampleLog);
   const [excuse, setExcuse] = useState(false);
   const [noLogins, setNoLogins] = useState(false);
+  const [plans, setPlans] = useState<Record<string, { question?: string; extra: string[] }>>({});
   const [checkReports, setCheckReports] = useState(true);
   const [selectedKey, setSelectedKey] = useState("");
   const [step, setStep] = useState(0);
@@ -41,6 +44,10 @@ export function IncidentApp() {
   const keyOf = (i: Incident) => `${i.alerts[0].title}|${i.events[0].raw}`;
   const incident = incidents.find((i) => keyOf(i) === selectedKey) ?? incidents[0];
   const before = tampered === log ? undefined : analyse(log, reports, checkReports, corrections).incidents[0];
+  const planKey = incident ? incident.title : "";
+  const plan = plans[planKey] ?? { extra: [] };
+  const setPlan = (change: Partial<typeof plan>) => setPlans({ ...plans, [planKey]: { ...plan, ...change } });
+  const needs = incident ? planFor(incident, reports, plan.extra, corrections) : [];
   const score = tampered === sampleLog ? scoreDetection(incidents, sampleAttackLines) : null;
   const urgent = incidents.filter((i) => i.handling !== "Keep on record").length;
 
@@ -91,7 +98,7 @@ export function IncidentApp() {
           <div className="min-w-0 space-y-5">
             <h2 id="active-case" tabIndex={-1} className="case-title"><span>{incident.id}</span>{incident.title}</h2>
             <nav className="stages" aria-label="Steps for this incident">
-              <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {STEPS.map((name, n) => (
                   <li key={name}>
                     <button
@@ -107,6 +114,17 @@ export function IncidentApp() {
             </nav>
 
             {step === 0 && (
+              <PlanStep
+                key={keyOf(incident)}
+                question={plan.question ?? defaultQuestion(incident)}
+                onQuestion={(question) => setPlan({ question })}
+                answer={answerFor(incident, needs)}
+                needs={needs}
+                onAdd={(claim) => setPlan({ extra: [...new Set([...plan.extra, claim])] })}
+                onRemove={(claim) => setPlan({ extra: plan.extra.filter((c) => c !== claim) })}
+              />
+            )}
+            {step === 1 && (
               <>
                 <Panel title="Why it has this priority" side={<span className={`text-sm ${HANDLING_COLOUR[incident.handling]}`}>{incident.handling}</span>}>
                   <div className="grid gap-5 sm:grid-cols-2">
@@ -187,17 +205,17 @@ export function IncidentApp() {
               </>
             )}
 
-            {step === 1 && <ReportsStep key={keyOf(incident)} related={reportsAbout(incident, reports)} />}
-            {step === 2 && (
+            {step === 2 && <ReportsStep key={keyOf(incident)} related={reportsAbout(incident, reports)} />}
+            {step === 3 && (
               <ClaimStep
                 key={keyOf(incident)}
-                claims={incident.intel.map((m) => m.claim)}
+                claims={[...incident.intel.map((m) => m.claim), ...plan.extra]}
                 corrections={corrections}
                 onCorrect={(claim, id, stance) => setCorrections({ ...corrections, [claim]: { ...corrections[claim], [id]: stance } })}
               />
             )}
 
-            {step === 3 && (
+            {step === 4 && (
               <>
                 {incident.intel.length > 0 && (
                   <Panel title="What reports say">
@@ -278,7 +296,7 @@ export function IncidentApp() {
                     </ul>
                   </Panel>
                 )}
-                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} />
+                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} question={plan.question} extra={plan.extra} />
               </>
             )}
 
@@ -298,7 +316,7 @@ export function IncidentApp() {
         </div>
       )}
 
-      {(!incident || step === 0) && (
+      {(!incident || step === 1) && (
         <Panel title="Security log" side={log !== sampleLog && <button className={button} onClick={() => setLog(sampleLog)}>Restore sample</button>}>
           <textarea aria-label="Security log" spellCheck={false} rows={10} wrap="off" className={`${field} w-full font-mono text-xs`} value={log} onChange={(e) => setLog(e.target.value)} />
           {rejected.length > 0 && <p className="mt-2 text-sm text-warning">Could not read line{rejected.length === 1 ? "" : "s"} {rejected.slice(0, 10).join(", ")}{rejected.length > 10 ? ` and ${rejected.length - 10} more` : ""}.</p>}

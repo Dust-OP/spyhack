@@ -8,20 +8,21 @@ See [docs/DECISIONS.md](docs/DECISIONS.md) for what we agreed and what is still 
 
 ## What it does
 
-Pick a security incident and work through four steps:
+Pick a security incident and work through five steps:
 
-1. **What happened:** alerts grouped into one incident, with its priority and what is still unknown.
-2. **What reports say:** the names, systems and links found in reports about it.
-3. **Is it true?** Claims checked against graded sources. Repeated reports count once.
-4. **Response:** a person approves or rejects each option. It also shows known weaknesses on the affected systems and long-term fixes. The case can be downloaded as a report or as STIX.
+1. **Plan:** the question to answer, which parts are still open, and what to find out next.
+2. **What happened:** alerts grouped into one incident, with its priority and what is still unknown.
+3. **What reports say:** the names, systems and links found in reports about it. Paste many reports at once, or drop in txt, md, csv or json files.
+4. **Is it true?** Claims checked against graded sources. Repeated reports count once.
+5. **Response:** a person approves or rejects each option. It also shows known weaknesses on the affected systems and long-term fixes. The case can be downloaded as a report or as STIX.
 
 ## Demo
 
-1. Open "Large transfer out of FILE-01". On step 2, a forum post blames `198.51.100.20`.
-2. On step 3, that claim is contradicted. The asset register shows the address is the company's own backup server.
-3. On step 4, blocking the backup server is on hold.
+1. Open "Large transfer out of FILE-01". On step 3, a forum post blames `198.51.100.20`.
+2. On step 4, that claim is contradicted. The asset register shows the address is the company's own backup server.
+3. On step 5, blocking the backup server is on hold.
 4. Turn off "Check reports before acting on them". The app now offers to block the backups.
-5. Turn the check back on. Open the most urgent incident, go to step 1 and find "Try to fool it". Add a fake approval to the log: the priority stays at 100. Remove the login logs: confidence drops and the app says what it can no longer tell.
+5. Turn the check back on. Open the most urgent incident, go to step 2 and find "Try to fool it". Add a fake approval to the log: the priority stays at 100. Remove the login logs: confidence drops and the app says what it can no longer tell. Go back to step 1: "How did they get in?" is open again.
 
 ## How it works
 
@@ -59,4 +60,4 @@ The incident grouping and ranking, the claim check, the link between a failed cl
 
 ## Other third-party work
 
-Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system. The way we read denials follows the NegEx method, as used by [negspacy](https://github.com/jenojp/negspacy). The missing-log and fake-approval checks were inspired by [autonomous-soc-agent](https://github.com/whrjsdnr/autonomous-soc-agent) and [AiSOC](https://github.com/beenuar/AiSOC); the code is ours.
+Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system. The way we read denials follows the NegEx method, as used by [negspacy](https://github.com/jenojp/negspacy). The missing-log and fake-approval checks were inspired by [autonomous-soc-agent](https://github.com/whrjsdnr/autonomous-soc-agent) and [AiSOC](https://github.com/beenuar/AiSOC); the code is ours. The plan step takes the idea of ranking what is missing from [worldgraph](https://github.com/Forkei/worldgraph).

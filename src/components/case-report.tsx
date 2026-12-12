@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { CASE_NAME } from "@/lib/case";
 import { ENTITY_TYPES } from "@/lib/entities";
-import type { Incident } from "@/lib/detect";
+import { readIntel, type Incident } from "@/lib/detect";
+import { answerFor, defaultQuestion, planFor } from "@/lib/plan";
 import { buildReport } from "@/lib/report";
 import { toStix } from "@/lib/stix";
 import { useReports } from "@/lib/use-reports";
@@ -19,12 +20,18 @@ function download(name: string, type: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-export function CaseReport({ checkReports, corrections, incident }: { checkReports: boolean; corrections: Corrections; incident: Incident }) {
+type Props = { checkReports: boolean; corrections: Corrections; incident: Incident; question?: string; extra: string[] };
+
+export function CaseReport({ checkReports, corrections, incident, question, extra }: Props) {
   const { reports } = useReports();
   const [skipWeak, setSkipWeak] = useState(false);
   const [copied, setCopied] = useState("");
   const used = skipWeak ? reports.filter((r) => "ABC".includes(r.reliability)) : reports;
-  const { markdown, entities, links, checks } = buildReport(CASE_NAME, used, ENTITY_TYPES, checkReports, corrections);
+  // Read the claims again from the sources this report uses, so it never cites one it leaves out.
+  const intel = readIntel(used, corrections).filter((m) => incident.ips.includes(m.ip));
+  const needs = planFor({ ...incident, intel }, used, extra, corrections);
+  const plan = { question: question ?? defaultQuestion(incident), answer: answerFor(incident, needs), needs };
+  const { markdown, entities, links, checks } = buildReport(CASE_NAME, used, ENTITY_TYPES, checkReports, corrections, plan);
 
   async function copy(id: string, text: string) {
     try {

@@ -18,7 +18,7 @@ export default function Home() {
       <div className="intro">
         <p>Northgate Logistics / Fictional case</p>
         <h1>Incident review</h1>
-        <span>Choose an incident, compare reports and check the evidence before deciding how to respond.</span>
+        <span>Choose an incident, see what we still need to find out, then check the evidence before deciding how to respond.</span>
       </div>
       <IncidentApp />
     </main>
