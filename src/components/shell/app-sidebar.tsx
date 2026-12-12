@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, FlaskConical, LayoutDashboard, ShieldAlert } from "lucide-react";
+import { FileText, FlaskConical, LayoutDashboard, Route, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -12,6 +12,7 @@ import { BrandMark } from "./brand";
 
 const PAGES = [
   { href: "/", title: "Overview", icon: LayoutDashboard },
+  { href: "/incidents/example", title: "Worked example", icon: Route },
   { href: "/incidents", title: "Incidents", icon: ShieldAlert },
   { href: "/reports", title: "Reports", icon: FileText },
   { href: "/evidence", title: "Evidence", icon: FlaskConical },
