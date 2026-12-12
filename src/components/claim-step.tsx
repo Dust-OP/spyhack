@@ -51,6 +51,7 @@ export function ClaimStep({ claims, corrections, onCorrect }: Props) {
             ) : (
               <p className="text-muted">No report here supports or contradicts this claim. That does not make it false.</p>
             )}
+            {check.held && <p className="mt-3 text-sm text-warning">{check.held}</p>}
             <p className="mt-3 text-sm text-muted">
               Independent sources counted: {check.independent}. Each counts by its grade, and repeated reports count once.
             </p>
@@ -66,7 +67,12 @@ export function ClaimStep({ claims, corrections, onCorrect }: Props) {
                       <span className="font-mono text-muted">{e.report.reliability}{e.report.credibility}</span>
                     </p>
                     {e.quote && <p className="mt-1 text-sm text-muted">“{e.quote}”</p>}
-                    {e.report.repeats && <p className="mt-1 text-sm text-warning">Repeats {e.report.repeats}{e.counted ? "" : ", so it adds no weight"}.</p>}
+                    {e.report.repeats && (
+                      <p className="mt-1 text-sm text-warning">
+                        {e.report.shared ? `Copies ${e.report.repeats}: ${Math.round(e.report.shared * 100)}% of the wording matches` : `Repeats ${e.report.repeats}`}
+                        {e.counted ? "" : ", so it adds no weight"}.
+                      </p>
+                    )}
                   </div>
                   <label className="text-xs text-muted">
                     {overrides[e.report.id] ? "Your reading" : "Suggested reading"}

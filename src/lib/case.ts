@@ -12,6 +12,12 @@ export type Report = {
   credibility: Credibility;
   /** Set when this report only repeats another one. Both then count as one source. */
   repeats?: string;
+  /** Set when a person says this report is not a copy, so it is never linked automatically. */
+  original?: boolean;
+  /** When it was published. Used to tell which copy came first. */
+  published?: string;
+  /** Share of wording in common with `repeats`, when the copy was found automatically. */
+  shared?: number;
 };
 
 export const RELIABILITY: Record<Reliability, string> = {

@@ -18,14 +18,14 @@ An earlier version of this file had the two side tracks the other way round.
 
 ## How the platform works
 
-Checked on 12 December 2026 against the code in pull request 6.
+Checked on 12 December 2026.
 
 | Stage | Track | What we have | What is missing |
 |---|---|---|---|
 | 1. Planning and direction | Side 2 | Nothing. The app opens on a list of incidents. | A place to write the question we need to answer, and what we need to find out |
 | 2. Intelligence collection | Side 2 | Paste a log, or type in reports one at a time | Adding many reports at once, with the date and link of each |
 | 3. Data processing | Side 2 | Finds addresses, computers, accounts, web domains, known weaknesses and some organisations | People, places, events and gang names |
-| 4. Information verification | Side 1 | Weighs graded sources for and against a claim | Understanding sentences, and finding where a story started. See "Known problems". |
+| 4. Information verification | Side 1 | Weighs graded sources for and against a claim. Finds copied reports and links them to the earliest one. | Understanding sentences, and spotting the same story told in different words. See "Known problems". |
 | 5. Intelligence analysis | Side 2 | Links graph, alerts grouped into incidents, 551 Sigma rules | Links and patterns in text that the fixed rules cannot read |
 | 6. Reporting and dissemination | Side 2 | Draft report with sources, and a STIX file for other tools | An answer to the question set in stage 1 |
 | 7. Cybersecurity application | Main | Ranked incidents with reasons and unknowns. Blocking an address is held if the report blaming it is wrong. A person approves each action. | AI support, which the main track asks about |
@@ -48,6 +48,7 @@ This already works with our sample data:
 
 - The four-step flow works with our sample data.
 - If a person corrects how a report was read, the new result carries through to the Response step and the draft report.
+- Copied reports are linked to the earliest one by comparing their wording. A person can overrule the link.
 - A person approves or rejects each response. The demo does not change any real system.
 - Detection uses 551 open-source Sigma rules as well as our own. Fixes come from MITRE ATT&CK, and known weaknesses from CISA and EPSS.
 - A case can be exported as STIX 2.1, the standard format for sharing threat information. We checked the file with the official validator, but have not imported it into another tool.
@@ -61,21 +62,16 @@ The app is not reliable on text outside our sample, because it matches names and
 |---|---|---|
 | False bomb rumour, denied by the police | "Not enough evidence" | Contradicted |
 | "Patient data was stolen", denied by the hospital | "Supported" | Contradicted |
-| The same post copied three times, with nobody marking the copies | "Supported", counted as 3 independent sources | Counted as 1 source |
 
-The last one matters most for side track 1, because copying a false story many times is a common disinformation method. Today a person has to mark each copy by hand.
-
-Counting copies once is not enough on its own. In the same test, one unconfirmed source graded C3 was still enough for "Supported".
+A third problem is now fixed: the same post copied three times used to count as three independent sources and come out as "Supported". The app now links the copies and counts them once. A verdict also needs two independent sources, or one graded A or B. It still misses a copy that has been rewritten in different words.
 
 ## Proposed next steps, not agreed yet
 
-In this order. The first two do not need an AI model.
+In this order:
 
-1. **Find where a story came from.** Compare the wording of reports, link the copies and show the earliest one. In a small trial this found every copy, but missed a report that said the same thing in different words.
-2. **Make "Supported" harder to get.** Ask for two independent sources, or one graded A or B.
-3. **Let an AI model read the reports.** It says whether each report supports or denies a claim, and must quote the sentence. The app rejects a quote that is not in the report. Our own rules still decide the verdict.
-4. **Add stage 1 and improve stage 2.** Start with a question, then paste in many reports at once. The final report answers the question.
-5. **Name the disinformation method,** using the open DISARM list. For example, copied posts are "Use Copypasta" (T0084.001).
+1. **Let an AI model read the reports.** It says whether each report supports or denies a claim, and must quote the sentence. The app rejects a quote that is not in the report. Our own rules still decide the verdict.
+2. **Add stage 1 and improve stage 2.** Start with a question, then paste in many reports at once. The final report answers the question.
+3. **Name the disinformation method,** using the open DISARM list. For example, copied posts are "Use Copypasta" (T0084.001).
 
 ## Still to settle
 
