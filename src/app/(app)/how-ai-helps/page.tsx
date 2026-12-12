@@ -65,8 +65,9 @@ export default function HowAiHelps() {
         <Panel title="Try it in the app">
           <ol className="list-decimal space-y-2 pl-5 text-sm">
             <li>Open <Link className={link} href="/incidents">Incidents</Link> and go to “What the rules passed over” at the bottom.</li>
-            <li>Press “Copy the prompt”, give it to an AI, and paste the answer back.</li>
-            <li>If the AI finds an attack or cannot tell, you can raise a case. If it says harmless, nothing changes.</li>
+            <li>Turn on “Let the AI watch this log”. From then on it reads each new log line that no rule matched, by itself.</li>
+            <li>Press “Add a real attack our rules miss”. The AI reads it, our code checks its quote, and a case appears for a person.</li>
+            <li>If no AI is connected, copy the prompt to any AI and paste its answer back.</li>
           </ol>
         </Panel>
 
@@ -103,7 +104,7 @@ export default function HowAiHelps() {
               <li>The normal cases come from one computer, over about one day.</li>
               <li>In this test the AI also flagged or doubted every attack that the rules found. We keep the rules because they give the same answer every time and work without an AI.</li>
               <li>The AI may have seen these public recordings before. We hid tool, computer and user names to reduce that.</li>
-              <li>In this test, code sent the cases to the AI. In the app, a person copies the prompt and pastes the answer. The sorting rule is the same.</li>
+              <li>The app uses the same sorting rule as this test, but asks the AI in slightly different words. We have not repeated the full test through the app.</li>
             </ul>
           </Panel>
           <Panel title={`The ${missed.length} attacks we missed`}>

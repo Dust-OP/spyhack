@@ -43,7 +43,9 @@ Its results come from the same code as the app. The AI's answers are saved in `s
 
 Open **How AI helps** in the side menu to watch 294 real log samples being sorted, step by step. On those samples, attacks that reached a person rose from 66 of 147 with rules only to 136. Normal cases sent to a person rose from 3 of 147 to 5. We fixed the rule in Git before running that test.
 
-To use it on a log, open **Incidents** and go to "What the rules passed over".
+To use it, open **Incidents**, go to "What the rules passed over" and turn on "Let the AI watch this log". From then on the AI reads each new log line that no rule matched, and raises a case by itself. A person still decides what to do about it.
+
+This needs an AI on the server. On a laptop with Claude Code, run `AI_LOCAL=claude-code npm run dev`. On the live site, set one of the keys in `src/lib/agent/providers.ts`; people must then log in to use it. Without an AI, you can copy the prompt and paste the answer.
 
 ## Does it work?
 
