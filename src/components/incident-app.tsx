@@ -53,22 +53,24 @@ export function IncidentApp() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded border border-border bg-panel px-4 py-3">
-        <p>
-          {events.length} log lines, {alerts.length} alerts, {incidents.length} incidents,{" "}
-          <strong className="text-warning">{urgent} to look at</strong>
-        </p>
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
+      <div className="signals">
+        <dl>
+          <div><dt>Log lines</dt><dd>{events.length}</dd></div>
+          <div><dt>Alerts</dt><dd>{alerts.length}</dd></div>
+          <div><dt>Incidents</dt><dd>{incidents.length}</dd></div>
+          <div><dt>Need review</dt><dd>{urgent}</dd></div>
+        </dl>
+        <label className="review-toggle">
           <input type="checkbox" className="accent-accent" checked={checkReports} onChange={() => setCheckReports(!checkReports)} />
-          Check reports before acting on them
+          <span>Check reports before acting on them{!checkReports && <strong className="block text-warning">Off · Unverified reports may affect responses</strong>}</span>
         </label>
       </div>
 
       {!incident ? (
         <Panel title="No incidents"><p className="text-muted">The rules found nothing suspicious in this log.</p></Panel>
       ) : (
-        <div className="grid gap-5 items-start lg:grid-cols-[280px_1fr]">
-          <Panel title="Incidents, most urgent first">
+        <div className="review-grid grid gap-5 items-start lg:grid-cols-[300px_minmax(0,1fr)]">
+          <Panel title="Incidents by priority">
             <ul className="space-y-2">
               {incidents.map((i) => (
                 <li key={keyOf(i)}>
@@ -77,6 +79,10 @@ export function IncidentApp() {
                     onClick={() => {
                       setSelectedKey(keyOf(i));
                       setStep(0);
+                      // Move past the stacked incident list on a small screen.
+                      if (window.matchMedia("(max-width: 1023px)").matches) {
+                        document.getElementById("active-case")?.focus();
+                      }
                     }}
                     className={`w-full cursor-pointer rounded border p-3 text-left focus-visible:outline-2 focus-visible:outline-accent ${i === incident ? "border-accent" : "border-border hover:border-muted"}`}
                   >
@@ -90,8 +96,8 @@ export function IncidentApp() {
           </Panel>
 
           <div className="min-w-0 space-y-5">
-            <h2 className="text-xl font-medium">{incident.id}: {incident.title}</h2>
-            <nav aria-label="Steps for this incident">
+            <h2 id="active-case" tabIndex={-1} className="case-title"><span>{incident.id}</span>{incident.title}</h2>
+            <nav className="stages" aria-label="Steps for this incident">
               <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {STEPS.map((name, n) => (
                   <li key={name}>
@@ -100,7 +106,7 @@ export function IncidentApp() {
                       onClick={() => setStep(n)}
                       className={`w-full cursor-pointer rounded border px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-accent ${n === step ? "border-accent bg-panel" : "border-border text-muted hover:border-muted"}`}
                     >
-                      {n + 1}. {name}
+                      <span>0{n + 1}</span> {name}
                     </button>
                   </li>
                 ))}
@@ -124,6 +130,7 @@ export function IncidentApp() {
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <h3 className="text-sm text-muted">Priority {incident.score} of 100</h3>
+                      <progress aria-label="Incident priority" max={100} value={incident.score} />
                       <ul className="mt-1 space-y-1 text-sm">
                         {incident.factors.map((f) => (
                           <li key={f.label} className="flex justify-between gap-3"><span>{f.label}</span><span className="font-mono">{f.points > 0 ? "+" : ""}{f.points}</span></li>
@@ -169,7 +176,7 @@ export function IncidentApp() {
                 </Panel>
 
                 <Panel title="Timeline">
-                  <ol className="space-y-4">
+                  <ol className="chronology space-y-4">
                     {[...incident.alerts].sort((a, b) => a.events[0].time - b.events[0].time).map((a) => (
                       <li key={a.id} className="grid grid-cols-[92px_1fr] gap-3">
                         <span className="font-mono text-sm text-muted">{clock(a.events[0].time)}</span>
@@ -298,7 +305,8 @@ export function IncidentApp() {
                 className={primary}
                 onClick={() => {
                   setStep(step + 1);
-                  window.scrollTo({ top: 0 });
+                  document.getElementById("active-case")?.focus();
+                  document.getElementById("active-case")?.scrollIntoView({ block: "start" });
                 }}
               >
                 Next: {STEPS[step + 1]}
