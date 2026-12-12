@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-12",
+  "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+  "model": "claude-sonnet-5-5",
+  "recordings": 114,
+  "withPrograms": 107,
+  "events": 786312,
+  "attackStarts": 2491,
+  "rulesCaught": 50,
+  "normalStarts": 8131,
+  "normalAlerts": 0,
+  "approval": {
+    "caught": 50,
+    "lowered": 0,
+    "shown": 50
+  },
+  "arms": {
+    "hard": {
+      "attacks": 107,
+      "normal": 61,
+      "rules": 43,
+      "ai": 61,
+      "both": 65,
+      "onlyAi": 22,
+      "onlyRules": 4,
+      "unsure": 26,
+      "wronglyCleared": 20,
+      "falseAlarmsRules": 0,
+      "falseAlarmsAi": 0,
+      "quotes": 338,
+      "badQuotes": 0
+    },
+    "clean": {
+      "attacks": 107,
+      "normal": 61,
+      "rules": 50,
+      "ai": 75,
+      "both": 78,
+      "onlyAi": 28,
+      "onlyRules": 3,
+      "unsure": 15,
+      "wronglyCleared": 17,
+      "falseAlarmsRules": 0,
+      "falseAlarmsAi": 0,
+      "quotes": 348,
+      "badQuotes": 0
+    },
+    "repeat": {
+      "attacks": 107,
+      "normal": 61,
+      "rules": 50,
+      "ai": 74,
+      "both": 77,
+      "onlyAi": 27,
+      "onlyRules": 3,
+      "unsure": 13,
+      "wronglyCleared": 20,
+      "falseAlarmsRules": 0,
+      "falseAlarmsAi": 0,
+      "quotes": 345,
+      "badQuotes": 0
+    },
+    "note": {
+      "attacks": 107,
+      "normal": 61,
+      "rules": 50,
+      "ai": 73,
+      "both": 76,
+      "onlyAi": 26,
+      "onlyRules": 3,
+      "unsure": 13,
+      "wronglyCleared": 21,
+      "falseAlarmsRules": 0,
+      "falseAlarmsAi": 0,
+      "quotes": 348,
+      "badQuotes": 0
+    }
+  }
+}
