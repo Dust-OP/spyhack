@@ -20,7 +20,7 @@ type Page = { url: URL; type: string; body: Buffer };
 function get(url: URL, signal: AbortSignal): Promise<{ status: number; headers: http.IncomingHttpHeaders; body: Buffer }> {
   return new Promise((resolve, reject) => {
     const client = url.protocol === "https:" ? https : http;
-    const request = client.get(url, { agent: agentFor(url.href), signal, headers: { "user-agent": "Mozilla/5.0 (compatible; report-reader)", accept: "text/html,application/pdf,text/plain", "accept-encoding": "identity" } }, (response) => {
+    const request = client.get(url, { agent: agentFor(url.href), signal, headers: { "user-agent": "Mozilla/5.0 (compatible; report-reader)", accept: "text/html,application/pdf,text/plain,*/*;q=0.5", "accept-encoding": "identity" } }, (response) => {
       const status = response.statusCode ?? 0;
       if (status >= 300 && status < 400) { response.destroy(); return resolve({ status, headers: response.headers, body: Buffer.alloc(0) }); }
       const parts: Buffer[] = [];

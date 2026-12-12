@@ -1,6 +1,6 @@
 import type { Report } from "../case.ts";
-import { analyse, type Incident } from "../detect.ts";
-import { findEntities } from "../entities.ts";
+import { analyse, companyReports, type Incident } from "../detect.ts";
+import { findEntities, sentences } from "../entities.ts";
 import { compareExplanations } from "../explain.ts";
 import { checkFindings } from "../findings.ts";
 import { linkCopies } from "../origin.ts";
@@ -95,20 +95,23 @@ export function engineView(agent: Pick<Agent, "challenge" | "objective" | "log">
     ],
     ideas: incidents.flatMap((i) => i.actions.map((a): Idea => {
       const ip = a.id.startsWith("block-") ? a.id.slice(6) : "";
-      return { key: a.id, title: a.title, effect: a.effect, hypothesis: intel.some((m) => m.ip === ip) ? `claim-${ip}` : `explain-outsider`, needsTrue: true, sensitive: true, held: a.held };
+      const named = intel.some((m) => m.ip === ip);
+      // Containing an attack matters whoever is behind it, so these steps only fall away
+      // if the activity turns out to be normal company work.
+      return { key: a.id, title: a.title, effect: a.effect, hypothesis: named ? `claim-${ip}` : "explain-normal", needsTrue: named, sensitive: true, held: a.held };
     })),
   };
 }
 
 // 3. What the AI reads, with every quote checked.
 
-export function readPrompt(agent: Agent, hypotheses: Hypothesis[], reports: Report[], solutions: Solution[], top?: Incident) {
+export function readPrompt(agent: Agent, hypotheses: Hypothesis[], reports: Report[], have: string[], others: Hypothesis[], top?: Incident) {
   return `Objective: ${agent.objective}
 ${top ? `\nMost urgent incident in the logs: ${top.title}. ${top.alerts.map((a) => a.why).join(" ").slice(0, 1200)}\n` : ""}
 Do three things.
 1. readings: for each hypothesis, say which reports support or contradict it. If a report does not settle it, leave it out. Check who, what, where and when: a report about a different event settles nothing.
-2. hypotheses: suggest up to 3 new ones that help to answer the objective and that the reports below say something about. Each is one plain statement that could turn out to be false. Give them ids N1, N2, N3 and add at least one reading for each. Suggest none if the ones we have are enough.
-3. solutions: suggest up to 3 new steps a person could take. Link each to the hypothesis it depends on. Set "needs" to "false" if it only makes sense when that hypothesis is wrong.
+2. hypotheses: suggest up to 3 new ones that help to answer the objective and that the reports below say something about. Each is one plain statement that could turn out to be false. Give them ids N1, N2, N3 and add at least one reading for each. Suggest none if the ones we have are enough, or if the reports are about something else.
+3. solutions: suggest up to 3 new steps a person could take to meet the objective. One action per step. Do not repeat or combine steps we have. Link each to the hypothesis it depends on. Set "needs" to "false" if it only makes sense when that hypothesis is wrong.
 
 Rules: copy every quote exactly, character for character, from one report, with 20 to 250 characters. Use plain English and short sentences.
 
@@ -118,8 +121,11 @@ Reply with JSON only, in this form:
 === HYPOTHESES
 ${hypotheses.map((h) => `H${h.n}: ${h.statement}`).join("\n") || "(none yet)"}
 
-=== SOLUTIONS WE HAVE
-${solutions.map((s) => `- ${s.title}`).join("\n") || "(none yet)"}
+=== ALREADY BEING CHECKED BY OUR RULES (do not suggest these again)
+${others.map((h) => `- ${h.statement}`).join("\n") || "(none)"}
+
+=== STEPS WE HAVE
+${have.map((s) => `- ${s}`).join("\n") || "(none yet)"}
 
 === REPORTS
 ${reports.map((r) => `${r.id} (${r.title}, graded ${r.reliability}${r.credibility}${r.published ? `, ${r.published.slice(0, 10)}` : ""}): ${r.text.slice(0, MAX_TEXT).replace(/\s+/g, " ")}`).join("\n\n")}`;
@@ -133,11 +139,11 @@ const ONLY_LOOKS = /^(check|review|monitor|watch|ask|read|compare|find|collect|v
 const CHANGES = /\b(block|isolate|disable|delete|remove|shut|restart|reset|install|patch|publish|post|send|share|tell|warn|announce|contact|report|pay|update|and)\b/i;
 export const isSensitive = (title: string) => !ONLY_LOOKS.test(title) || CHANGES.test(title);
 
-export function readAnswer(answer: string, hypotheses: Hypothesis[], reports: Report[], solutions: Solution[]): AiView {
+export function readAnswer(answer: string, hypotheses: Hypothesis[], reports: Report[], have: string[], others: Hypothesis[] = []): AiView {
   const data = parse(answer);
   const rejected: AiView["rejected"] = [];
   const name = (id: string) => hypotheses.find((h) => `H${h.n}` === id)?.statement;
-  const fresh = rows(data.hypotheses, 3).map((h) => ({ id: str(h.id, 5), statement: str(h.statement, 240) })).filter((h) => h.id && h.statement && !name(h.id));
+  const fresh = rows(data.hypotheses, 3).map((h) => ({ id: str(h.id, 5), statement: str(h.statement, 240).replace(/\.$/, "") })).filter((h) => h.id && h.statement && !name(h.id));
 
   const claims = rows(data.readings, 100).map((r) => {
     const target = str(r.hypothesis, 5);
@@ -153,7 +159,7 @@ export function readAnswer(answer: string, hypotheses: Hypothesis[], reports: Re
   });
 
   const seeds = fresh.flatMap((h) => {
-    const twin = hypotheses.find((x) => alike(x.statement, h.statement));
+    const twin = [...hypotheses, ...others].find((x) => alike(x.statement, h.statement));
     const problem = twin ? `Too close to H${twin.n}.` : readings.some((r) => r.target === h.id) ? "" : "No report with a real quote bears on it.";
     if (problem) rejected.push({ what: h.statement, why: problem });
     return problem ? [] : [{ id: h.id, key: `ai-${slug(h.statement)}`, statement: h.statement, origin: "ai" as const }];
@@ -162,16 +168,41 @@ export function readAnswer(answer: string, hypotheses: Hypothesis[], reports: Re
   const ideas = rows(data.solutions, 3).flatMap((s): Idea[] => {
     const title = str(s.title, 160);
     const hypothesis = str(s.hypothesis, 5);
-    if (!title || !known.has(hypothesis) || solutions.some((x) => alike(x.title, title))) return [];
+    if (!title || !known.has(hypothesis) || have.some((x) => alike(x, title))) return [];
     return [{ key: `ai-${slug(title)}`, title, effect: str(s.effect, 240), hypothesis, needsTrue: str(String(s.needs), 5) !== "false", sensitive: isSensitive(title) }];
   });
   return { readings: readings.filter((r) => known.has(r.target)), seeds, ideas, rejected };
 }
 
+// A real quote can still be over-read: "the fix is missing" does not show that an attacker
+// used the weakness. So a second question shows only the claim and the quote, with no story
+// around them. A reading that is not clearly confirmed counts for nothing.
+
+export function doubtPrompt(view: AiView, hypotheses: Hypothesis[]) {
+  const claim = (id: string) => hypotheses.find((h) => `H${h.n}` === id)?.statement ?? view.seeds.find((s) => s.id === id)?.statement;
+  return `Be strict. For each pair, say whether the quote on its own states or directly shows what is said about the claim. Answer "no" if it needs a guess, if it covers only part of the claim, if it shows something is possible but not that it happened, or if it may be about another event.
+
+${view.readings.map((r, i) => `${i + 1}. Claim: ${claim(r.target)}\n   Quote: "${r.quote}"\n   Is it true that this quote ${r.stance} the claim?`).join("\n")}
+
+Reply with JSON only: {"answers":[{"n":1,"answer":"yes or no"}]}`;
+}
+export function applyDoubt(answer: string, view: AiView): AiView {
+  const yes = new Set(rows(parse(answer).answers, 100).filter((a) => a.answer === "yes").map((a) => Number(a.n)));
+  const readings = view.readings.filter((_, i) => yes.has(i + 1));
+  const dropped = view.readings.filter((_, i) => !yes.has(i + 1)).map((r) => ({ what: `${view.seeds.find((s) => s.id === r.target)?.statement ?? r.target}, from ${r.report}`, why: `The quote is real, but does not show this on its own: “${r.quote.slice(0, 160)}”` }));
+  const seeds = view.seeds.filter((s) => readings.some((r) => r.target === s.id));
+  const lost = new Set(view.seeds.filter((s) => !seeds.includes(s)).map((s) => s.id));
+  return { readings, seeds, ideas: view.ideas.filter((i) => !lost.has(i.hypothesis!)), rejected: [...view.rejected, ...dropped] };
+}
+
 // 4. The verdicts. Rules only, so the same evidence always gives the same answer.
 
 export function readByRules(statement: string, report: Report): { stance: Stance; quote: string } {
-  const [read] = checkClaim(statement, [{ ...report, repeats: undefined, original: true }]).evidence;
+  // A claim about a named weakness is only settled by sentences that name it. Without this,
+  // any page about "exploited in attacks" would seem to support it.
+  const cves = findEntities(statement).filter((e) => e.type === "vulnerability").map((e) => e.name);
+  const text = cves.length ? sentences(report.text).filter((s) => findEntities(s).some((e) => cves.includes(e.name))).join("\n") : report.text;
+  const [read] = checkClaim(statement, [{ ...report, text, repeats: undefined, original: true }]).evidence;
   return { stance: read.stance, quote: read.quote };
 }
 
@@ -190,11 +221,21 @@ export function judge(h: Pick<Hypothesis, "key" | "statement" | "origin" | "n">,
   return { verdict: check.verdict, support: round(check.support), against: round(check.against), note: check.held ?? (yes + no ? `${yes} independent ${yes === 1 ? "source" : "sources"} for, ${no} against.${copies ? ` ${copies} ${copies === 1 ? "copy" : "copies"} not counted.` : ""}` : "No evidence settles this yet.") };
 }
 
-export function stateOf(idea: Pick<Solution, "needs_true">, h: Pick<Hypothesis, "n" | "verdict"> | undefined, held?: string): { state: Solution["state"]; why: string } {
+/** Why a step must wait, however it was suggested: it would act on one of the company's own systems. */
+export function ownSystem(title: string, reports: Report[]): string | undefined {
+  if (!isSensitive(title)) return undefined;
+  for (const { name, type } of findEntities(title)) {
+    const from = type === "address" ? companyReports(name, reports) : [];
+    if (from.length) return `${from.join(" and ")} shows that ${name} is a company system.`;
+  }
+}
+
+export function stateOf(idea: Pick<Solution, "needs_true" | "sensitive">, h: Pick<Hypothesis, "n" | "verdict"> | undefined, held?: string): { state: Solution["state"]; why: string } {
   if (held) return { state: "held", why: held };
   if (!h) return { state: "held", why: "It is not linked to a hypothesis." };
   const [good, bad] = idea.needs_true ? ["Supported", "Contradicted"] : ["Contradicted", "Supported"];
   if (h.verdict === good) return { state: "ready", why: `H${h.n} is ${h.verdict.toLowerCase()}.` };
   if (h.verdict === bad) return { state: "withdrawn", why: `H${h.n} is ${h.verdict.toLowerCase()}.` };
+  if (!idea.sensitive) return { state: "ready", why: `It only looks for more evidence on H${h.n}.` };
   return { state: "held", why: h.verdict === "Disputed" ? `The evidence for H${h.n} conflicts.` : `H${h.n} does not have enough evidence yet.` };
 }

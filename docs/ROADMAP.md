@@ -29,6 +29,8 @@ Keep two things apart, so the design can change without breaking anything:
 | 2 | Plans for other kinds of case, such as a public rumour | 1 | `Forkei/worldgraph` |
 | 3 | Show how to undo each response | 7 | `atc-project/atc-react` |
 
+Persistent agents are built. Their own list of next steps is in [AUTONOMOUS.md](AUTONOMOUS.md).
+
 ## Next: needs an AI key
 
 | # | What | Stage | Learn from |

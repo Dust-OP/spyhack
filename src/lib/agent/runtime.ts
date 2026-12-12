@@ -3,7 +3,7 @@ import { findEntities } from "../entities.ts";
 import { buildBriefing } from "./briefing.ts";
 import type { Collect, Found, Known, Seen } from "./collect.ts";
 import type { Ask, Provider } from "./providers.ts";
-import { engineView, isSensitive, judge, plainSearches, prepare, readAnswer, readByRules, readPrompt, readSearches, searchPrompt, stateOf, SYSTEM_PROMPT, type Idea, type Seed } from "./think.ts";
+import { applyDoubt, doubtPrompt, engineView, isSensitive, judge, ownSystem, plainSearches, prepare, readAnswer, readByRules, readPrompt, readSearches, searchPrompt, stateOf, SYSTEM_PROMPT, type Idea, type Seed } from "./think.ts";
 import { asReport, type Agent, type EvidenceRow, type Hypothesis, type ReadingRow, type Run, type Solution, type Sql } from "./types.ts";
 
 // One pass through the loop: discover, collect, hypothesise, evaluate, re-evaluate.
@@ -16,6 +16,7 @@ const LEASE = "6 minutes";
 const READ_AT_ONCE = 8;
 const POOL = 60;
 const MAX_AI_HYPOTHESES = 8;
+const MAX_AI_SOLUTIONS = 8;
 
 class Ended extends Error {}
 
@@ -81,7 +82,7 @@ export async function runAgent({ sql, collect, askWith, aiRunsPerDay = 100 }: De
     const looked = new Set(evidence.filter((e) => e.source === "nvd.nist.gov").map((e) => e.title.split(": ")[1]));
     const named = [...new Set(evidence.flatMap((e) => findEntities(e.body).filter((x) => x.type === "vulnerability").map((x) => x.name)))];
     const urls = (await sql<{ url: string }>("select url from agent_evidence where agent_id = $1 and url is not null", [agentId])).map((e) => e.url);
-    const known: Known = { urls: new Set(urls), cves: named.filter((c) => !looked.has(c)), sampleCount: evidence.filter((e) => e.source === "Northgate sample case").length };
+    const known: Known = { urls: new Set(urls), cves: agent.challenge === "verify" ? [] : named.filter((c) => !looked.has(c)), sampleCount: evidence.filter((e) => e.source === "Northgate sample case").length };
     const { found, seen } = await collect(agent, queries, known);
     await step("Saving evidence");
     for (const s of seen) await saveSource(sql, agentId, s, change);
@@ -115,11 +116,20 @@ export async function runAgent({ sql, collect, askWith, aiRunsPerDay = 100 }: De
       const batch = unread.slice(-READ_AT_ONCE);
       await step(`Reading ${batch.length} ${batch.length === 1 ? "report" : "reports"}`);
       const given = reports.filter((r) => batch.some((e) => `S${e.n}` === r.id));
-      const answer = await ask(readPrompt(agent, forAi, given, solutions, view.top));
+      const have = [...new Set([...solutions.map((s) => s.title), ...view.ideas.map((i) => i.title)])];
+      const others = hypotheses.filter((h) => !forAi.includes(h));
+      const answer = await ask(readPrompt(agent, forAi, given, have, others, view.top));
       let read: ReturnType<typeof readAnswer> | undefined;
-      if (answer) try { read = readAnswer(answer, forAi, given, solutions); } catch { await change("ai", "AI", "Its answer could not be read", "The written rules read the evidence instead."); }
-      if (read) {
+      if (answer) try { read = readAnswer(answer, forAi, given, have, others); } catch { await change("ai", "AI", "Its answer could not be read", "The written rules read the evidence instead."); }
+      if (read?.readings.length) {
         await step("Checking the AI's quotes");
+        const doubt = await ask(doubtPrompt(read, forAi));
+        try { read = applyDoubt(doubt ?? "", read); } catch {
+          read = undefined;
+          await change("ai", "AI", "Its readings could not be double-checked", "They were not used. The written rules read the evidence instead.");
+        }
+      }
+      if (read) {
         for (const r of read.rejected) await change("rejected", "AI", `Turned down: ${r.what}`, r.why);
         const numbers = new Map(forAi.map((h) => [`H${h.n}`, h.n]));
         for (const seed of read.seeds) {
@@ -175,18 +185,20 @@ export async function runAgent({ sql, collect, askWith, aiRunsPerDay = 100 }: De
     for (const idea of ideas) {
       const h = hypotheses.find((x) => x.key === idea.hypothesis || `#${x.n}` === idea.hypothesis);
       if (solutions.some((s) => s.key === idea.key)) continue;
-      const { state, why } = stateOf({ needs_true: idea.needsTrue }, h, idea.held);
+      if (idea.key.startsWith("ai-") && solutions.filter((s) => s.key.startsWith("ai-") && s.state !== "withdrawn").length >= MAX_AI_SOLUTIONS) continue;
+      const sensitive = idea.sensitive || isSensitive(idea.title);
+      const { state, why } = stateOf({ needs_true: idea.needsTrue, sensitive }, h, idea.held ?? ownSystem(idea.title, reports));
       const [row] = await sql<Solution>(
         `insert into agent_solutions (agent_id, n, key, title, effect, hypothesis, needs_true, sensitive, state, why)
          select $1, coalesce(max(n), 0) + 1, $2, $3, $4, $5, $6, $7, $8, $9 from agent_solutions where agent_id = $1 returning *`,
-        [agentId, idea.key, idea.title, idea.effect, h?.n ?? null, idea.needsTrue, idea.sensitive || isSensitive(idea.title), state, why]);
+        [agentId, idea.key, idea.title, idea.effect, h?.n ?? null, idea.needsTrue, sensitive, state, why]);
       solutions.push(row);
       await change("solution", `A${row.n}`, `New solution: ${row.title} (${LABEL[state]})`, why);
     }
     const gone = agent.challenge === "respond" && view.top ? new Set(view.ideas.map((i) => i.key)) : undefined;
     for (const s of solutions) {
       const dropped = gone && !s.key.startsWith("ai-") && !gone.has(s.key);
-      const { state, why } = dropped ? { state: "withdrawn" as const, why: "The logs and reports no longer call for it." } : stateOf(s, hypotheses.find((h) => h.n === s.hypothesis), held.get(s.key));
+      const { state, why } = dropped ? { state: "withdrawn" as const, why: "The logs and reports no longer call for it." } : stateOf(s, hypotheses.find((h) => h.n === s.hypothesis), held.get(s.key) ?? ownSystem(s.title, reports));
       if (state === s.state && why === s.why) continue;
       const cancel = state !== "ready" && s.decision === "approved";
       await sql("update agent_solutions set state = $3, why = $4, updated_at = now(), decision = case when $5 then null else decision end, decided_at = case when $5 then null else decided_at end where agent_id = $1 and n = $2", [agentId, s.n, state, why, cancel]);

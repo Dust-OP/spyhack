@@ -40,5 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# private local database, see docs/AUTONOMOUS.md
+.data/
+
 # downloaded test data, see docs/EVIDENCE.md
 .evidence/
