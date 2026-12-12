@@ -1,6 +1,7 @@
 import { CircleCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BinaryRain } from "@/components/binary-rain";
 import { BrandMark } from "@/components/shell/brand";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { Button } from "@/components/ui-kit/button";
@@ -102,7 +103,8 @@ export default function Login({ searchParams }: PageProps<"/login">) {
           <Suspense fallback={<div className="h-80" />}><SignIn searchParams={searchParams} /></Suspense>
         </div>
       </div>
-      <div className="hidden flex-col justify-between rounded-3xl bg-primary p-10 text-primary-foreground lg:flex">
+      <div className="relative isolate hidden flex-col justify-between overflow-hidden rounded-3xl bg-primary p-10 text-primary-foreground lg:flex">
+        <BinaryRain />
         <p className="flex items-center gap-3 text-xl font-semibold"><BrandMark className="w-8" /> SpyHack 2026</p>
         <div>
           <h2 className="max-w-md text-4xl font-semibold tracking-tight text-balance">Find out what is true before you respond.</h2>
