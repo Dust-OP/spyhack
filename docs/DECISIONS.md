@@ -28,7 +28,7 @@ Checked on 12 December 2026.
 | 4. Information verification | Side 1 | Weighs graded sources for and against a claim. Finds copied reports and links them to the earliest one. | Understanding sentences, and spotting the same story told in different words. See "Known problems". |
 | 5. Intelligence analysis | Side 2 | Links graph, alerts grouped into incidents, 551 Sigma rules. Compares four explanations for each incident by the evidence against them. | Links and patterns in text that the fixed rules cannot read |
 | 6. Reporting and dissemination | Side 2 | Draft report with sources, and a STIX file for other tools | A short version for managers |
-| 7. Cybersecurity application | Main | Ranked incidents with reasons and unknowns. Blocking an address is held if the report blaming it is wrong. A person approves each action. | Asking the AI from inside the app. Today a person copies the prompt and pastes the answer. |
+| 7. Cybersecurity application | Main | Ranked incidents with reasons and unknowns. Blocking an address is held if the report blaming it is wrong. A person approves each action. | An AI key on the live site. Without one, a person copies the prompt and pastes the answer. |
 
 ## Decisions
 
@@ -55,7 +55,7 @@ This already works with our sample data:
 - If a kind of log is missing, confidence drops and the app says what it can no longer tell.
 - If a log line says the activity was approved, only a report graded A or B can confirm it. The priority never drops because of it.
 - Four explanations are compared for every incident: an outsider, someone inside, normal work, or faked logs. The one with the least evidence against it fits best. If two are close, the app says it is not settled and how to test them.
-- An AI can also read the log lines that no rule matched, and raise a new case from them. It must quote a real line, and it never leads to an offer to cut off a computer.
+- The AI can watch a log by itself. Once a person turns it on, it reads each new line that no rule matched, and raises a case without being asked. It must quote a real line, and it never leads to an offer to cut off a computer.
 - Any AI model can help: copy the prompt, paste its answer, and the app checks every quote against the report or log. A person approves each finding. It can never lower a priority.
 - A person approves or rejects each response. The demo does not change any real system.
 - Detection uses 551 open-source Sigma rules as well as our own. Fixes come from MITRE ATT&CK, and known weaknesses from CISA and EPSS.

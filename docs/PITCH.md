@@ -19,12 +19,13 @@ This script follows the three-tab incident page from pull request 25.
 | 1:55 | "How AI helps", step 1, then press Next | "Does it work? Here are 294 real log samples. Half hide an attack. Our rules send 69 to a person. The AI adds 51, and it must quote its proof." |
 | 2:10 | Next, to step 4 | "This is our main idea. When the AI says 'I cannot tell', we do not ignore it. A person checks." |
 | 2:20 | Next, twice, to step 6 | "Now the truth. With rules only, 66 of 147 attacks reached a person. With our design, 136 did, and only 5 normal cases. The AI called 11 attacks harmless, but nothing was closed, so they can still be found." |
-| 2:45 | Stay on this page | "Today a person copies the AI's answer in. Next, the app will ask the AI itself. Thank you." |
+| 2:45 | Incidents, with the AI watch already on. Press "Add a real attack our rules miss" | "And it runs by itself. This is a real attack that our rules miss. Nobody asks the AI: it reads the line, shows its proof and calls a person. Thank you." |
 
 **If you run late,** skip the 1:40 row. **If pasting fails,** skip the 1:15 row and carry on.
 
 ### Before you go on stage
 
+0. Run the demo on the laptop with `AI_LOCAL=claude-code npm run dev`, because the live site has no AI key. Turn on "Let the AI watch this log" and wait for "Watching". The new case took 4 to 5 seconds in our tests.
 1. Use a private browser window. Reports that someone added earlier stay in a normal window, even after a reload, and can change the answers.
 2. Open "Large transfer out of FILE-01", Evidence tab, "Is it true?". Press "Copy the prompt" and give it to the AI. This took about 10 to 15 seconds in our tests.
 3. In the answer, change one word in a quote from a **report**. A changed log quote is only removed, so the finding is not rejected.
@@ -77,7 +78,7 @@ Use only our made-up case. Record a backup video in case the Wi-Fi fails.
 
 ## What we must not claim
 
-- **That the app asks the AI by itself.** A person copies the prompt out and pastes the answer in.
+- **That the live site asks the AI by itself.** It does on the laptop. The live site needs an AI key first.
 - **That the app catches 93% of attacks in real life.** It is 136 of 147 lab recordings.
 - **That the app found 65 attacks.** The app's rules found 43. The total of 65 includes the AI test, which ran outside the app.
 - **That the quote check caught the AI making things up.** Every quote in our test was real.

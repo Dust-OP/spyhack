@@ -25,7 +25,7 @@ type Done = { message: string; problems: string[]; undo?: () => void };
 
 /** One box for every kind of evidence. It is added straight away, and one button takes it back. */
 export function AddEvidence({ incident }: { incident?: Incident }) {
-  const { log } = useCase();
+  const { log, watch } = useCase();
   const { reports, edited } = useReports();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -112,7 +112,7 @@ export function AddEvidence({ incident }: { incident?: Incident }) {
         {done?.problems.map((p) => <p key={p} className="mt-1 text-warning">{p}</p>)}
       </div>
       <div className="mt-2 flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs text-muted">
-        <p>Or drop files here: PDF, email, text, CSV, JSON or log. Put --- between separate reports. Files stay in your browser, and links are opened by our server.</p>
+        <p>Or drop files here: PDF, email, text, CSV, JSON or log. Put --- between separate reports. {watch.on ? "Files stay in your browser, but the AI gets the log lines that no rule matched." : "Files stay in your browser."} Links are opened by our server.</p>
         <button className="cursor-pointer underline underline-offset-2 hover:text-accent" disabled={busy} onClick={switchCase}>{hasSample ? "Use your own case instead" : "Go back to the made-up case"}</button>
       </div>
     </section>
