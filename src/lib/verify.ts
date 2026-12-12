@@ -1,6 +1,7 @@
 import type { Report } from "./case.ts";
 import { findEntities, sentences, toneOf } from "./entities.ts";
 import { linkCopies } from "./origin.ts";
+import { readText } from "./stance.ts";
 
 export type Stance = "supports" | "contradicts" | "unclear" | "unrelated";
 export type Verdict = "Supported" | "Contradicted" | "Disputed" | "Not enough evidence";
@@ -36,29 +37,14 @@ export function reportWeight(r: Report) {
   return RELIABILITY_WEIGHT[r.reliability] * CREDIBILITY_WEIGHT[r.credibility];
 }
 
-const STOP = new Set(
-  "the and was were from that this with have has had for are been into came they their which about could would".split(" "),
-);
-const words = (text: string) =>
-  new Set((text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)));
-
 function readStance(claim: string, report: Report): { stance: Stance; quote: string } {
-  const named = findEntities(claim).map((e) => e.name);
   // Addresses are the most specific thing a claim can name, so match on them first.
   const addresses = findEntities(claim).filter((e) => e.type === "address").map((e) => e.name);
-  const keys = addresses.length ? addresses : named;
-  const claimWords = words(claim);
-  const claimTone = toneOf(claim);
+  if (!addresses.length) return readText(claim, report.text);
 
-  const relevant = sentences(report.text).filter((s) => {
-    if (keys.length) {
-      const inSentence = new Set(findEntities(s).map((e) => e.name));
-      return keys.some((k) => inSentence.has(k));
-    }
-    return [...words(s)].filter((w) => claimWords.has(w)).length >= 2;
-  });
+  const relevant = sentences(report.text).filter((s) => findEntities(s).some((e) => addresses.includes(e.name)));
   if (!relevant.length) return { stance: "unrelated", quote: "" };
-
+  const claimTone = toneOf(claim);
   const decisive = relevant.find((s) => toneOf(s) !== "neutral");
   if (!decisive || claimTone === "neutral") return { stance: "unclear", quote: relevant[0] };
   return { stance: toneOf(decisive) === claimTone ? "supports" : "contradicts", quote: decisive };

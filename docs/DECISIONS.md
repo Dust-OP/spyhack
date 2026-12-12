@@ -49,6 +49,8 @@ This already works with our sample data:
 - The four-step flow works with our sample data.
 - If a person corrects how a report was read, the new result carries through to the Response step and the draft report.
 - Copied reports are linked to the earliest one by comparing their wording. A person can overrule the link.
+- If a kind of log is missing, confidence drops and the app says what it can no longer tell.
+- If a log line says the activity was approved, only a report graded A or B can confirm it. The priority never drops because of it.
 - A person approves or rejects each response. The demo does not change any real system.
 - Detection uses 551 open-source Sigma rules as well as our own. Fixes come from MITRE ATT&CK, and known weaknesses from CISA and EPSS.
 - A case can be exported as STIX 2.1, the standard format for sharing threat information. We checked the file with the official validator, but have not imported it into another tool.
@@ -56,14 +58,19 @@ This already works with our sample data:
 
 ## Known problems
 
-The app is not reliable on text outside our sample, because it matches names and fixed words and does not understand sentences. We tested it on new made-up stories:
+The app has no AI model, so it matches words and does not understand meaning.
 
-| Test | Result | Should be |
+- **Different words for the same thing:** it does not know that "a blast" is an explosion. It answers "Says nothing about it" instead of guessing.
+- **Rewritten copies:** it links copied reports by their wording, so it misses a story told again in new words.
+- **Who did what:** it checks that the claim's words are in the sentence, not who did what to whom.
+
+Our first version also gave wrong answers on three made-up stories. These are now fixed and covered by tests:
+
+| Story | Before | Now |
 |---|---|---|
-| False bomb rumour, denied by the police | "Not enough evidence" | Contradicted |
-| "Patient data was stolen", denied by the hospital | "Supported" | Contradicted |
-
-A third problem is now fixed: the same post copied three times used to count as three independent sources and come out as "Supported". The app now links the copies and counts them once. A verdict also needs two independent sources, or one graded A or B. It still misses a copy that has been rewritten in different words.
+| "Patient data was stolen", denied by the hospital | Supported | Contradicted |
+| "There was an explosion", denied by the police | Not enough evidence | Contradicted |
+| One post copied three times | Supported, 3 sources | Not enough evidence, 1 source |
 
 ## Proposed next steps, not agreed yet
 

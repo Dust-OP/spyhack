@@ -148,6 +148,8 @@ export function readIntel(reports: Report[], corrections: Corrections = {}): Int
 }
 
 export type Action = { id: string; title: string; effect: string; held?: string };
+/** Log text that says the activity was approved. Anyone who controls a computer can write this. */
+export type Excuse = { line: number; text: string; change?: string; confirmedBy: string[] };
 export type Incident = {
   id: string;
   title: string;
@@ -161,6 +163,9 @@ export type Incident = {
   confidence: "High" | "Medium" | "Low";
   confidenceWhy: string;
   gaps: string[];
+  /** Kinds of log our rules need that were not supplied at all. */
+  missing: string[];
+  excuses: Excuse[];
   handling: "Needs a person now" | "Analyst review" | "Keep on record";
   intel: IntelMatch[];
   actions: Action[];
@@ -188,6 +193,31 @@ function groupAlerts(alerts: Alert[]): Alert[][] {
   return [...groups.values()];
 }
 
+const EXCUSE = /\b(approved|authori[sz]ed|scheduled|maintenance|planned|benign|false positive|ignore this|known test)\b/i;
+const CHANGE = /\b(?:CHG|CHANGE|CR|RFC)-?\d{3,}\b/i;
+
+/** Only a report graded A or B can confirm an excuse. The log cannot vouch for itself. */
+function excusesFor(events: LogEvent[], group: LogEvent[], hosts: string[], users: string[], reports: Report[]): Excuse[] {
+  const [start, end] = [group[0].time - 360 * MIN, group[group.length - 1].time + 360 * MIN];
+  return events
+    .filter((e) => e.time >= start && e.time <= end && (hosts.includes(e.fields.host) || users.includes(e.fields.user)))
+    .flatMap((e) => {
+      const text = Object.entries(e.fields).filter(([k]) => ["text", "note", "msg", "message", "comment"].includes(k)).map(([, v]) => v).find((v) => EXCUSE.test(v));
+      if (!text) return [];
+      const change = text.match(CHANGE)?.[0];
+      const confirmedBy = change ? reports.filter((r) => "AB".includes(r.reliability) && r.text.toLowerCase().includes(change.toLowerCase())).map((r) => r.id) : [];
+      return [{ line: e.line, text, change, confirmedBy }];
+    });
+}
+
+/** What a missing kind of log stops us knowing. */
+const BLIND: Record<string, string> = {
+  auth: "Login logs are missing, so we cannot confirm or rule out a stolen account.",
+  proc: "Program logs are missing, so we cannot see what was run.",
+  net: "Network logs are missing, so we cannot see whether data left.",
+  file: "File logs are missing, so we cannot see whether files were changed.",
+};
+
 /** Reports that name an address, account or host in this incident. */
 export function reportsAbout(incident: Pick<Incident, "ips" | "users" | "hosts">, reports: Report[]) {
   const names = [...incident.ips, ...incident.users, ...incident.hosts].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -199,6 +229,7 @@ export function reportsAbout(incident: Pick<Incident, "ips" | "users" | "hosts">
 export function analyse(logText: string, reports: Report[], checkReports = true, corrections: Corrections = {}) {
   const { events, rejected } = parseLog(logText);
   const alerts = alertsFrom(events);
+  const missing = Object.keys(BLIND).filter((kind) => !events.some((e) => e.kind === kind));
   const intel = readIntel(reports, corrections);
   const trusted = (m: IntelMatch) => !checkReports || m.verdict === "Supported";
   /** Trusted reports that list this address as a company system. */
@@ -226,9 +257,11 @@ export function analyse(logText: string, reports: Report[], checkReports = true,
     const score = Math.max(0, Math.min(100, factors.reduce((sum, f) => sum + f.points, 0)));
 
     const kinds = unique(groupEvents.map((e) => LOG_NAME[e.kind] ?? e.kind));
-    const confidence = kinds.length >= 3 ? "High" : kinds.length === 2 ? "Medium" : "Low";
+    // A missing log must never look like a quiet one, so each one lowers confidence a level.
+    const level = Math.max(0, Math.min(2, kinds.length - 1) - missing.length);
+    const confidence = (["Low", "Medium", "High"] as const)[level];
 
-    const gaps: string[] = [];
+    const gaps: string[] = missing.map((kind) => BLIND[kind]);
     if (has(T.exfil)) gaps.push("What was in the data that left the network.");
     if (has(T.clear)) gaps.push("What the cleared log held. Other systems may still have a copy.");
     if (has(T.valid) && top > 1) gaps.push(`Whether ${users.join(", ")} had multi-factor login turned on.`);
@@ -260,8 +293,8 @@ export function analyse(logText: string, reports: Report[], checkReports = true,
     const worst = [...group].sort((a, b) => b.severity - a.severity)[0];
     return {
       id: "", title: worst.title, alerts: group, events: groupEvents, ips, users, hosts, score, factors, confidence,
-      confidenceWhy: kinds.length === 1 ? `Only ${kinds[0]} logs show this.` : `${kinds.length} kinds of log agree: ${kinds.join(", ")}.`,
-      gaps, handling, intel: matches, actions, weaknesses, fixes: top >= 3 ? fixesFor(techniques) : [],
+      confidenceWhy: `${kinds.length === 1 ? `Only ${kinds[0]} logs show this.` : `${kinds.length} kinds of log agree: ${kinds.join(", ")}.`}${missing.length ? ` Lowered because ${missing.map((k) => LOG_NAME[k]).join(" and ")} logs are missing.` : ""}`,
+      gaps, missing, excuses: excusesFor(events, groupEvents, hosts, users, reports), handling, intel: matches, actions, weaknesses, fixes: top >= 3 ? fixesFor(techniques) : [],
     };
   });
 

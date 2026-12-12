@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { sampleAttackLines, sampleLog } from "@/lib/case";
+import { FAKE_EXCUSE, sampleAttackLines, sampleLog } from "@/lib/case";
 import { analyse, reportsAbout, scoreDetection, SEVERITY, type Incident } from "@/lib/detect";
 import { DATA_DATES } from "@/lib/open-data";
 import { useReports } from "@/lib/use-reports";
@@ -24,17 +24,24 @@ const STEPS = ["What happened", "What reports say", "Is it true?", "Response"];
 export function IncidentApp() {
   const { reports } = useReports();
   const [log, setLog] = useState(sampleLog);
+  const [excuse, setExcuse] = useState(false);
+  const [noLogins, setNoLogins] = useState(false);
   const [checkReports, setCheckReports] = useState(true);
   const [selectedKey, setSelectedKey] = useState("");
   const [step, setStep] = useState(0);
   const [corrections, setCorrections] = useState<Corrections>({});
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
 
-  const { events, rejected, alerts, incidents } = analyse(log, reports, checkReports, corrections);
+  const tampered = [
+    ...log.split("\n").filter((l) => !noLogins || !/^\S+\s+auth\s/.test(l.trim())),
+    ...(excuse ? [FAKE_EXCUSE] : []),
+  ].join("\n");
+  const { events, rejected, alerts, incidents } = analyse(tampered, reports, checkReports, corrections);
   // Incident numbers change when the ranking does, so identify one by its first alert.
   const keyOf = (i: Incident) => `${i.alerts[0].title}|${i.events[0].raw}`;
   const incident = incidents.find((i) => keyOf(i) === selectedKey) ?? incidents[0];
-  const score = log === sampleLog ? scoreDetection(incidents, sampleAttackLines) : null;
+  const before = tampered === log ? undefined : analyse(log, reports, checkReports, corrections).incidents[0];
+  const score = tampered === sampleLog ? scoreDetection(incidents, sampleAttackLines) : null;
   const urgent = incidents.filter((i) => i.handling !== "Keep on record").length;
 
   return (
@@ -106,16 +113,41 @@ export function IncidentApp() {
                       </ul>
                     </div>
                     <div>
-                      <h3 className="text-sm text-muted">Confidence: {incident.confidence.toLowerCase()}</h3>
+                      <h3 className="text-sm text-muted">
+                        Confidence: {incident.confidence.toLowerCase()}
+                        {before && incident === incidents[0] && before.confidence !== incident.confidence && <span className="text-warning"> (was {before.confidence.toLowerCase()})</span>}
+                      </h3>
                       <p className="mt-1 text-sm">{incident.confidenceWhy}</p>
                     </div>
                   </div>
+                  {incident.excuses.map((x) => (
+                    <div key={x.line} className="mt-5 rounded border border-warning p-3 text-sm">
+                      <p>The log says: “{x.text}”</p>
+                      <p className="mt-1 text-warning">
+                        {x.confirmedBy.length
+                          ? `${x.confirmedBy.join(" and ")} mentions ${x.change}. A person should check that it covers this activity. Priority is unchanged.`
+                          : `No report graded A or B mentions ${x.change ?? "this approval"}. Anyone who controls the computer could have written it. Priority is unchanged.`}
+                      </p>
+                    </div>
+                  ))}
                   {incident.gaps.length > 0 && (
                     <div className="mt-5 border-t border-border pt-4">
                       <h3 className="text-sm text-muted">What we do not know</h3>
                       <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">{incident.gaps.map((g) => <li key={g}>{g}</li>)}</ul>
                     </div>
                   )}
+                </Panel>
+
+                <Panel title="Try to fool it">
+                  <p className="text-sm text-muted">Change the security log the way an attacker might, and see what happens to the most urgent incident.</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button aria-pressed={excuse} className={`${button} ${excuse ? "border-warning text-warning" : ""}`} onClick={() => { setExcuse(!excuse); setSelectedKey(""); }}>
+                      {excuse ? "Remove the fake approval" : "Add a fake approval to the log"}
+                    </button>
+                    <button aria-pressed={noLogins} className={`${button} ${noLogins ? "border-warning text-warning" : ""}`} onClick={() => { setNoLogins(!noLogins); setSelectedKey(""); }}>
+                      {noLogins ? "Bring back the login logs" : "Remove all login logs"}
+                    </button>
+                  </div>
                 </Panel>
 
                 <Panel title="Timeline">
