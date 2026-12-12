@@ -95,17 +95,17 @@ export default function Login({ searchParams }: PageProps<"/login">) {
     <main className="grid min-h-dvh flex-1 p-2 lg:grid-cols-2">
       <div className="flex flex-col p-4">
         <div className="flex items-center justify-between">
-          <p className="flex items-center gap-2 font-semibold lg:invisible"><BrandMark className="w-6 text-lav" /> SpyHack 2026</p>
+          <p className="flex items-center gap-2 font-semibold lg:invisible"><BrandMark className="w-6 text-lav" /> CyberSight 2026</p>
           <ThemeToggle />
         </div>
         <div className="m-auto w-full max-w-sm py-8">
-          <h1 className="mb-6 text-3xl font-semibold tracking-tight">Log in to SpyHack</h1>
+          <h1 className="mb-6 text-3xl font-semibold tracking-tight">Log in to CyberSight</h1>
           <Suspense fallback={<div className="h-80" />}><SignIn searchParams={searchParams} /></Suspense>
         </div>
       </div>
       <div className="relative isolate hidden flex-col justify-between overflow-hidden rounded-3xl bg-primary p-10 text-primary-foreground lg:flex">
         <BinaryRain />
-        <p className="flex items-center gap-3 text-xl font-semibold"><BrandMark className="w-8" /> SpyHack 2026</p>
+        <p className="flex items-center gap-3 text-xl font-semibold"><BrandMark className="w-8" /> CyberSight 2026</p>
         <div>
           <h2 className="max-w-md text-4xl font-semibold tracking-tight text-balance">Find out what is true before you respond.</h2>
           <ul className="mt-6 space-y-3">{POINTS.map((p) => <li key={p} className="flex items-center gap-3"><CircleCheck className="size-5 shrink-0" /> {p}</li>)}</ul>

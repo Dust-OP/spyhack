@@ -1,4 +1,4 @@
-# SpyHack 2026
+# CyberSight 2026
 
 One platform for three challenges. It turns reports into intelligence, checks whether claims are true, and uses both to decide how to respond to a cyber attack.
 

@@ -30,7 +30,7 @@ export function AppSidebar({ account }: { account: ReactNode }) {
             <SidebarMenuButton asChild size="lg">
               <Link href="/" onClick={() => setOpenMobile(false)}>
                 <BrandMark className="mx-1 size-6! text-lav" />
-                <span className="text-base font-semibold tracking-tight">SpyHack <span className="font-mono text-xs font-normal text-muted">2026</span></span>
+                <span className="text-base font-semibold tracking-tight">CyberSight <span className="font-mono text-xs font-normal text-muted">2026</span></span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

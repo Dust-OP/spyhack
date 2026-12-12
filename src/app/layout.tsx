@@ -6,7 +6,7 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "SpyHack 2026", template: "%s | SpyHack 2026" },
+  title: { default: "CyberSight 2026", template: "%s | CyberSight 2026" },
   description: "Find the security incidents that matter, check what reports say about them and choose a safe response.",
 };
 

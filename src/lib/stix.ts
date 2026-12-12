@@ -20,7 +20,7 @@ export function toStix({ name, reports, entities, links, checks, incident, now }
   const author = id("identity");
   const dated = { created: time, modified: time };
   const objects: StixObject[] = [
-    { type: "identity", spec_version: "2.1", id: author, ...dated, name: "SpyHack 2026 team", identity_class: "group" },
+    { type: "identity", spec_version: "2.1", id: author, ...dated, name: "CyberSight 2026 team", identity_class: "group" },
   ];
   const add = (type: string, fields: Record<string, unknown>, isObservable = false) => {
     const object: StixObject = { type, spec_version: "2.1", id: id(type), ...(isObservable ? {} : { ...dated, created_by_ref: author }), ...fields };
