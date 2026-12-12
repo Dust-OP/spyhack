@@ -1,6 +1,8 @@
 # SpyHack 2026
 
-Three tools that share one evidence format. Each works alone, and each can feed the next.
+One platform for three challenges. It turns reports into intelligence, checks whether claims are true, and uses both to decide how to respond to a cyber attack.
+
+See [docs/DECISIONS.md](docs/DECISIONS.md) for what we agreed and what is still open.
 
 **Live site:** https://spyhack-teal.vercel.app
 
