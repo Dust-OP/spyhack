@@ -8,7 +8,7 @@ import { ReportEditor } from "./report-editor";
 import { Panel } from "./ui";
 
 const PLURAL: Record<EntityType, string> = {
-  address: "Addresses", host: "Hosts", account: "Accounts", organisation: "Organisations", domain: "Domains", vulnerability: "Vulnerabilities",
+  address: "Addresses", host: "Hosts", account: "Accounts", organisation: "Organisations", domain: "Domains", vulnerability: "Vulnerabilities", person: "People", place: "Places",
 };
 
 export function ReportsStep({ related }: { related: Report[] }) {

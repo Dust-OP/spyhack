@@ -1,6 +1,6 @@
 # How we use each project
 
-241 modules from 183 projects. "Used now" means we rebuilt the idea as our own code; nothing was pasted. "Already had it" means our app worked this way before we found the project.
+241 modules from 183 projects. "Used now" means one of two things. Where it says "Installed" or "Code copied in", we run their code. Otherwise we rebuilt the idea as our own code. "Already had it" means our app worked this way before we found the project.
 
 This file is generated from the `our_status` and `our_use` fields in the `.jsonl` files here.
 
@@ -41,22 +41,22 @@ This file is generated from the `our_status` and `our_use` fields in the `.jsonl
 | Status | Project | Module | How we use it |
 |---|---|---|---|
 | Used now | [assafkip/theia](https://github.com/assafkip/theia) | app/api/fetch-url/route.js :: POST, stripHtml; app/lib/pdfText.mjs :: pdfToText | import-reports.tsx: files are read in the browser. Next: its PDF and link reading. |
+| Used now | [postalsys/postal-mime](https://github.com/postalsys/postal-mime) | src/postal-mime.ts :: PostalMime | Installed. read-file.ts: reads .eml email files in the browser. |
+| Used now | [extractus/article-extractor](https://github.com/extractus/article-extractor) | src/utils/parseFromHtml.ts :: default export; src/utils/retrieve.ts | Installed. read-link.ts: title, date and text from a web page. |
+| Used now | [unjs/unpdf](https://github.com/unjs/unpdf) | src/text.ts :: extractText, extractTextItems | Installed. read-file.ts: reads text from PDF files in the browser. |
+| Used now | [mholt/PapaParse](https://github.com/mholt/PapaParse) | papaparse.js :: Papa.parse | Installed. import.ts: reads CSV files. |
+| Used now | [azu/request-filtering-agent](https://github.com/azu/request-filtering-agent) | src/request-filtering-agent.ts :: RequestFilteringAgentOptions, getRange | Installed. read-link.ts: stops a pasted link from reaching private addresses. |
 | Used now | [bellingcat/auto-archiver](https://github.com/bellingcat/auto-archiver) | src/auto_archiver/core/metadata.py :: Metadata, __post_init__; src/auto_archiver/modules/hash_enricher/hash_enricher.py | import.ts: an unknown date stays empty. Next: keep collected time separate. |
-| Good fit, not built | [thegruber/linkpeek](https://github.com/thegruber/linkpeek) | src/node.ts :: createPinnedFetch; src/validate.ts :: validateUrl, isPrivateHost | Safe fetching when a user pastes a web link. |
 | Good fit, not built | [simplifaisoul/osiris](https://github.com/simplifaisoul/osiris) | src/lib/ssrf-guard.ts :: validateHost, safeFetch; src/app/api/news/route.ts :: mergeCrossPosts; src/lib/telegram.ts :: TelegramPost | Check every redirect when fetching a link. Backup for linkpeek. |
-| Good fit, not built | [postalsys/postal-mime](https://github.com/postalsys/postal-mime) | src/postal-mime.ts :: PostalMime | Read dropped .eml email files in the browser. |
-| Good fit, not built | [extractus/article-extractor](https://github.com/extractus/article-extractor) | src/utils/parseFromHtml.ts :: default export; src/utils/retrieve.ts | Clean text, title and date from a web page. |
-| Good fit, not built | [unjs/unpdf](https://github.com/unjs/unpdf) | src/text.ts :: extractText, extractTextItems | Read text from dropped PDF files. |
 | Good fit, not built | [gmowses/log-parser](https://github.com/gmowses/log-parser) | src/LogParser.tsx :: parseLine, detectLevel, NGINX_RE, SYSLOG_RE, DOCKER_KV_RE | Accept common log formats, not only our own. |
+| Could use | [thegruber/linkpeek](https://github.com/thegruber/linkpeek) | src/node.ts :: createPinnedFetch; src/validate.ts :: validateUrl, isPrivateHost | We use request-filtering-agent instead. The linkpeek version with full protection was only days old. |
 | Could use | [koala73/worldmonitor](https://github.com/koala73/worldmonitor) | api/rss-proxy.js :: fetchRssResponse, closeOpenElements, RELAY_ONLY_DOMAINS | List of news sites that block Vercel, to check demo links against. |
 | Could use | [cyanheads/gdelt-mcp-server](https://github.com/cyanheads/gdelt-mcp-server) | src/services/gdelt/gdelt-doc-service.ts :: GdeltDocService.searchArticles; src/services/gdelt/gdelt-pacer.ts | World news search. Use saved results only, as live calls are limited. |
 | Could use | [mozilla/readability](https://github.com/mozilla/readability) | Readability.js :: Readability.parse, _getJSONLD, _getArticleMetadata | Backup for article-extractor. |
-| Could use | [mholt/PapaParse](https://github.com/mholt/PapaParse) | papaparse.js :: Papa.parse | We wrote a small CSV reader. Switch to this if real files break ours. |
 | Could use | [extractus/feed-extractor](https://github.com/extractus/feed-extractor) | src/utils/parseRssFeed.ts :: transform; src/utils/normalizer.ts :: toISODateString, getLink | Read news feeds. |
 | Could use | [Pustur/whatsapp-chat-parser](https://github.com/Pustur/whatsapp-chat-parser) | src/parser.ts :: makeArrayOfMessages, parseMessages | Read exported WhatsApp chats. |
 | Could use | [google/timesketch](https://github.com/google/timesketch) | timesketch/lib/utils.py :: read_and_validate_csv, _convert_timestamp_to_datetime, TIMESKETCH_FIELDS | Let the user say what each time in a log means. |
 | Could use | [intelowlproject/IntelOwl](https://github.com/intelowlproject/IntelOwl) | api_app/ingestors_manager/ingestors/threatfox.py :: ThreatFox.run | Scheduled threat feeds. Needs a server and a key. |
-| Could use | [azu/request-filtering-agent](https://github.com/azu/request-filtering-agent) | src/request-filtering-agent.ts :: RequestFilteringAgentOptions, getRange | Another way to block requests to internal addresses. |
 | Could use | [microsoft/AntiSSRF](https://github.com/microsoft/AntiSSRF) | nodejs/src/Helpers/AntiSSRFDnsLookup.ts :: LookupWithPolicy | Microsoft's way to block requests to internal addresses. |
 | Could use | [jina-ai/reader](https://github.com/jina-ai/reader) | src/services/misc.ts :: MiscService.assertNormalizedUrl | Link cleaning rules. Do not send case links to their hosted service. |
 | Could use | [OSINT-Copilot/osint-copilot](https://github.com/OSINT-Copilot/osint-copilot) | apps/osint-copilot-extension/src/shared/protocol.ts :: ManifestBase, TextQuoteSelector; apps/tangent-electron/src/main/osint/capture/sniff.ts :: sniffCaptureFile | Browser extension for saving pages. |
@@ -70,10 +70,10 @@ This file is generated from the `our_status` and `our_use` fields in the `.jsonl
 
 | Status | Project | Module | How we use it |
 |---|---|---|---|
+| Used now | [wanasit/chrono](https://github.com/wanasit/chrono) | src/types.ts :: ParsedResult, ParsedComponents.isCertain, ParsingReference | Installed. times.ts and import.ts: understands dates and times such as "last night at 9". |
+| Used now | [spencermountain/compromise](https://github.com/spencermountain/compromise) | src/3-three/topics/topics.js :: find; src/3-three/topics/places.js; src/1-one/tokenize/compute/offset.js | Installed. names.ts: finds people and places, shown as suggestions. |
 | Used now | [MISP/MISP](https://github.com/MISP/MISP) | app/Lib/Tools/ComplexTypeTool.php :: checkFreeText, parseFreetext, refangValue, __resolveType | import-reports.tsx: show a ticked preview before anything is added. |
 | Good fit, not built | [assafkip/theia](https://github.com/assafkip/theia) | app/lib/iocExtract.mjs :: extractIocs, refang; app/lib/grounding.mjs :: normalize, spanGrounded; app/lib/entities.mjs :: detectEntities; app/lib/context.mjs :: sentenceContext | entities.ts: exact position of each name, and disguised addresses such as evil[.]com. |
-| Good fit, not built | [wanasit/chrono](https://github.com/wanasit/chrono) | src/types.ts :: ParsedResult, ParsedComponents.isCertain, ParsingReference | Understand times such as "last night at 9", using the report date. |
-| Good fit, not built | [spencermountain/compromise](https://github.com/spencermountain/compromise) | src/3-three/topics/topics.js :: find; src/3-three/topics/places.js; src/1-one/tokenize/compute/offset.js | entities.ts: people and places without AI, shown as suggestions. |
 | Good fit, not built | [robert-mcdermott/ai-knowledge-graph](https://github.com/robert-mcdermott/ai-knowledge-graph) | src/knowledge_graph/prompts/main_prompts.py :: MAIN_SYSTEM_PROMPT, MAIN_USER_PROMPT; src/knowledge_graph/entity_standardization.py :: standardize_entities | AI reading prompt that keeps denials and who said what. |
 | Good fit, not built | [data-privacy-stack/presidio](https://github.com/data-privacy-stack/presidio) | presidio-analyzer/presidio_analyzer/predefined_recognizers/country_specific/uk/uk_postcode_recognizer.py :: PATTERNS; uk_vehicle_registration_recognizer.py :: PATTERNS, validate_result | UK postcodes and number plates. |
 | Good fit, not built | [MeltingBot/zeroneurone](https://github.com/MeltingBot/zeroneurone) | src/services/dedup/candidates.ts :: findMergeCandidates, scorePair, wordsMatch; src/services/dedup/jaroWinkler.ts :: jaroWinkler | Suggest that two names are the same person. A human confirms. |
@@ -101,14 +101,14 @@ This file is generated from the `our_status` and `our_use` fields in the `.jsonl
 |---|---|---|---|
 | Used now | [jenojp/negspacy](https://github.com/jenojp/negspacy) | src/negspacy/termsets.py :: en; src/negspacy/negation.py :: process_negations, termination_boundaries, _apply_negation | stance.ts: which words a "not" covers, so denials are read correctly. |
 | Used now | [medspacy/medspacy](https://github.com/medspacy/medspacy) | resources/en/context_rules.json :: context_rules (102 rules) | stance.ts: words such as "may" and "whether" make a reading unclear. |
+| Used now | [albacolomer/Crosscheck](https://github.com/albacolomer/Crosscheck) | server/services/evidenceAnalyzer.ts :: ANALYSIS_SCHEMA, INSTRUCTIONS, resolveEvidence, createEvidenceAnalyzer | findings.ts: the AI says whether each report supports or contradicts a claim. |
+| Used now | [sjgant80-hub/kar-citelock](https://github.com/sjgant80-hub/kar-citelock) | kernel.mjs :: normalize, findWhole, verifyClaim | Code copied in. vendor/citelock.mjs: rejects any AI quote that is not word for word in the source. |
 | Already had it | [temirlanzzz/tracer](https://github.com/temirlanzzz/tracer) | server/tracer/pipeline.py :: pick_origin, evidence_date | origin.ts: the earliest dated report is treated as the original. |
 | Already had it | [chefcohen/corroborate-mcp](https://github.com/chefcohen/corroborate-mcp) | src/engine.js :: assess | verify.ts: count separate origins, not articles. |
 | Already had it | [S-kkipie/citogenesis](https://github.com/S-kkipie/citogenesis) | src/core/agents/primacy/origin-select.ts :: selectOrigins | origin.ts: follow repeats back to the first report. |
 | Already had it | [DeepSeaX-labs/cti-confidence](https://github.com/DeepSeaX-labs/cti-confidence) | src/cti_confidence/corroboration.py :: corroborate, Corroboration | verify.ts: source grades, counted once per origin. |
 | Good fit, not built | [S-kkipie/citogenesis](https://github.com/S-kkipie/citogenesis) | src/core/agents/drift/prompt.ts :: DRIFT_SYSTEM, driftAnswerSchema, buildDriftPrompt | AI prompt: does the source really say what the claim says? |
-| Good fit, not built | [albacolomer/Crosscheck](https://github.com/albacolomer/Crosscheck) | server/services/evidenceAnalyzer.ts :: ANALYSIS_SCHEMA, INSTRUCTIONS, resolveEvidence, createEvidenceAnalyzer | Main pattern for the AI reader: supports, contradicts or unclear, for each source. |
 | Good fit, not built | [albacolomer/Crosscheck](https://github.com/albacolomer/Crosscheck) | server/services/claimExtractor.ts :: CLAIM_EXTRACTION_INSTRUCTIONS | AI finds the claims worth checking in messy text. |
-| Good fit, not built | [sjgant80-hub/kar-citelock](https://github.com/sjgant80-hub/kar-citelock) | kernel.mjs :: normalize, findWhole, verifyClaim | Reject any AI quote that is not word for word in the report. |
 | Good fit, not built | [temirlanzzz/tracer](https://github.com/temirlanzzz/tracer) | assets/js/textsim.js :: prepare, compare, overlap, classify, maskToRanges | origin.ts already uses the same method. Add: highlight the copied words. |
 | Good fit, not built | [sfu-discourse-lab/GenderGapTracker](https://github.com/sfu-discourse-lab/GenderGapTracker) | nlp/english/quote_extractor.py :: extract_syntactic_quotes, extract_heuristic_quotes, get_closest_verb; nlp/english/rules/quote_verb_list.txt | Find "X said" and "according to X", to trace who said it first. |
 | Good fit, not built | [nradawg/neardup-linkage](https://github.com/nradawg/neardup-linkage) | src/cluster.ts :: completeLinkage, pickRepresentative, findTriads | Group copies without chaining unrelated reports together. |

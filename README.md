@@ -12,8 +12,8 @@ Pick a security incident and work through six steps:
 
 1. **Plan:** the question to answer, which parts are still open, and what to find out next.
 2. **What happened:** alerts grouped into one incident, with its priority and what is still unknown.
-3. **What reports say:** the names, systems and links found in reports about it. Paste many reports at once, or drop in txt, md, csv or json files.
-4. **Is it true?** Claims checked against graded sources. Repeated reports count once.
+3. **What reports say:** the names, systems and links found in reports about it. Add many reports at once: paste them, give a web link, or drop in PDF, email, txt, md, csv or json files.
+4. **Is it true?** Claims checked against graded sources. Repeated reports count once. You can also paste findings from any AI model. The app rejects any quote that is not in the report or log, and a person approves the rest.
 5. **Best explanation:** rival explanations compared by the evidence against each one. You can change any rating.
 6. **Response:** a person approves or rejects each option. It also shows known weaknesses on the affected systems and long-term fixes. The case can be downloaded as a report or as STIX.
 
@@ -27,12 +27,12 @@ Pick a security incident and work through six steps:
 
 ## How it works
 
-- Detection, claim checking and report drafting use written rules, not an AI model. The code is in `src/lib`.
+- Detection, claim checking and report drafting use written rules, not an AI model. AI findings are optional, and can never lower a priority. The code is in `src/lib`.
 - Windows commands and cleared logs are checked against real Sigma rules. Our own rules cover logins, file changes and data transfers.
 - If a log line does not say which folder a program ran from, we assume the usual Windows folder.
 - The scoring weights and thresholds are our own choices.
 - Northgate Logistics and all its data are made up. Addresses come from ranges reserved for documentation.
-- Edits to reports stay in your browser.
+- Edits to reports stay in your browser, and files are read there too. A web link is opened by our server.
 
 ## Pages
 
@@ -61,6 +61,19 @@ Small copies are kept in `src/data`, so the demo works offline. To refresh them,
 | [EPSS](https://www.first.org/epss/) | Chance that a weakness will be attacked in the next 30 days | Free to use, credit FIRST |
 
 © The MITRE Corporation. ATT&CK data is reproduced and distributed with the permission of The MITRE Corporation.
+
+## Open-source code we use
+
+| Project | What it does here | Licence |
+|---|---|---|
+| [unpdf](https://github.com/unjs/unpdf) | Reads PDF files | MIT |
+| [postal-mime](https://github.com/postalsys/postal-mime) | Reads emails | MIT-0 |
+| [Papa Parse](https://github.com/mholt/PapaParse) | Reads CSV files | MIT |
+| [article-extractor](https://github.com/extractus/article-extractor) | Finds the article in a web page | MIT |
+| [request-filtering-agent](https://github.com/azu/request-filtering-agent) | Stops a pasted link from reaching private networks | MIT |
+| [chrono](https://github.com/wanasit/chrono) | Understands dates such as "last night at 9" | MIT |
+| [compromise](https://github.com/spencermountain/compromise) | Finds people and places | MIT |
+| [kar-citelock](https://github.com/sjgant80-hub/kar-citelock) | Checks that an AI's quote is really in the source. Copied into `src/lib/vendor`. | MIT |
 
 ## What is ours
 
