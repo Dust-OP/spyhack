@@ -10,6 +10,8 @@ export type LogEvent = {
   kind: string;
   action: string;
   fields: Record<string, string>;
+  /** The original Windows fields, when the event came from a real Windows log. */
+  windows?: Record<string, string>;
 };
 
 export function parseLog(text: string): { events: LogEvent[]; rejected: number[] } {
@@ -226,8 +228,8 @@ export function reportsAbout(incident: Pick<Incident, "ips" | "users" | "hosts">
   return reports.filter((r) => pattern.test(r.text));
 }
 
-export function analyse(logText: string, reports: Report[], checkReports = true, corrections: Corrections = {}) {
-  const { events, rejected } = parseLog(logText);
+export function analyse(log: string | LogEvent[], reports: Report[], checkReports = true, corrections: Corrections = {}) {
+  const { events, rejected } = typeof log === "string" ? parseLog(log) : { events: log, rejected: [] };
   const alerts = alertsFrom(events);
   const missing = Object.keys(BLIND).filter((kind) => !events.some((e) => e.kind === kind));
   const intel = readIntel(reports, corrections);
