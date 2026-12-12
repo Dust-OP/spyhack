@@ -147,7 +147,7 @@ export function readIntel(reports: Report[], corrections: Corrections = {}): Int
   });
 }
 
-export type Action = { id: string; title: string; effect: string; held?: string };
+export type Action = { id: string; title: string; effect: string; held?: string; /** Reports that list the address as a company system. */ ownedBy?: string[] };
 /** Log text that says the activity was approved. Anyone who controls a computer can write this. */
 export type Excuse = { line: number; text: string; change?: string; confirmedBy: string[] };
 export type Incident = {
@@ -277,7 +277,7 @@ export function analyse(logText: string, reports: Report[], checkReports = true,
       const match = matches.find((m) => m.ip === ip);
       const known = checkReports && assetReports(ip).length > 0;
       if (known && match)
-        actions.push({ id: `block-${ip}`, title: `Block ${ip}`, effect: "Would stop the company's own off-site backups.", held: `${match.reports.join(" and ") || "A report"} blamed this address, but ${assetReports(ip).join(" and ")} shows it is a company system.` });
+        actions.push({ id: `block-${ip}`, title: `Block ${ip}`, effect: "Would stop the company's own off-site backups.", held: `${match.reports.join(" and ") || "A report"} blamed this address, but ${assetReports(ip).join(" and ")} shows it is a company system.`, ownedBy: assetReports(ip) });
       else if (!known && (top >= 3 || (match && trusted(match))))
         actions.push({ id: `block-${ip}`, title: `Block ${ip}`, effect: "Stops traffic to and from this address." });
     }

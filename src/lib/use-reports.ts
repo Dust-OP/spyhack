@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { sampleReports, type Report } from "./case";
+import type { Draft } from "./import";
 
 // One set of reports shared by all three tools and kept in this browser only.
 const KEY = "spyhack-reports-v1";
@@ -62,6 +63,10 @@ export function useReports() {
     add: () => {
       const next = Math.max(0, ...reports.map((r) => Number(r.id.slice(1)) || 0)) + 1;
       write([...reports, { id: `S${next}`, title: "New report", text: "", reliability: "F", credibility: 6 }]);
+    },
+    addMany: (drafts: Draft[]) => {
+      const last = Math.max(0, ...reports.map((r) => Number(r.id.slice(1)) || 0));
+      write([...reports, ...drafts.map((d, i) => ({ ...d, id: `S${last + 1 + i}` }))]);
     },
     remove: (id: string) =>
       write(reports.filter((r) => r.id !== id).map((r) => (r.repeats === id ? { ...r, repeats: undefined } : r))),
