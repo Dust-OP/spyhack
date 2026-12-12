@@ -17,6 +17,12 @@ Pick a security incident and work through six steps:
 5. **Best explanation:** rival explanations compared by the evidence against each one. You can change any rating.
 6. **Response:** a person approves or rejects each option. It also shows known weaknesses on the affected systems and long-term fixes. The case can be downloaded as a report or as STIX.
 
+## See one case from start to finish
+
+Open **Worked example** in the side menu. It shows a finished case in seven stages: plan, collect, process, check, analyse, report and respond. Each stage says what goes in, what comes out and whether the app, an AI or a person did the work. Nothing needs to run live.
+
+Its results come from the same code as the app. The AI's answers are saved in `src/data/worked-case.json`. If the AI prompt changes, a test fails until they are asked for again.
+
 ## Demo
 
 1. Open "Large transfer out of FILE-01". On step 3, a forum post blames `198.51.100.20`.
@@ -38,6 +44,7 @@ Pick a security incident and work through six steps:
 
 - **Log in:** an emailed code, Google once its key is added, or straight into the demo without an account. See [docs/LOGIN.md](docs/LOGIN.md).
 - **Overview:** what needs a person, what is on hold, and every incident by priority.
+- **Worked example:** one finished case, from the first question to the response.
 - **Incidents:** the step-by-step review of one incident.
 - **Reports:** everything we have been told, with a grade for each source.
 

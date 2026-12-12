@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, LayoutDashboard, ShieldAlert } from "lucide-react";
+import { FileText, LayoutDashboard, Route, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -12,6 +12,7 @@ import { BrandMark } from "./brand";
 
 const PAGES = [
   { href: "/", title: "Overview", icon: LayoutDashboard },
+  { href: "/incidents/example", title: "Worked example", icon: Route },
   { href: "/incidents", title: "Incidents", icon: ShieldAlert },
   { href: "/reports", title: "Reports", icon: FileText },
 ];
