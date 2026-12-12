@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { CASE_NAME } from "@/lib/case";
 import { ENTITY_TYPES } from "@/lib/entities";
+import type { Incident } from "@/lib/detect";
 import { buildReport } from "@/lib/report";
+import { toStix } from "@/lib/stix";
 import { useReports } from "@/lib/use-reports";
 import type { Corrections } from "@/lib/verify";
 import { button, Panel, primary } from "./ui";
@@ -17,7 +19,7 @@ function download(name: string, type: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-export function CaseReport({ checkReports, corrections }: { checkReports: boolean; corrections: Corrections }) {
+export function CaseReport({ checkReports, corrections, incident }: { checkReports: boolean; corrections: Corrections; incident: Incident }) {
   const { reports } = useReports();
   const [skipWeak, setSkipWeak] = useState(false);
   const [copied, setCopied] = useState("");
@@ -40,10 +42,12 @@ export function CaseReport({ checkReports, corrections }: { checkReports: boolea
         <div className="flex flex-wrap gap-2">
           <button className={button} onClick={() => copy("report", markdown)}>{copied === "report" ? "Copied" : "Copy"}</button>
           <button className={button} onClick={() => download("northgate-case.json", "application/json", JSON.stringify({ case: CASE_NAME, sources: used, entities, links, claims: checks.map((c) => ({ claim: c.claim, verdict: c.verdict })) }, null, 2))}>Download data</button>
+          <button className={button} onClick={() => download("northgate-case.stix.json", "application/stix+json", JSON.stringify(toStix({ name: CASE_NAME, reports: used, entities, links, checks: checkReports ? checks : [], incident, now: new Date() }), null, 2))}>Download STIX</button>
           <button className={primary} onClick={() => download("northgate-report.md", "text/markdown", markdown)}>Download report</button>
         </div>
       }
     >
+      <p className="mb-3 text-sm text-muted">STIX is the standard format for sharing threat information between tools. Only addresses that passed the check are marked as hostile in it.</p>
       <label className="mb-3 flex items-center gap-2 text-sm">
         <input type="checkbox" className="accent-accent" checked={skipWeak} onChange={() => setSkipWeak(!skipWeak)} />
         Leave out sources graded D to F

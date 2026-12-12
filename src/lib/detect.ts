@@ -1,5 +1,6 @@
 import type { Report } from "./case.ts";
 import { findEntities, sentences, toneOf } from "./entities.ts";
+import { fixesFor, sigmaMatches, technique, weaknessesOn, type Fix, type RuleSource, type Technique, type Weakness } from "./open-data.ts";
 import { checkClaim, type Corrections, type Verdict } from "./verify.ts";
 
 export type LogEvent = {
@@ -33,8 +34,9 @@ export type Alert = {
   id: string;
   title: string;
   why: string;
-  /** MITRE ATT&CK technique. */
-  technique: { id: string; name: string };
+  technique: Technique;
+  /** The Sigma rules that raised this alert. Empty for our own rules. */
+  rules: RuleSource[];
   severity: Severity;
   events: LogEvent[];
   ips: string[];
@@ -48,19 +50,26 @@ const unique = (values: (string | undefined)[]) => [...new Set(values.filter((v)
 export const isInternal = (ip: string) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
 
 const T = {
-  guess: { id: "T1110", name: "Brute Force" },
-  valid: { id: "T1078", name: "Valid Accounts" },
-  recovery: { id: "T1490", name: "Inhibit System Recovery" },
-  clear: { id: "T1070.001", name: "Clear Windows Event Logs" },
-  encrypt: { id: "T1486", name: "Data Encrypted for Impact" },
-  exfil: { id: "T1048", name: "Exfiltration Over Alternative Protocol" },
-  lateral: { id: "T1021", name: "Remote Services" },
+  guess: technique("T1110"),
+  valid: technique("T1078"),
+  recovery: technique("T1490"),
+  clear: technique("T1685.005"),
+  encrypt: technique("T1486"),
+  exfil: technique("T1048"),
+  lateral: technique("T1021"),
+};
+
+/** Plain titles for the techniques people are most likely to meet. Others use the rule's own title. */
+const PLAIN: Record<string, { title: string; why: string }> = {
+  [T.recovery.id]: { title: "Recovery copies deleted", why: "This removes the copies used to restore files." },
+  [T.clear.id]: { title: "Logs cleared", why: "This can hide earlier activity." },
 };
 
 function alertsFrom(events: LogEvent[]): Alert[] {
   const alerts: Alert[] = [];
-  const add = (a: Omit<Alert, "id" | "ips" | "users" | "hosts">) =>
+  const add = (a: Omit<Alert, "id" | "ips" | "users" | "hosts" | "rules"> & { rules?: RuleSource[] }) =>
     alerts.push({
+      rules: [],
       ...a,
       id: `A${alerts.length + 1}`,
       ips: unique(a.events.flatMap((e) => [e.fields.src, e.fields.dst])),
@@ -93,11 +102,21 @@ function alertsFrom(events: LogEvent[]): Alert[] {
 
   for (const e of events) {
     const { host, user, dst, src } = e.fields;
-    const cmd = e.fields.cmd ?? "";
-    if (e.kind === "proc" && /vssadmin\s+delete\s+shadows|wbadmin\s+delete/i.test(cmd))
-      add({ title: `Recovery copies deleted on ${host}`, why: `${user} ran "${cmd}", which removes the copies used to restore files.`, technique: T.recovery, severity: 3, events: [e] });
-    if (e.kind === "log" && e.action === "cleared")
-      add({ title: `Logs cleared on ${host}`, why: `${user} cleared the event log, which can hide earlier activity.`, technique: T.clear, severity: 3, events: [e] });
+    const found = sigmaMatches(e);
+    if (found.length) {
+      // Several rules can describe one command, so raise one alert and credit them all.
+      const ids = found.flatMap((r) => r.techniques);
+      const known = ids.find((id) => PLAIN[id]);
+      const did = e.fields.cmd ? `${user} ran "${e.fields.cmd}".` : `${user} cleared the event log.`;
+      add({
+        title: `${known ? PLAIN[known].title : found[0].title} on ${host}`,
+        why: known ? `${did} ${PLAIN[known].why}` : did,
+        technique: technique(known ?? ids[0]),
+        severity: found.some((r) => r.level === "critical") ? 4 : 3,
+        events: [e],
+        rules: found.map(({ title, author, url }) => ({ title, author, url })),
+      });
+    }
     if (e.kind === "file" && e.action === "rename" && Number(e.fields.count) >= 500)
       add({ title: `Mass file change on ${host}`, why: `${user} renamed ${e.fields.count} files to ${e.fields.ext}.`, technique: T.encrypt, severity: 4, events: [e] });
     if (e.kind === "net" && Number(e.fields.mb) >= 1000 && dst && !isInternal(dst))
@@ -145,6 +164,8 @@ export type Incident = {
   handling: "Needs a person now" | "Analyst review" | "Keep on record";
   intel: IntelMatch[];
   actions: Action[];
+  weaknesses: Weakness[];
+  fixes: Fix[];
 };
 
 function groupAlerts(alerts: Alert[]): Alert[][] {
@@ -232,11 +253,15 @@ export function analyse(logText: string, reports: Report[], checkReports = true,
       for (const host of hosts) actions.push({ id: `isolate-${host}`, title: `Isolate ${host}`, effect: `Staff lose access to ${host} until it is reconnected.` });
     }
 
+    const weaknesses = top >= 3 ? weaknessesOn(hosts, reports) : [];
+    for (const w of weaknesses)
+      actions.push({ id: `fix-${w.cve}-${w.host}`, title: `Install the fix for ${w.cve} on ${w.host}`, effect: `${w.host} may need a restart, so save the copies first.` });
+
     const worst = [...group].sort((a, b) => b.severity - a.severity)[0];
     return {
       id: "", title: worst.title, alerts: group, events: groupEvents, ips, users, hosts, score, factors, confidence,
       confidenceWhy: kinds.length === 1 ? `Only ${kinds[0]} logs show this.` : `${kinds.length} kinds of log agree: ${kinds.join(", ")}.`,
-      gaps, handling, intel: matches, actions,
+      gaps, handling, intel: matches, actions, weaknesses, fixes: top >= 3 ? fixesFor(techniques) : [],
     };
   });
 

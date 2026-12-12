@@ -78,6 +78,13 @@ export const sampleReports: Report[] = [
     reliability: "A",
     credibility: 1,
   },
+  {
+    id: "S7",
+    title: "Vulnerability scan",
+    text: "FILE-01 is missing the fix for CVE-2021-34527.",
+    reliability: "A",
+    credibility: 2,
+  },
 ];
 
 export const sampleClaims = [

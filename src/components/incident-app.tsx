@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { sampleAttackLines, sampleLog } from "@/lib/case";
 import { analyse, reportsAbout, scoreDetection, SEVERITY, type Incident } from "@/lib/detect";
+import { DATA_DATES } from "@/lib/open-data";
 import { useReports } from "@/lib/use-reports";
 import type { Corrections } from "@/lib/verify";
 import { CaseReport } from "./case-report";
 import { ClaimStep } from "./claim-step";
 import { ReportsStep } from "./reports-step";
-import { button, field, Panel, primary, VerdictTag } from "./ui";
+import { button, field, link, Panel, primary, VerdictTag } from "./ui";
 
 const clock = (t: number) => new Date(t).toISOString().slice(5, 16).replace("T", " ");
 const SEVERITY_COLOUR = { 1: "text-muted", 2: "text-foreground", 3: "text-warning", 4: "text-critical" };
@@ -129,6 +130,14 @@ export function IncidentApp() {
                             <summary className="cursor-pointer text-muted hover:text-foreground">
                               {a.events.length} log line{a.events.length === 1 ? "" : "s"}, {a.technique.name} ({a.technique.id})
                             </summary>
+                            <p className="mt-1.5 text-muted">
+                              <a className={link} href={a.technique.url} target="_blank" rel="noreferrer">About {a.technique.id} on MITRE ATT&CK</a>
+                            </p>
+                            {a.rules.map((r) => (
+                              <p key={r.url} className="mt-1 text-muted">
+                                Found by Sigma rule <a className={link} href={r.url} target="_blank" rel="noreferrer">{r.title}</a>, by {r.author}
+                              </p>
+                            ))}
                             <pre className="mt-1 max-h-40 overflow-auto rounded bg-background p-2 font-mono text-xs">{a.events.map((e) => `${String(e.line).padStart(3)}  ${e.raw}`).join("\n")}</pre>
                           </details>
                         </div>
@@ -193,7 +202,44 @@ export function IncidentApp() {
                   </ul>
                   <p className="mt-4 border-t border-border pt-3 text-sm text-muted">Approving records your decision here. This demo does not change any real system.</p>
                 </Panel>
-                <CaseReport checkReports={checkReports} corrections={corrections} />
+                {incident.weaknesses.length > 0 && (
+                  <Panel title="Known weaknesses on these systems">
+                    <ul className="space-y-3 text-sm">
+                      {incident.weaknesses.map((w) => (
+                        <li key={`${w.cve}${w.host}`}>
+                          <p className="text-base">{w.cve} on {w.host}</p>
+                          {w.exploited ? (
+                            <>
+                              <p className="mt-0.5 text-muted">{w.exploited.name}</p>
+                              <p className="mt-1.5 text-warning">
+                                Attackers are known to use this{w.exploited.ransomware ? ", including in ransomware attacks" : ""}. On the CISA list since {w.exploited.added}.
+                              </p>
+                              {w.exploited.epss !== null && <p className="mt-1">Chance of attempts somewhere in the next 30 days: {(w.exploited.epss * 100).toFixed(1)}% (EPSS)</p>}
+                            </>
+                          ) : (
+                            <p className="mt-0.5 text-muted">Not on the CISA list of weaknesses used in attacks.</p>
+                          )}
+                          <p className="mt-1 text-muted">Reported by {w.reports.join(", ")}. This does not show it was used here.</p>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-4 border-t border-border pt-3 text-sm text-muted">CISA list from {DATA_DATES.kev}, EPSS scores from {DATA_DATES.epss}.</p>
+                  </Panel>
+                )}
+                {incident.fixes.length > 0 && (
+                  <Panel title="Stop it happening again">
+                    <p className="mb-3 text-sm text-muted">What MITRE ATT&CK recommends for the techniques seen here. The ones that cover most come first.</p>
+                    <ul className="space-y-2 text-sm">
+                      {incident.fixes.map((f) => (
+                        <li key={f.id}>
+                          <a className={link} href={f.url} target="_blank" rel="noreferrer">{f.name}</a>
+                          <span className="text-muted"> helps with {f.covers.join(", ")}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Panel>
+                )}
+                <CaseReport checkReports={checkReports} corrections={corrections} incident={incident} />
               </>
             )}
 
