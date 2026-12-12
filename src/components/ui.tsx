@@ -17,6 +17,7 @@ export const button =
   "cursor-pointer rounded border border-border px-3 py-1.5 text-sm hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border";
 export const primary =
   "cursor-pointer rounded bg-accent px-3 py-1.5 text-sm font-medium text-background hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+export const link = "text-foreground underline decoration-muted underline-offset-2 hover:decoration-accent focus-visible:outline-2 focus-visible:outline-accent";
 export const field =
   "rounded border border-border bg-background px-2.5 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-accent";
 

@@ -33,6 +33,8 @@ This already works with our sample data:
 - The four-step flow works with our sample data.
 - If a person corrects how a report was read, the new result carries through to the Response step and the draft report.
 - A person approves or rejects each response. The demo does not change any real system.
+- Detection uses 551 open-source Sigma rules as well as our own. Fixes come from MITRE ATT&CK, and known weaknesses from CISA and EPSS.
+- A case can be exported as STIX 2.1, the standard format for sharing threat information. We checked the file with the official validator, but have not imported it into another tool.
 - Everything uses written rules. There is no AI model.
 
 ## Known problem

@@ -13,7 +13,7 @@ Pick a security incident and work through four steps:
 1. **What happened:** alerts grouped into one incident, with its priority and what is still unknown.
 2. **What reports say:** the names, systems and links found in reports about it.
 3. **Is it true?** Claims checked against graded sources. Repeated reports count once.
-4. **Response:** a person approves or rejects each option. A draft report with sources is ready to download.
+4. **Response:** a person approves or rejects each option. It also shows known weaknesses on the affected systems and long-term fixes. The case can be downloaded as a report or as STIX.
 
 ## Demo
 
@@ -25,6 +25,8 @@ Pick a security incident and work through four steps:
 ## How it works
 
 - Detection, claim checking and report drafting use written rules, not an AI model. The code is in `src/lib`.
+- Windows commands and cleared logs are checked against real Sigma rules. Our own rules cover logins, file changes and data transfers.
+- If a log line does not say which folder a program ran from, we assume the usual Windows folder.
 - The scoring weights and thresholds are our own choices.
 - Northgate Logistics and all its data are made up. Addresses come from ranges reserved for documentation.
 - Edits to reports stay in your browser.
@@ -37,6 +39,23 @@ npm run dev
 npm test
 ```
 
-## Third-party work
+## Open-source data we build on
 
-Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. Technique names and IDs come from MITRE ATT&CK. Source grades follow the Admiralty system.
+Small copies are kept in `src/data`, so the demo works offline. To refresh them, run `node scripts/update-sources.mjs`.
+
+| Source | What we use | Terms |
+|---|---|---|
+| [Sigma](https://github.com/SigmaHQ/sigma) | 551 high and critical Windows detection rules, with their authors | [Detection Rule License 1.1](https://github.com/SigmaHQ/Detection-Rule-License) |
+| [MITRE ATT&CK](https://attack.mitre.org) | Technique names and recommended fixes | [Terms of use](https://attack.mitre.org/resources/legal-and-branding/terms-of-use/) |
+| [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Weaknesses known to be used in attacks | Public domain (CC0) |
+| [EPSS](https://www.first.org/epss/) | Chance that a weakness will be attacked in the next 30 days | Free to use, credit FIRST |
+
+© The MITRE Corporation. ATT&CK data is reproduced and distributed with the permission of The MITRE Corporation.
+
+## What is ours
+
+The incident grouping and ranking, the claim check, the link between a failed claim and a held response, the Sigma rule engine in `src/lib/sigma.ts`, the STIX export and the interface.
+
+## Other third-party work
+
+Next.js, React, Tailwind CSS and React Flow (`@xyflow/react`), all MIT licensed. The STIX export follows the [OASIS STIX 2.1](https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html) standard. Source grades follow the Admiralty system.

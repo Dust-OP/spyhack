@@ -5,6 +5,8 @@ import { analyse, reportsAbout, scoreDetection } from "../src/lib/detect.ts";
 import { checkClaim } from "../src/lib/verify.ts";
 import { buildReport } from "../src/lib/report.ts";
 import { ENTITY_TYPES } from "../src/lib/entities.ts";
+import { matchesRule } from "../src/lib/sigma.ts";
+import { toStix } from "../src/lib/stix.ts";
 
 test("claims get the expected verdicts", () => {
   assert.deepEqual(sampleClaims.map((c) => checkClaim(c, sampleReports).verdict), ["Contradicted", "Supported", "Not enough evidence"]);
@@ -50,4 +52,42 @@ test("bad log lines are reported, not dropped silently", () => {
 test("the report cites its sources", () => {
   const { markdown } = buildReport("Case", sampleReports, ENTITY_TYPES);
   assert.match(markdown, /Contradicted:\*\* The attack came from 198\.51\.100\.20\. For: S4, S5\. Against: S6\./);
+});
+
+test("Sigma conditions, wildcards and filters work", () => {
+  const rule = {
+    tool: { "Image|endswith": ["\\vssadmin.exe", "\\wmic.exe"] },
+    words: { "CommandLine|contains|all": ["delete", "shadow"] },
+    filter_test: { "CommandLine|contains": "/dry?run" },
+    condition: "all of them and not 1 of filter_*",
+  };
+  const run = (CommandLine: string, condition = "tool and words and not 1 of filter_*") =>
+    matchesRule({ ...rule, condition }, { Image: "C:\\Windows\\System32\\VSSADMIN.EXE", CommandLine });
+  assert.equal(run("vssadmin Delete Shadows /all"), true);
+  assert.equal(run("vssadmin list shadows"), false);
+  assert.equal(run("vssadmin delete shadows /dry-run"), false);
+  assert.equal(matchesRule({ a: { "Image|contains": "\\" }, condition: "a" }, { Image: "C:\\x.exe" }), true);
+  assert.throws(() => run("x", "tool | count() > 5"));
+  assert.throws(() => matchesRule({ a: { "Image|base64": "x" }, condition: "a" }, {}));
+});
+
+test("real Sigma rules catch attack commands and ignore everyday ones", () => {
+  const alerts = (cmd: string) => analyse(`2026-12-11T02:00:00Z proc start host=PC-01 user=x cmd="${cmd}"`, []).alerts;
+  assert.equal(alerts("vssadmin delete shadows /all /quiet")[0].technique.id, "T1490");
+  assert.ok(alerts("wbadmin delete catalog -quiet")[0].rules.length);
+  for (const cmd of ["vssadmin list shadows", "notepad.exe report.txt", "ipconfig /all", "ping 10.0.0.1", "powershell Get-ChildItem", "schtasks /query", "taskmgr"]) assert.deepEqual(alerts(cmd), []);
+});
+
+test("a known exploited weakness is tied to the host a report names", () => {
+  const [first, ...rest] = analyse(sampleLog, sampleReports).incidents;
+  assert.deepEqual(first.weaknesses.map((w) => [w.cve, w.host, w.exploited?.ransomware]), [["CVE-2021-34527", "FILE-01", true]]);
+  assert.ok(first.fixes.length && rest.every((i) => !i.weaknesses.length));
+});
+
+test("the STIX export only marks the checked address as hostile", () => {
+  const incident = analyse(sampleLog, sampleReports).incidents[0];
+  const bundle = toStix({ name: "Case", reports: sampleReports, ...buildReport("Case", sampleReports, ENTITY_TYPES), incident, now: new Date(0) });
+  assert.deepEqual(bundle.objects.filter((o) => o.type === "indicator").map((o) => o.pattern), ["[ipv4-addr:value = '203.0.113.45']"]);
+  const ids = new Set(bundle.objects.map((o) => o.id));
+  for (const o of bundle.objects) for (const ref of [o.source_ref, o.target_ref, ...((o.object_refs as string[]) ?? [])]) if (ref) assert.ok(ids.has(ref as string));
 });
