@@ -228,17 +228,19 @@ export function reportsAbout(incident: Pick<Incident, "ips" | "users" | "hosts">
   return reports.filter((r) => pattern.test(r.text));
 }
 
+/** Trusted reports that list this address as a company system. */
+export const companyReports = (ip: string, reports: Report[]) =>
+  reports
+    .filter((r) => "AB".includes(r.reliability) && sentences(r.text).some((s) => s.includes(ip) && toneOf(s) === "safe"))
+    .map((r) => r.id);
+
 export function analyse(log: string | LogEvent[], reports: Report[], checkReports = true, corrections: Corrections = {}) {
   const { events, rejected } = typeof log === "string" ? parseLog(log) : { events: log, rejected: [] };
   const alerts = alertsFrom(events);
   const missing = Object.keys(BLIND).filter((kind) => !events.some((e) => e.kind === kind));
   const intel = readIntel(reports, corrections);
   const trusted = (m: IntelMatch) => !checkReports || m.verdict === "Supported";
-  /** Trusted reports that list this address as a company system. */
-  const assetReports = (ip: string) =>
-    reports
-      .filter((r) => "AB".includes(r.reliability) && sentences(r.text).some((s) => s.includes(ip) && toneOf(s) === "safe"))
-      .map((r) => r.id);
+  const assetReports = (ip: string) => companyReports(ip, reports);
 
   const incidents: Incident[] = groupAlerts(alerts).map((group) => {
     const groupEvents = [...new Set(group.flatMap((a) => a.events))].sort((a, b) => a.time - b.time || a.line - b.line);

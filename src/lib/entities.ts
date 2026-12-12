@@ -1,6 +1,7 @@
 import type { Report } from "./case.ts";
+import { peopleAndPlaces } from "./names.ts";
 
-export const ENTITY_TYPES = ["address", "host", "account", "organisation", "domain", "vulnerability"] as const;
+export const ENTITY_TYPES = ["address", "host", "account", "organisation", "domain", "vulnerability", "person", "place"] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 export type Entity = { name: string; type: EntityType };
 
@@ -11,7 +12,7 @@ const PATTERNS: [EntityType, RegExp][] = [
   ["account", /\b(?:svc|adm|usr)_[a-z0-9_]+\b/g],
   [
     "organisation",
-    /\b(?:[A-Z][a-z]+ )+(?:Logistics|Freight|Haulage|Bank|Group|Ltd|Limited|University|Hospital|Council|Systems|Energy)\b/g,
+    /\b(?:[A-Z][a-z]+ )+(?:Logistics|Freight|Haulage|Bank|Group|Ltd|Limited|University|Hospital|Council|Systems|Energy|Police|Trust)\b/g,
   ],
   ["domain", /\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|uk|example|test)\b/g],
 ];
@@ -53,7 +54,8 @@ export function extractGraph(reports: Report[], types: readonly EntityType[] = E
   const links = new Map<string, Link>();
   for (const report of reports) {
     for (const sentence of sentences(report.text)) {
-      const found = findEntities(sentence).filter((e) => types.includes(e.type));
+      const exact = findEntities(sentence);
+      const found: Entity[] = [...exact, ...peopleAndPlaces(sentence, exact.map((e) => e.name))].filter((e) => types.includes(e.type));
       for (const e of found) {
         const known = entities.get(e.name) ?? { ...e, reports: [] };
         if (!known.reports.includes(report.id)) known.reports.push(report.id);
