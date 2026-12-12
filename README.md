@@ -40,7 +40,7 @@ On 107 recorded attacks that our team did not make, with tool names hidden, our 
 
 ## Pages
 
-- **Log in:** Google, email, or straight into the demo without an account. See [docs/LOGIN.md](docs/LOGIN.md).
+- **Log in:** an emailed code, Google once its key is added, or straight into the demo without an account. See [docs/LOGIN.md](docs/LOGIN.md).
 - **Overview:** what needs a person, what is on hold, and every incident by priority.
 - **Incidents:** the step-by-step review of one incident.
 - **Reports:** everything we have been told, with a grade for each source.

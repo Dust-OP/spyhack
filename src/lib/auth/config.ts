@@ -1,15 +1,23 @@
 import "server-only";
 
 export const SESSION_COOKIE = "spyhack_session";
+/** Ties a sign-in to the browser that started it. */
 export const FLOW_COOKIE = "spyhack_login";
 export const GUEST_COOKIE = "spyhack_guest";
 export const SESSION_SECONDS = 60 * 60 * 24 * 7;
 export const FLOW_SECONDS = 60 * 10;
 
-/** Settings for the sign-in service. Null until all four are set, so the demo still runs without them. */
-export function authSettings() {
-  const { OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, SESSION_SECRET } = process.env;
-  if (!OIDC_ISSUER || !OIDC_CLIENT_ID || !OIDC_CLIENT_SECRET || !SESSION_SECRET) return null;
-  if (SESSION_SECRET.length < 32) throw new Error("SESSION_SECRET must be at least 32 characters.");
-  return { issuer: new URL(OIDC_ISSUER), clientId: OIDC_CLIENT_ID, clientSecret: OIDC_CLIENT_SECRET, secret: new TextEncoder().encode(SESSION_SECRET) };
+const env = process.env;
+
+export function sessionSecret() {
+  if (!env.SESSION_SECRET) return null;
+  if (env.SESSION_SECRET.length < 32) throw new Error("SESSION_SECRET must be at least 32 characters.");
+  return new TextEncoder().encode(env.SESSION_SECRET);
 }
+
+// Each way of signing in appears only when its settings exist, so the demo still runs without any.
+export const emailReady = () => !!(env.SESSION_SECRET && env.DATABASE_URL && env.RESEND_API_KEY && env.MAIL_FROM);
+export const googleReady = () => !!(env.SESSION_SECRET && env.DATABASE_URL && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+
+/** Test servers can stand in for Google and Resend on this computer, never on the live site. */
+export const testUrl = (name: "GOOGLE_ISSUER" | "RESEND_URL") => (env.NODE_ENV === "production" ? undefined : env[name]);

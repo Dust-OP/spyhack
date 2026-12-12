@@ -1,42 +1,31 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import * as oidc from "openid-client";
-import { FLOW_COOKIE, GUEST_COOKIE, SESSION_COOKIE, SESSION_SECONDS } from "@/lib/auth/config";
-import { provider } from "@/lib/auth/oidc";
-import { seal, unseal } from "@/lib/auth/session";
-import type { Flow } from "../login/route";
+import { signInWithGoogle } from "@/lib/auth/accounts";
+import { FLOW_COOKIE, googleReady } from "@/lib/auth/config";
+import { normEmail } from "@/lib/auth/email-code";
+import { google } from "@/lib/auth/google";
+import { goTo, signedIn } from "@/lib/auth/respond";
+import { unseal } from "@/lib/auth/session";
 
-/** The sign-in service sends people back here with a one-time code. */
+/** Google sends people back here with a one-time code. */
 export async function GET(request: NextRequest) {
-  const finish = (path: string) => {
-    const response = NextResponse.redirect(new URL(path, request.nextUrl.origin), 303);
-    response.cookies.set(FLOW_COOKIE, "", { path: "/auth", maxAge: 0 });
-    return response;
-  };
-  const flow = await unseal<Flow>("login", request.cookies.get(FLOW_COOKIE)?.value);
-  if (!flow) return finish("/login?error=expired");
-  if (request.nextUrl.searchParams.get("error") === "access_denied") return finish("/login?error=cancelled");
-
+  const flow = await unseal<{ verifier?: string; state?: string; nonce?: string }>("login", request.cookies.get(FLOW_COOKIE)?.value);
+  if (!googleReady() || !flow?.verifier || !flow.state || !flow.nonce) return goTo(request, "/login?error=expired");
+  if (request.nextUrl.searchParams.get("error") === "access_denied") return goTo(request, "/login?error=cancelled");
   try {
     const url = new URL(`/auth/callback${request.nextUrl.search}`, request.nextUrl.origin);
-    const tokens = await oidc.authorizationCodeGrant(await provider(), url, {
+    const tokens = await oidc.authorizationCodeGrant(await google(), url, {
       pkceCodeVerifier: flow.verifier, expectedState: flow.state, expectedNonce: flow.nonce, idTokenExpected: true,
     });
     const claims = tokens.claims()!;
-    const text = (key: string) => (typeof claims[key] === "string" ? (claims[key] as string) : "");
-    const email = text("email");
-    const picture = text("picture");
-    const session = await seal("session", {
-      sub: claims.sub, name: text("name") || text("username") || email.split("@")[0] || "Analyst", email,
-      ...(picture.startsWith("https://") ? { picture } : {}),
-    }, SESSION_SECONDS);
-    const response = finish("/");
-    response.cookies.set(SESSION_COOKIE, session, {
-      httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/", maxAge: SESSION_SECONDS,
-    });
-    response.cookies.delete(GUEST_COOKIE);
-    return response;
+    const email = normEmail(claims.email);
+    // Without this check, someone could claim an address they do not own and open its account.
+    if (!email || claims.email_verified !== true) return goTo(request, "/login?error=unverified");
+    const picture = typeof claims.picture === "string" && claims.picture.startsWith("https://") ? claims.picture : null;
+    const name = typeof claims.name === "string" && claims.name ? claims.name : email.split("@")[0];
+    return await signedIn(request, await signInWithGoogle({ id: claims.sub, email, name, picture }));
   } catch (error) {
-    console.error("Could not finish sign-in:", error);
-    return finish("/login?error=failed");
+    console.error("Could not finish Google sign-in:", error);
+    return goTo(request, "/login?error=failed");
   }
 }
