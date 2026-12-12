@@ -14,7 +14,7 @@ We tested on 107 recorded attacks that our team did not make, with the attackers
 
 The AI found 22 attacks that the rules missed. The rules found 4 that the AI missed. Together they still missed 42.
 
-**The AI test ran outside the app.** The app uses written rules today. The test is our reason for adding AI next.
+**The AI test ran outside the app.** The app's own detection uses written rules.
 
 ## Why this answers the main track
 

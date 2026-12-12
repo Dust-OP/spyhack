@@ -17,13 +17,28 @@ The main point: **AI finds more attacks, our checks stop it causing harm, and a 
 | 2:25 | "What this does not prove" | "The AI also called 20 real attacks harmless. So it can raise an alarm, but it can never close a case. It must quote the log, our code checks the quote, and a person decides." |
 | 2:45 | Stay on this page | "The AI test ran outside the app. Building it in is our next step. Thank you." |
 
-If the "Add AI findings" box is built in time, show it at 2:25 and change the last line.
+### With the "Add AI findings" box
+
+Use this version only if pull request 21 is merged and on the live site. Keep 0:00 to 1:30 the same, then:
+
+| Time | Show | Say |
+|---|---|---|
+| 1:30 | Still on "Large transfer out of FILE-01". Go back to "Is it true?" and paste the AI's answer, with one word already changed in a report quote. | "We can ask any AI model for help. It must quote its evidence. We changed one word in this answer, and the app rejects that finding because the quote is not in the report. A person decides on the rest." |
+| 2:00 | The most urgent incident, "What happened", "Try to fool it" | "Attackers also lie in the logs. We add a fake approval, and the priority stays the same." |
+| 2:10 | Evidence page | "We tested this idea on 107 recorded attacks and hid the attackers' tool names. Our rules found 43. With an AI model reading the same logs, that rose to 65. There were no false alarms on 61 normal samples." |
+| 2:35 | "What this does not prove" | "The AI also called 20 real attacks harmless. So in our app, an AI answer can never lower a priority or close a case." |
+| 2:50 | Stay on this page | "Today a person copies the AI's answer in. Next, the app will ask the AI itself. Thank you." |
+
+**Before you go on stage**
+1. On "Is it true?", press "Copy the prompt" and give it to the AI. It took about 10 seconds in our test.
+2. In the answer, change one word in a quote from a **report**. A changed log quote is only removed, so the finding is not rejected.
+3. Keep the changed answer ready to paste. Tell the judges that you changed the word. The AI did not make it up.
 
 ## Questions judges may ask
 
 | Question | Answer |
 |---|---|
-| Where is the AI? | "The app uses rules today. We tested AI first, to see if it was worth adding. It found 22 attacks that our rules missed." |
+| Where is the AI? | "The app's own detection uses rules. We tested AI first, to see if it was worth adding. It found 22 attacks that our rules missed." |
 | Did you pick easy examples? | "No. We used every Windows computer recording in the set that shows which programs started. We also hid the tool names, which lowered our own score from 78 to 65." |
 | Why not use only the AI? | "It missed 4 attacks that the rules found, and it called 20 attacks harmless. Rules also give the same answer every time." |
 | Can an attacker trick the AI? | "We added a fake approval note to every log. The results changed about as much as when we asked the same question twice. That is one trick, so we do not claim it is safe from all of them." |
@@ -44,17 +59,17 @@ The AI only suggests. Our rules check its evidence, and a person makes the final
 >
 > Next, organisations will be able to plug in their own API key, held in a trusted key storage service and not by us."
 
-**Do not say this until the "Add AI findings" box below is built.** Until then, the platform cannot check the AI's quotes.
+**Do not say this until the "Add AI findings" box is on the live site.** It is built in pull request 21.
 
 ## Live demo of the AI part
 
 | Step | What happens | Ready? |
 |---|---|---|
-| 1 | Download the case from our app | Yes |
-| 2 | Claude Code reads it and suggests links, each with a quote | Not tried yet |
-| 3 | Load its findings into the app with an "Add AI findings" box | Not built |
-| 4 | The app rejects any quote that is not in the reports | Not built |
-| 5 | A person approves or rejects what is left | Not built |
+| 1 | Press "Copy the prompt" on "Is it true?" | Built in pull request 21 |
+| 2 | Claude Code reads it and suggests links, each with a quote | Tried with Claude Sonnet 5.5 on two incidents. Every quote was real. |
+| 3 | Paste its answer into the "Add AI findings" box | Built in pull request 21 |
+| 4 | The app rejects a finding if its quote is not in the report | Built in pull request 21 |
+| 5 | A person approves or turns down what is left | Built in pull request 21 |
 
 Step 4 is the one to slow down on. It shows that we do not blindly trust the AI.
 
@@ -62,6 +77,7 @@ Use only our made-up case. Record a backup video in case the Wi-Fi fails.
 
 ## What we must not claim
 
+- **That the app asks the AI by itself.** A person copies the prompt out and pastes the answer in.
 - **That the app found 65 attacks.** The app's rules found 43. The total of 65 includes the AI test, which ran outside the app.
 - **That the quote check caught the AI making things up.** Every quote in our test was real.
 - **That users can plug in their own key today.** It is planned, not built. Say "next".
@@ -74,7 +90,8 @@ If a judge asks about privacy:
 
 ## To do before 18:00
 
-- [ ] Build the "Add AI findings" box, with the quote check and approve buttons
+- [x] Build the "Add AI findings" box, with the quote check and approve buttons
+- [ ] Merge pull requests 20 and 21, and update the live site
 - [ ] Practise the Claude Code step with the sample case
 - [ ] Practise the 3 minutes twice with a timer
 - [ ] Record the backup video

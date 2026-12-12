@@ -30,7 +30,7 @@ export default function Evidence() {
               { name: "Missed by both", value: hard.attacks - hard.both, fill: "var(--chart-missed)", ink: "var(--foreground)", note: "Many of these attacks leave little or no trace in a list of started programs." },
             ]}
           />
-          <p className="mt-4 text-sm text-muted">The AI test ran outside the app. The app itself uses written rules today.</p>
+          <p className="mt-4 text-sm text-muted">The AI test ran outside the app. The app&apos;s own detection uses written rules.</p>
         </Panel>
 
         <Panel title="All four runs">
