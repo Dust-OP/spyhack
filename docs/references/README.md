@@ -23,6 +23,7 @@ The whole platform should most resemble `0nlyDevs/checky-platform`. See [platfor
 1. Read `stage-N.md` for the stage you are working on. It has the build steps, what to avoid and known gaps.
 2. Open the named file at the recorded commit and read it before copying the idea.
 3. `stage-N.jsonl` has every entry, one per line. The useful fields are `module`, `approach`, `use_when`, `avoid_when`, `fit` and `effort`.
+4. [HOW-WE-USE-THEM.md](HOW-WE-USE-THEM.md) lists every module with where it goes in our app and whether it is built.
 
 For example, to list small pieces of work for stage 2:
 
