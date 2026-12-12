@@ -46,6 +46,7 @@ This already works with our sample data:
 
 ## What is built
 
+- A finished worked example shows one case through all seven stages. It is how we explain the main track without a live run.
 - The six-step flow works with our sample data.
 - If a person corrects how a report was read, the new result carries through to the Response step and the draft report.
 - Copied reports are linked to the earliest one by comparing their wording. A person can overrule the link.
